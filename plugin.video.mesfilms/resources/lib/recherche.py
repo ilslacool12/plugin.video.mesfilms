@@ -4,8 +4,8 @@
 Chaque film ou serie est decoupe en mots (titre, annee, resume, genres, realisateur, ton commentaire,
 mots-cles du site de films) : tout ce que cherchait deja la recherche de la 0.1, plus les mots-cles.
 - Recherche : chaque mot tape est elargi par le dictionnaire de themes (themes.py) ;
-  un resultat doit repondre a TOUS les mots tapes ; il est classe par points :
-  mot-cle, titre ou ton commentaire = 3, genre, resume ou realisateur = 2.
+  un resultat doit repondre a TOUS les mots tapes ; il est classe par points (voir POINTS_*),
+  les mots-cles du film pesant le plus ; trouve seulement dans le resume ou le genre, il va dans « moins sur ».
 - Meme esprit : points pour chaque mot-cle et genre en commun, un mot rare (peu de films
   l'ont) valant plus qu'un mot courant ; les 25 plus proches.
 """
@@ -20,6 +20,29 @@ def mots(texte):
     return propre.split()
 
 
+# Expressions ou un mot du theme ne veut PAS dire le theme (essai de jeje du 28/11/2026 :
+# « A propos d'Henry » sortait pour « feu » a cause d'un « coup de feu »). On les efface du
+# resume avant de chercher. Une ligne de plus ici si un autre faux ami apparait.
+FAUX_AMIS = ['coup de feu', 'coups de feu', 'arme a feu', 'armes a feu', 'cessez-le-feu', 'cessez le feu',
+             'faire feu', 'ouvre le feu', 'ouvrent le feu', 'ouvrir le feu', 'feu vert', 'feu rouge',
+             'feux de la rampe', 'pret a faire feu']
+
+# Points (essai du 28/11/2026 : le thème doit peser plus quand il est dans les mots-clés du film
+# que quand il traîne une fois dans le résumé)
+POINTS_MOT_CLE = 5      # par mot-cle du film qui appartient au theme (3 au plus)
+POINTS_TITRE = 4
+POINTS_RESUME = 2       # par mot du theme trouve dans le resume (3 au plus)
+POINTS_GENRE = 2
+POINTS_COMMENTAIRE = 4
+
+
+def _dans_liste(terme, liste):
+    """Mot entier pour les termes courts ou anglais ; debut de mot pour les racines (>= 4 lettres)."""
+    if len(terme) <= 3:
+        return terme in liste
+    return any(m.startswith(terme) for m in liste)
+
+
 class Fiche(object):
     """Un film ou une serie, pret a etre cherche."""
     def __init__(self, element, sorte, commentaire=''):
@@ -28,28 +51,41 @@ class Fiche(object):
         self.id = element.get('movieid') if sorte == 'movie' else element.get('tvshowid')
         self.tags = [plat(t) for t in element.get('tag') or []]
         self.genres = [plat(g) for g in element.get('genre') or []]
-        self.champs = {
-            'tags': (mots(' '.join(self.tags)), ' | '.join(self.tags), 3),
-            'titre': (mots('%s %s %s' % (element.get('title', ''), element.get('originaltitle', ''), element.get('year') or '')),
-                      plat(element.get('title', '') + ' ' + element.get('originaltitle', '')), 3),
-            'commentaire': (mots(commentaire), plat(commentaire), 3),
-            'realisateur': (mots(' '.join(element.get('director') or [])), plat(' '.join(element.get('director') or [])), 2),
-            'genres': (mots(' '.join(self.genres)), ' | '.join(self.genres), 2),
-            'resume': (mots(element.get('plot', '')), plat(element.get('plot', '')), 2),
-        }
+        self.mots_tags = set(m for t in self.tags for m in mots(t))
+        resume = ' ' + plat(element.get('plot', '')) + ' '
+        for faux in FAUX_AMIS:
+            resume = resume.replace(' ' + faux + ' ', ' ').replace(' ' + faux + ',', ' ').replace(' ' + faux + '.', ' ')
+        self.resume = resume
+        self.mots_resume = mots(resume)
+        titre = '%s %s %s' % (element.get('title', ''), element.get('originaltitle', ''), element.get('year') or '')
+        self.titre = plat(titre)
+        self.mots_titre = mots(titre)
+        self.mots_genres = mots(' '.join(self.genres))
+        self.commentaire = plat(commentaire)
+        self.mots_commentaire = mots(commentaire)
+        self.realisateur = mots(' '.join(element.get('director') or []))
 
-    def points(self, terme):
-        meilleur = 0
-        for liste, joint, poids in self.champs.values():
-            if (' ' in terme or '-' in terme) and terme in joint:
-                trouve = True
-            elif len(terme) <= 3:
-                trouve = terme in liste
-            else:
-                trouve = any(m.startswith(terme) for m in liste)
-            if trouve:
-                meilleur = max(meilleur, poids)
-        return meilleur
+    def mot_cle(self, terme):
+        """Les mots-cles (anglais) se comparent MOT ENTIER : « fire » ne trouve pas « fired »."""
+        if ' ' in terme or '-' in terme:
+            return any(terme == t or (' ' + terme + ' ') in (' ' + t + ' ') for t in self.tags)
+        if terme in self.mots_tags or (terme + 's') in self.mots_tags or (terme + 'es') in self.mots_tags:
+            return True                          # pluriel : « requin » trouve la categorie « Requins »
+        return len(terme) >= 6 and any(m.startswith(terme) for m in self.mots_tags)   # racine longue : « incendi »
+
+    def points(self, termes):
+        """(points, direct) d'un groupe de termes (un mot tape et ses cousins).
+        direct = le mot touche un mot-cle, le titre, mon commentaire ou le realisateur ;
+        trouve SEULEMENT dans le resume ou le genre, le film va dans « moins sur »."""
+        cles = sum(1 for t in termes if self.mot_cle(t))
+        resume = sum(1 for t in termes if ((' ' + t) in self.resume if (' ' in t) else _dans_liste(t, self.mots_resume)))
+        titre = any(_dans_liste(t, self.mots_titre) for t in termes if ' ' not in t)
+        genre = any(_dans_liste(t, self.mots_genres) for t in termes if ' ' not in t)
+        comm = any(_dans_liste(t, self.mots_commentaire) for t in termes if ' ' not in t)
+        real = any(_dans_liste(t, self.realisateur) for t in termes if ' ' not in t)
+        total = (POINTS_MOT_CLE * min(cles, 3) + POINTS_RESUME * min(resume, 3) +
+                 POINTS_TITRE * titre + POINTS_GENRE * (genre or real) + POINTS_COMMENTAIRE * comm)
+        return total, bool(cles or titre or comm or real)
 
 
 def elargir(mot):
@@ -58,7 +94,7 @@ def elargir(mot):
     if len(mot) > 4 and mot[-1] in 'sx':          # pluriel tape : « pompiers » -> « pompier »
         termes.append(mot[:-1])
     for cle in (mot, mot[:-1] if len(mot) > 4 else mot):
-        termes += [plat(t) for t in THEMES.get(cle, [])]
+        termes += [plat(t).strip() for t in THEMES.get(cle, [])]
     vus, uniques = set(), []
     for t in termes:
         if t and t not in vus:
@@ -68,21 +104,23 @@ def elargir(mot):
 
 
 def chercher(phrase, fiches):
+    """Rend (surs, moins_surs), chacun classe du plus proche au plus loin."""
     groupes = [elargir(m) for m in mots(phrase)]
     if not groupes:
-        return []
+        return [], []
     resultats = []
     for f in fiches:
-        total = 0
+        total, sur = 0, True
         for termes in groupes:
-            score = max(f.points(t) for t in termes)
-            if score == 0:
+            p, direct = f.points(termes)
+            if p == 0:
                 break
-            total += score + sum(1 for t in termes[1:] if f.points(t)) * 0.1  # plus de cousins = plus proche
+            total += p
+            sur = sur and direct
         else:
-            resultats.append((total, f))
-    resultats.sort(key=lambda r: (-r[0], plat(r[1].element.get('title', ''))))
-    return [f for _, f in resultats]
+            resultats.append((total, sur, f))
+    resultats.sort(key=lambda r: (-r[0], plat(r[2].element.get('title', ''))))
+    return ([f for p, s, f in resultats if s], [f for p, s, f in resultats if not s])
 
 
 def meme_esprit(cible, fiches, combien=25):

@@ -49,6 +49,10 @@ def ligne_film(film, donnees, libelle=None):
 
 
 def fin(contenu='movies'):
+    # Essai du 28/11/2026 : sans cela Kodi retriait mes listes à sa façon (« Trier par : Date »)
+    # et le classement de la recherche était perdu. L'ordre de Mes Films vient en premier.
+    xbmcplugin.addSortMethod(HANDLE, xbmcplugin.SORT_METHOD_UNSORTED)
+    xbmcplugin.addSortMethod(HANDLE, xbmcplugin.SORT_METHOD_LABEL)
     if contenu:
         xbmcplugin.setContent(HANDLE, contenu)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
@@ -187,10 +191,14 @@ def page_classique():
 def page_resultats(phrase):
     import recherche
     donnees = coeur.charger()
-    trouves = recherche.chercher(phrase, tout_cherchable())
-    if not trouves:
+    surs, moins_surs = recherche.chercher(phrase, tout_cherchable())
+    if not surs and not moins_surs:
         xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
-    lister(trouves, donnees)
+    lister(surs, donnees)
+    if moins_surs:
+        xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'),
+                                    xbmcgui.ListItem(label='———  Moins sûr (le thème n\'est qu\'évoqué)  ———'), isFolder=True)
+        lister(moins_surs, donnees)
     xbmcplugin.addDirectoryItem(HANDLE, lien(action='classique'),
                                 xbmcgui.ListItem(label='Recherche Kodi classique (titres seulement)'), isFolder=True)
     fin()
@@ -368,6 +376,7 @@ PAGES = {
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'chercher': lambda p: page_chercher(),
     'classique': lambda p: page_classique(),
+    'rien': lambda p: xbmcplugin.endOfDirectory(HANDLE, succeeded=False),
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
     'organiser': lambda p: page_organiser(),
