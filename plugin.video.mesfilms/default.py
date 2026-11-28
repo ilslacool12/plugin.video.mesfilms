@@ -181,9 +181,8 @@ def tout_cherchable(progres=None):
     """Tous les films et séries prêts pour la recherche (liste gardée prête : index_recherche.py)."""
     import time, index_recherche
     t = time.time()
-    deja = index_recherche.existe()
     fiches = index_recherche.fiches(progres) if progres else index_recherche.fiches()
-    chrono('liste %s (%d fiches)' % ('prete relue' if deja else 'refaite', len(fiches)), t)
+    chrono('liste %s (%d fiches)' % ('refaite' if index_recherche.DERNIERE_REFAITE else 'prete relue', len(fiches)), t)
     return fiches
 
 
@@ -513,6 +512,8 @@ def page_edition(slot):
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     ordre = coeur.ordre_accueil()
     choisi = xbmc.getInfoLabel('Window(Home).Property(mf_choisi)')
+    # 1.3.0 : « je peux supprimer mais pas bouger » et rien dans kodi.log -> on note chaque clic
+    coeur.journal('edition : clic poignee %d, deja soulevee : %r, accueil : %s' % (slot, choisi, ','.join(ordre)))
     if not choisi.isdigit():
         _choix(slot, ordre)                     # 1er clic : on soulève cette ligne
         return
@@ -522,6 +523,7 @@ def page_edition(slot):
         return
     ligne = ordre.pop(choisi - 1)               # 2e clic : elle prend la place de celle-ci
     ordre.insert(slot - 1, ligne)
+    coeur.journal('edition : %s posee en %d -> %s' % (ligne, slot, ','.join(ordre)))
     _appliquer(ordre)
 
 
@@ -529,6 +531,7 @@ def page_retirer_ligne(slot):
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     ordre = coeur.ordre_accueil()
+    coeur.journal('edition : retirer la ligne %d (%s)' % (slot, ordre[slot - 1]))
     ordre[slot - 1] = 'vide'
     _appliquer(_ranger(ordre))
 

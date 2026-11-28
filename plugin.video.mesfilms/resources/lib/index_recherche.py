@@ -20,6 +20,9 @@ import coeur
 FICHIER = os.path.join(coeur.DOSSIER, 'index_recherche.bin')
 # Change si la version de Mes Films change : une ancienne liste n'est jamais relue par une nouvelle version.
 FORMAT = 'mesfilms-%s-1' % coeur.ADDON.getAddonInfo('version')
+# Mesure du 28/11 (kodi.log) : le chronometre disait « relue » alors que la liste venait d'une
+# ancienne version et etait refaite (6,95 s). On retient donc ce qui s'est vraiment passe.
+DERNIERE_REFAITE = False
 
 
 def effacer():
@@ -72,9 +75,11 @@ def fiches(progres=_rien):
         with open(FICHIER, 'rb') as f:
             format_lu, liste = pickle.load(f)
         if format_lu == FORMAT:
+            globals()['DERNIERE_REFAITE'] = False
             return liste
     except Exception:            # absente, abimee, ou d'une autre version : on refait
         pass
+    globals()['DERNIERE_REFAITE'] = True
     return construire(progres)
 
 
