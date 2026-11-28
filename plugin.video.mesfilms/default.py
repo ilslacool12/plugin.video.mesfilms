@@ -437,8 +437,8 @@ def page_ligne(sorte):
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
-def page_organiser():
-    if HANDLE >= 0:
+def page_organiser(deja_fini=False):
+    if HANDLE >= 0 and not deja_fini:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     dialogue = xbmcgui.Dialog()
     if xbmc.getSkinDir() != coeur.SKIN_PERSO:
@@ -482,79 +482,22 @@ def page_organiser():
     xbmc.executebuiltin('ReloadSkin()')
 
 
-# ---------------------------------------------------------------- éditeur « façon iPhone » (question 19)
-# Estuary Perso 1.3.2 : « Modifier l'accueil » -> les lignes tremblent ; au-dessus de chacune :
-# [Monter] [Descendre]  nom  [Retirer] [Terminé]. (1.3.0-1.3.1 : « clic pour soulever, clic pour poser »,
-# refusé par jeje le 28/11 à 19h39 : « ça passe en bleu et puis c'est tout » -> remplacé, retiré.)
-
-# Numéros des boutons dans l'habillage (patch_edition.py) : base + 20 x emplacement + sorte de ligne.
-BOUTON_MONTER, BOUTON_DESCENDRE = 48000, 48300
-SORTES_EDITION = [c for c, n in coeur.LIGNES if c != 'vide']
-
-
-def _ranger(ordre):
-    """Les lignes d'abord, les emplacements vides à la fin (comme les icônes d'un iPhone)."""
-    return [c for c in ordre if c != 'vide'] + [c for c in ordre if c == 'vide']
-
-
-def _appliquer(ordre, focus=None):
-    coeur.ecrire_accueil(ordre)
-    xbmc.executebuiltin('ReloadSkin()')
-    if focus:
-        # RAISONNÉ, pas mesuré : remettre la main sur le même bouton après le redessin de l'accueil
-        xbmc.executebuiltin('SetFocus(%d)' % focus)
-
-
-def page_deplacer(slot, sens):
-    """Monter (sens -1) ou descendre (sens +1) la ligne n° slot d'un cran."""
+def page_ranger():
+    """« Organiser l'accueil » : le tableau où l'on fait glisser les lignes (editeur.py, 28/11/2026)."""
+    if xbmc.getSkinDir() != coeur.SKIN_PERSO:
+        page_organiser()          # hors Estuary Perso : l'ancien menu explique poliment
+        return
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
-    ordre = coeur.ordre_accueil()
-    cible = slot - 1 + sens
-    coeur.journal('edition : %s ligne %d (%s), accueil : %s' % ('monter' if sens < 0 else 'descendre',
-                                                                slot, ordre[slot - 1], ','.join(ordre)))
-    if cible < 0 or cible >= len(ordre) or ordre[cible] == 'vide':
-        xbmcgui.Dialog().notification(coeur.NOM, 'Déjà tout en haut' if sens < 0 else 'Déjà tout en bas')
-        return
-    ordre[slot - 1], ordre[cible] = ordre[cible], ordre[slot - 1]
-    ligne = ordre[cible]
-    focus = (BOUTON_MONTER if sens < 0 else BOUTON_DESCENDRE) + 20 * (cible + 1) + SORTES_EDITION.index(ligne)
-    _appliquer(ordre, focus)
+    import editeur
+    if editeur.ouvrir():
+        page_organiser(deja_fini=True)   # bouton « Réglages » : molette, ordre d'origine
 
 
-def page_retirer_ligne(slot):
-    if HANDLE >= 0:
-        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
-    ordre = coeur.ordre_accueil()
-    coeur.journal('edition : retirer la ligne %d (%s)' % (slot, ordre[slot - 1]))
-    ordre[slot - 1] = 'vide'
-    _appliquer(_ranger(ordre))
-
-
-def page_ajouter_ligne():
-    if HANDLE >= 0:
-        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
-    ordre = coeur.ordre_accueil()
-    if 'vide' not in ordre:
-        xbmcgui.Dialog().notification(coeur.NOM, 'L\'accueil est plein (%d lignes) : retire d\'abord une ligne' % len(ordre))
-        return
-    absentes = [(c, n) for c, n in coeur.LIGNES if c != 'vide' and c not in ordre]
-    if not absentes:
-        xbmcgui.Dialog().notification(coeur.NOM, 'Toutes les lignes sont déjà sur ton accueil')
-        return
-    k = xbmcgui.Dialog().select('Ajouter quelle ligne ?', [n for c, n in absentes])
-    if k < 0:
-        return
-    ordre = _ranger(ordre)
-    ordre[ordre.index('vide')] = absentes[k][0]
-    _appliquer(ordre)
-
-
-def page_fin_edition():
-    if HANDLE >= 0:
-        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
-    coeur.journal('edition : terminee')
-    xbmc.executebuiltin('Skin.Reset(mf_edition)')
+# (28/11/2026) L'éditeur glissé DANS l'accueil (Estuary Perso 1.3.0-1.3.2 : Monter / Descendre / Retirer /
+# Terminé sur chaque ligne) a été retiré : ses boutons passaient sous les affiches et jeje restait bloqué.
+# Plus aucun bouton ne l'appelait (habillage 1.3.3) -> ses actions (deplacer, retirer_ligne, ajouter_ligne,
+# fin_edition) sont retirées. Ce qu'il faisait est repris par le tableau (editeur.py), dans sa propre fenêtre.
 
 
 def page_encours(movieid):
@@ -609,10 +552,6 @@ PAGES = {
     'resultats': lambda p: page_resultats(p.get('q', ''), p.get('quoi', 'tout'), p.get('plus') == '1'),
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'chercher': lambda p: page_chercher(p.get('section', '')),
-    'deplacer': lambda p: page_deplacer(int(p.get('slot', '1')), -1 if p.get('sens') == '-1' else 1),
-    'retirer_ligne': lambda p: page_retirer_ligne(int(p.get('slot', '1'))),
-    'ajouter_ligne': lambda p: page_ajouter_ligne(),
-    'fin_edition': lambda p: page_fin_edition(),
     'personne': lambda p: page_personne(p.get('role', 'actor'), p.get('nom', '')),
     'classique': lambda p: page_classique(),
     'trier': lambda p: page_trier(p.get('q', ''), p.get('quoi', 'tout')),
@@ -620,7 +559,8 @@ PAGES = {
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
     'testeur_glisser': lambda p: (xbmcplugin.endOfDirectory(HANDLE, succeeded=False), __import__('glisser').ouvrir()),
-    'organiser': lambda p: page_organiser(),
+    'organiser': lambda p: page_ranger(),
+    'reglages_accueil': lambda p: page_organiser(),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),
 }
