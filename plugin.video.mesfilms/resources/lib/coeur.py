@@ -71,7 +71,10 @@ CASES_MES_FILMS = [
 MENU = [('movies', 'Films'), ('tvshows', 'Séries'), ('music', 'Musique'), ('disc', 'Disque'),
         ('musicvideos', 'Clips'), ('livetv', 'TV'), ('radio', 'Radio'), ('games', 'Jeux'),
         ('addons', 'Extensions'), ('pictures', 'Images'), ('video', 'Vidéos'), ('favorites', 'Favoris'),
-        ('weather', 'Météo')]
+        ('weather', 'Météo'),
+        # 28/11 22h41 : les nôtres, absents d'origine, à ajouter depuis le tableau (+ Ajouter)
+        ('mf_historique', 'Historique'), ('mf_mesfilms', 'Mes Films'), ('mf_organiser', 'Organiser l\'accueil')]
+MENU_ORIGINE = 13
 NOMS_MENU = dict(MENU)
 
 
@@ -108,7 +111,10 @@ def ordre_menu():
     ordre = []
     for i in range(1, len(MENU) + 1):
         v = xbmc.getInfoLabel('Skin.String(mf_menu_%d)' % i)
-        ordre.append(v if (v in NOMS_MENU or v == 'vide') else MENU[i - 1][0])
+        if v in NOMS_MENU or v == 'vide':
+            ordre.append(v)
+        else:                                   # jamais réglé : l'ordre d'Estuary, rien après
+            ordre.append(MENU[i - 1][0] if i <= MENU_ORIGINE else 'vide')
     return ordre
 
 
