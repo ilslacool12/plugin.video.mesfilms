@@ -190,8 +190,47 @@ def page_chercher(section=''):
     invite = {'films': 'Rechercher un FILM', 'series': 'Rechercher une SÉRIE'}.get(quoi, 'Rechercher')
     clavier = xbmc.Keyboard('', invite + ' : un thème, un titre... (ex. : feu, requin, braquage)')
     clavier.doModal()
-    if clavier.isConfirmed() and clavier.getText().strip():
-        xbmc.executebuiltin('ActivateWindow(Videos,%s,return)' % lien(action='resultats', q=clavier.getText().strip(), quoi=quoi))
+    if not (clavier.isConfirmed() and clavier.getText().strip()):
+        return
+    texte = clavier.getText().strip()
+    # Question 18 (28/11) : proposer la suite du mot tapé (thèmes, mots, titres, acteurs...).
+    import suggestions
+    donnees = coeur.charger()
+    fiches = [f for f in tout_cherchable() if quoi == 'tout' or f.sorte == ('movie' if quoi == 'films' else 'tvshow')]
+    choix = suggestions.proposer(texte, fiches, coeur.categories_perso(donnees))
+    adresse = lien(action='resultats', q=texte, quoi=quoi)
+    if choix:
+        lignes = ['Chercher « %s » tel quel' % texte] + [c[0] for c in choix]
+        n = xbmcgui.Dialog().select('« %s » : tu cherches...' % texte, lignes)
+        if n < 0:
+            return
+        if n > 0:
+            libelle, sorte, valeur = choix[n - 1]
+            adresse = (lien(action='resultats', q=valeur, quoi=quoi) if sorte == 'q'
+                       else lien(action='personne', role=sorte, nom=valeur))
+    xbmc.executebuiltin('ActivateWindow(Videos,%s,return)' % adresse)
+
+
+def page_personne(role, nom):
+    """Les films (et séries, pour un acteur) d'une personne, du plus récent au plus ancien."""
+    import recherche
+    donnees = coeur.charger()
+    filtre = {'field': role, 'operator': 'is', 'value': nom}
+    films = (coeur.rpc('VideoLibrary.GetMovies', {'properties': coeur.PROPRIETES, 'filter': filtre,
+                       'sort': {'method': 'year', 'order': 'descending'}}) or {}).get('movies', [])
+    fiches = [recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid'])) for f in films]
+    if role == 'actor':
+        series = (coeur.rpc('VideoLibrary.GetTVShows', {'properties': coeur.PROPRIETES_SERIE, 'filter': filtre,
+                            'sort': {'method': 'year', 'order': 'descending'}}) or {}).get('tvshows', [])
+        if series and fiches:
+            lister(fiches, donnees)
+            separateur('———  Séries  ———')
+            fiches = []
+        fiches += [recherche.Fiche(s, 'tvshow') for s in series]
+    if not fiches and not films:
+        xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour %s' % nom)
+    lister(fiches, donnees)
+    fin()
 
 
 def page_trier(phrase, quoi='tout'):
@@ -468,6 +507,7 @@ PAGES = {
     'resultats': lambda p: page_resultats(p.get('q', ''), p.get('quoi', 'tout'), p.get('plus') == '1'),
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'chercher': lambda p: page_chercher(p.get('section', '')),
+    'personne': lambda p: page_personne(p.get('role', 'actor'), p.get('nom', '')),
     'classique': lambda p: page_classique(),
     'trier': lambda p: page_trier(p.get('q', ''), p.get('quoi', 'tout')),
     'rien': lambda p: xbmcplugin.endOfDirectory(HANDLE, succeeded=False),
