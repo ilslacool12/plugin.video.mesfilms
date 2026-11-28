@@ -170,8 +170,9 @@ def lister(fiches, donnees):
 def tout_cherchable():
     import recherche
     donnees = coeur.charger()
-    return ([recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid'])) for f in coeur.tous_les_films()] +
-            [recherche.Fiche(s, 'tvshow') for s in coeur.toutes_les_series()])
+    perso = coeur.categories_perso(donnees)
+    return ([recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid']), perso) for f in coeur.tous_les_films()] +
+            [recherche.Fiche(s, 'tvshow', '', perso) for s in coeur.toutes_les_series()])
 
 
 def page_chercher(section=''):

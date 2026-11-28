@@ -13,12 +13,18 @@ cherchees telles quelles, donc un mot absent du dictionnaire fonctionne quand me
 
 THEMES = {
     # --- feu, catastrophes, secours
-    'feu': ['feu', 'incendi', 'flamme', 'brul', 'pompier', 'brasier', 'pyromane',
-            'fire', 'firefighter', 'arson', 'burning', 'wildfire', 'fire department', 'inferno', 'blaze'],
-    'flamme': ['flamme', 'feu', 'incendi', 'brul', 'brasier', 'fire', 'flame', 'burning', 'wildfire', 'inferno', 'blaze'],
-    'incendie': ['incendi', 'feu', 'flamme', 'brul', 'pompier', 'pyromane', 'fire', 'arson', 'wildfire', 'firefighter', 'blaze'],
-    'pompier': ['pompier', 'caserne', 'incendi', 'feu', 'secouris',
-                'firefighter', 'fire department', 'fire station', 'fire'],
+    # 28/11 : mesure sur la bibliotheque de jeje (130 films pour « feu ») -> « brul » retire
+    # (« Terre brulee », « creme brulee »...) ; mots-cles anglais = ceux vraiment presents chez lui.
+    'feu': ['feu', 'incendi', 'flamme', 'pompier', 'brasier', 'pyromane',
+            'fire', 'firefighter', 'firefighting', 'firemen', 'fire brigade', 'fire department', 'fire station', 'fire chief',
+            'arson', 'arsonist', 'arson investigation', 'arson investigator', 'house fire', 'forest fire', 'wildfire',
+            'firestorm', 'burning building', 'trapped in burning building', 'smoke jumpers', 'inferno', 'blaze'],
+    'flamme': ['flamme', 'feu', 'incendi', 'brasier', 'fire', 'flame', 'house fire', 'forest fire', 'wildfire',
+               'firestorm', 'burning building', 'trapped in burning building', 'inferno', 'blaze'],
+    'incendie': ['incendi', 'feu', 'flamme', 'pompier', 'pyromane', 'fire', 'arson', 'arsonist', 'wildfire', 'forest fire',
+                 'house fire', 'firefighter', 'firefighting', 'firestorm', 'burning building', 'trapped in burning building', 'blaze'],
+    'pompier': ['pompier', 'caserne', 'incendi', 'secouris',
+                'firefighter', 'firefighting', 'firemen', 'fire brigade', 'fire department', 'fire station', 'fire chief', 'smoke jumpers'],
     'catastrophe': ['catastroph', 'seisme', 'tremblement', 'tsunami', 'ouragan', 'tornade', 'eruption', 'volcan',
                     'disaster', 'earthquake', 'tsunami', 'hurricane', 'tornado', 'volcano', 'natural disaster'],
     'secours': ['secour', 'sauvet', 'urgence', 'ambulanc', 'rescue', 'paramedic', 'emergency'],
@@ -137,3 +143,10 @@ THEMES = {
 FAMILLES = {
     'feu': 'feu', 'feux': 'feu', 'flamme': 'feu', 'flammes': 'feu', 'incendie': 'feu', 'incendies': 'feu',
 }
+
+
+# Mots ANGLAIS : ils ne servent qu'a comparer les mots-cles du site de films (TMDb), jamais le
+# titre, le resume ou ton commentaire. Mesure du 28/11 sur ta bibliotheque : « son » (anglais : fils)
+# trouvait 1937 resumes francais, « car » 85, « fire » trouvait « firent ».
+# Les mots qui existent dans les deux langues (police, prison, dragon...) ne sont PAS dans cette liste.
+ANGLAIS = set(['action hero', 'airplane', 'airport', 'alien invasion', 'ancient egypt', 'ancient greece', 'ancient rome', 'android', 'arctic', 'army', 'arson', 'arson investigation', 'arson investigator', 'arsonist', 'astronaut', 'bank robbery', 'based on true story', 'battle', 'beach', 'bear', 'best friend', 'biker', 'biography', 'blaze', 'blind', 'boat', 'boxer', 'boxing', 'boy', 'buddy', 'burning', 'burning building', 'car', 'car chase', 'car race', 'castle', 'cat', 'chef', 'child', 'children', 'christmas', 'climbing', 'cocaine', 'college', 'comedy', 'contract killer', 'cooking', 'cop', 'courtroom', 'courtroom drama', 'dance', 'dancing', 'daughter', 'dc extended universe (dceu)', 'deaf', 'devil', 'disability', 'disaster', 'disease', 'doctor', 'dog', 'drowning', 'drug', 'drug cartel', 'drug dealer', 'dystopia', 'earthquake', 'emergency', 'end of the world', 'epidemic', 'escape', 'espionage', 'exorcism', 'extraterrestrial', 'family', 'family relationships', 'far west', 'father', 'feudal japan', 'fight', 'fighter pilot', 'fire', 'fire brigade', 'fire chief', 'fire department', 'fire station', 'firefighter', 'firefighting', 'firemen', 'firestorm', 'first contact', 'flame', 'flood', 'food', 'forest fire', 'friendship', 'frontier', 'future', 'ghost', 'giant monster', 'girl', 'gladiator', 'gore', 'great white shark', 'gunslinger', 'haunted', 'haunted house', 'haunting', 'heist', 'high school', 'historical', 'hitman', 'holocaust', 'horror', 'horse', 'horse riding', 'hospital', 'house fire', 'hurricane', 'ice', 'illness', 'illusionist', 'inferno', 'inmate', 'investigation', 'island', 'journey', 'kid', 'king', 'knight', 'lawyer', 'love', 'love affair', 'magic', 'magician', 'marriage', 'marvel cinematic universe (mcu)', 'military', 'mob', 'monster', 'moon', 'mother', 'motorcycle', 'mountain', 'mountaineering', 'murder', 'music', 'musical', 'musician', 'mystery', 'native american', 'natural disaster', 'navy', 'nurse', 'organized crime', 'outbreak', 'outer space', 'pandemic', 'paramedic', 'parody', 'period drama', 'pilot', 'plane', 'plane crash', 'planet', 'police officer', 'possession', 'post-apocalyptic future', 'prehistoric', 'prison escape', 'puppy', 'queen', 'race car driver', 'racing', 'railway', 'rainforest', 'rescue', 'revenge', 'river', 'road trip', 'robbery', 'roman empire', 'sailing', 'sailor', 'samurai', 'santa claus', 'school', 'sea', 'secret agent', 'serial killer', 'shark', 'sheriff', 'ship', 'shipwreck', 'shootout', 'siblings', 'singer', 'skydiving', 'slasher', 'smoke jumpers', 'snow', 'soccer', 'soldier', 'son', 'space', 'space travel', 'spaceship', 'special forces', 'spoof', 'sports', 'spy', 'stranded', 'student', 'submarine', 'super power', 'superhero', 'surgeon', 'survival', 'survivor', 'teacher', 'terminal illness', 'thief', 'time loop', 'time machine', 'time travel', 'tornado', 'trapped in burning building', 'travel', 'treasure', 'trial', 'tribe', 'ufo', 'undead', 'vietnam veteran', 'vietnam war', 'volcano', 'war', 'water', 'wedding', 'werewolf', 'wheelchair', 'wild west', 'wildfire', 'winter', 'witch', 'witchcraft', 'wizard', 'wolf', 'world war i', 'world war ii', 'zombie apocalypse'])
