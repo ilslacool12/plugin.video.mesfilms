@@ -482,17 +482,13 @@ def page_organiser():
 
 
 # ---------------------------------------------------------------- éditeur « façon iPhone » (question 19)
-# Estuary Perso 1.3.0 : « Modifier l'accueil » -> les lignes tremblent ; clic sur la poignée d'une ligne
-# = la soulever ; clic sur la poignée d'une autre = la poser à sa place (les autres se décalent).
+# Estuary Perso 1.3.2 : « Modifier l'accueil » -> les lignes tremblent ; au-dessus de chacune :
+# [Monter] [Descendre]  nom  [Retirer] [Terminé]. (1.3.0-1.3.1 : « clic pour soulever, clic pour poser »,
+# refusé par jeje le 28/11 à 19h39 : « ça passe en bleu et puis c'est tout » -> remplacé, retiré.)
 
-def _choix(slot=None, ordre=None):
-    if slot is None:
-        for nom in ('mf_choisi', 'mf_choisi_id', 'mf_choisi_nom'):
-            xbmc.executebuiltin('ClearProperty(%s,home)' % nom)
-    else:
-        xbmc.executebuiltin('SetProperty(mf_choisi,%d,home)' % slot)
-        xbmc.executebuiltin('SetProperty(mf_choisi_id,%d,home)' % (47000 + slot * 10))
-        xbmc.executebuiltin('SetProperty(mf_choisi_nom,%s,home)' % coeur.NOMS_LIGNES[ordre[slot - 1]])
+# Numéros des boutons dans l'habillage (patch_edition.py) : base + 20 x emplacement + sorte de ligne.
+BOUTON_MONTER, BOUTON_DESCENDRE = 48000, 48300
+SORTES_EDITION = [c for c, n in coeur.LIGNES if c != 'vide']
 
 
 def _ranger(ordre):
@@ -500,31 +496,29 @@ def _ranger(ordre):
     return [c for c in ordre if c != 'vide'] + [c for c in ordre if c == 'vide']
 
 
-def _appliquer(ordre):
-    _choix(None)
+def _appliquer(ordre, focus=None):
     coeur.ecrire_accueil(ordre)
     xbmc.executebuiltin('ReloadSkin()')
+    if focus:
+        # RAISONNÉ, pas mesuré : remettre la main sur le même bouton après le redessin de l'accueil
+        xbmc.executebuiltin('SetFocus(%d)' % focus)
 
 
-def page_edition(slot):
-    """Clic sur la poignée de la ligne n° slot."""
+def page_deplacer(slot, sens):
+    """Monter (sens -1) ou descendre (sens +1) la ligne n° slot d'un cran."""
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     ordre = coeur.ordre_accueil()
-    choisi = xbmc.getInfoLabel('Window(Home).Property(mf_choisi)')
-    # 1.3.0 : « je peux supprimer mais pas bouger » et rien dans kodi.log -> on note chaque clic
-    coeur.journal('edition : clic poignee %d, deja soulevee : %r, accueil : %s' % (slot, choisi, ','.join(ordre)))
-    if not choisi.isdigit():
-        _choix(slot, ordre)                     # 1er clic : on soulève cette ligne
+    cible = slot - 1 + sens
+    coeur.journal('edition : %s ligne %d (%s), accueil : %s' % ('monter' if sens < 0 else 'descendre',
+                                                                slot, ordre[slot - 1], ','.join(ordre)))
+    if cible < 0 or cible >= len(ordre) or ordre[cible] == 'vide':
+        xbmcgui.Dialog().notification(coeur.NOM, 'Déjà tout en haut' if sens < 0 else 'Déjà tout en bas')
         return
-    choisi = int(choisi)
-    if choisi == slot:
-        _choix(None)                            # re-clic sur la même : on la repose
-        return
-    ligne = ordre.pop(choisi - 1)               # 2e clic : elle prend la place de celle-ci
-    ordre.insert(slot - 1, ligne)
-    coeur.journal('edition : %s posee en %d -> %s' % (ligne, slot, ','.join(ordre)))
-    _appliquer(ordre)
+    ordre[slot - 1], ordre[cible] = ordre[cible], ordre[slot - 1]
+    ligne = ordre[cible]
+    focus = (BOUTON_MONTER if sens < 0 else BOUTON_DESCENDRE) + 20 * (cible + 1) + SORTES_EDITION.index(ligne)
+    _appliquer(ordre, focus)
 
 
 def page_retirer_ligne(slot):
@@ -558,7 +552,7 @@ def page_ajouter_ligne():
 def page_fin_edition():
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
-    _choix(None)
+    coeur.journal('edition : terminee')
     xbmc.executebuiltin('Skin.Reset(mf_edition)')
 
 
@@ -614,7 +608,7 @@ PAGES = {
     'resultats': lambda p: page_resultats(p.get('q', ''), p.get('quoi', 'tout'), p.get('plus') == '1'),
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'chercher': lambda p: page_chercher(p.get('section', '')),
-    'edition': lambda p: page_edition(int(p.get('slot', '1'))),
+    'deplacer': lambda p: page_deplacer(int(p.get('slot', '1')), -1 if p.get('sens') == '-1' else 1),
     'retirer_ligne': lambda p: page_retirer_ligne(int(p.get('slot', '1'))),
     'ajouter_ligne': lambda p: page_ajouter_ligne(),
     'fin_edition': lambda p: page_fin_edition(),
