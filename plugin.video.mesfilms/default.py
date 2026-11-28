@@ -187,7 +187,16 @@ def page_trier(phrase):
     Ce que tu coches est retiré (ou remonté) pour tout le thème, une fois pour toutes ;
     un film que tu ne coches pas ne change pas."""
     import recherche
-    xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    if not phrase:
+        # Lancé depuis le menu Options d'Estuary Perso : la recherche est dans l'adresse de la page affichée.
+        from urllib.parse import urlparse, parse_qs
+        adresse = xbmc.getInfoLabel('Container.FolderPath')
+        phrase = (parse_qs(urlparse(adresse).query).get('q') or [''])[0]
+    if not phrase:
+        xbmcgui.Dialog().notification(coeur.NOM, 'Ouvre d\'abord une recherche, puis Options > Trier ce thème')
+        return
     theme = recherche.cle_theme(phrase)
     choix = xbmcgui.Dialog().select('Trier le thème « %s »' % theme,
                                     ['Retirer des films de ce thème', 'Remonter des films en tête de ce thème'])
@@ -247,9 +256,7 @@ def page_resultats(phrase):
         xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'),
                                     xbmcgui.ListItem(label='———  Moins sûr (le thème n\'est qu\'évoqué)  ———'), isFolder=True)
         lister(moins_surs, donnees)
-    if surs or moins_surs or tri.get('exclus'):
-        xbmcplugin.addDirectoryItem(HANDLE, lien(action='trier', q=phrase),
-                                    xbmcgui.ListItem(label='Trier ce thème (retirer ou remonter des films d\'un coup)'), isFolder=True)
+    # « Trier ce thème » est dans le menu Options (Estuary Perso 1.2.5), demandé le 28/11 : plus en bas de liste.
     xbmcplugin.addDirectoryItem(HANDLE, lien(action='classique'),
                                 xbmcgui.ListItem(label='Recherche Kodi classique (titres seulement)'), isFolder=True)
     fin()

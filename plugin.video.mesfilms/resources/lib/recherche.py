@@ -122,7 +122,11 @@ class Fiche(object):
 
 def famille(mot):
     mot = plat(mot).strip()
-    return FAMILLES.get(mot, mot[:-1] if len(mot) > 4 and mot[-1] in 'sx' else mot)
+    if mot in FAMILLES:
+        return FAMILLES[mot]
+    if (len(mot) > 4 and mot[-1] in 'sx') or (len(mot) == 4 and mot[-1] == 'x'):
+        return mot[:-1]
+    return mot
 
 
 def cle_theme(phrase):
@@ -133,9 +137,9 @@ def cle_theme(phrase):
 def elargir(mot):
     mot = plat(mot).strip()
     termes = [mot]
-    if len(mot) > 4 and mot[-1] in 'sx':          # pluriel tape : « pompiers » -> « pompier »
-        termes.append(mot[:-1])
-    for cle in (mot, mot[:-1] if len(mot) > 4 else mot):
+    if (len(mot) > 4 and mot[-1] in 'sx') or (len(mot) == 4 and mot[-1] == 'x'):
+        termes.append(mot[:-1])                  # pluriel tape : « pompiers » -> « pompier », « feux » -> « feu »
+    for cle in (mot, termes[-1], famille(mot)):
         termes += [plat(t).strip() for t in THEMES.get(cle, [])]
     vus, uniques = set(), []
     for t in termes:
