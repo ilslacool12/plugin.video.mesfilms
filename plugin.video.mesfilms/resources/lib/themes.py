@@ -130,3 +130,10 @@ THEMES = {
     'suspense': ['suspense', 'thriller', 'suspense', 'thriller', 'tension'],
 }
 
+
+
+# Mots de la MEME FAMILLE : le tri que tu fais sur l'un vaut pour les autres
+# (trier « feu » trie aussi « flamme » et « incendie »). Mot absent : il est sa propre famille.
+FAMILLES = {
+    'feu': 'feu', 'feux': 'feu', 'flamme': 'feu', 'flammes': 'feu', 'incendie': 'feu', 'incendies': 'feu',
+}

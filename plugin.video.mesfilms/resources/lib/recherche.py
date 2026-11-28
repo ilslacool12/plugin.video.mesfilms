@@ -12,7 +12,7 @@ mots-cles du site de films) : tout ce que cherchait deja la recherche de la 0.1,
 import math
 
 from coeur import plat
-from themes import THEMES
+from themes import THEMES, FAMILLES
 
 
 def mots(texte):
@@ -49,6 +49,7 @@ class Fiche(object):
         self.element = element
         self.sorte = sorte                      # 'movie' ou 'tvshow'
         self.id = element.get('movieid') if sorte == 'movie' else element.get('tvshowid')
+        self.cle = '%s:%s' % (sorte, self.id)    # nom du film dans tes tris par theme
         self.tags = [plat(t) for t in element.get('tag') or []]
         self.genres = [plat(g) for g in element.get('genre') or []]
         self.mots_tags = set(m for t in self.tags for m in mots(t))
@@ -88,6 +89,47 @@ class Fiche(object):
         return total, bool(cles or titre or comm or real)
 
 
+    def raison(self, groupes):
+        """Pourquoi ce film est trouve, en francais (les mots-cles anglais ne s'affichent pas)."""
+        cles, titre, comm, real, genre, resume = 0, False, False, False, False, []
+        for termes in groupes:
+            cles += sum(1 for t in termes if self.mot_cle(t))
+            simples = [t for t in termes if ' ' not in t]
+            titre = titre or any(_dans_liste(t, self.mots_titre) for t in simples)
+            comm = comm or any(_dans_liste(t, self.mots_commentaire) for t in simples)
+            real = real or any(_dans_liste(t, self.realisateur) for t in simples)
+            genre = genre or any(_dans_liste(t, self.mots_genres) for t in simples)
+            for t in simples:
+                for m in self.mots_resume:
+                    if (m == t if len(t) <= 3 else m.startswith(t)) and m not in resume:
+                        resume.append(m)
+        morceaux = []
+        if cles:
+            morceaux.append('%d mot%s-clé%s du film sur le thème' % (cles, 's' if cles > 1 else '', 's' if cles > 1 else ''))
+        if titre:
+            morceaux.append('dans le titre')
+        if comm:
+            morceaux.append('dans ton commentaire')
+        if real:
+            morceaux.append('réalisateur')
+        if resume:
+            dans = 'résumé : « %s »' % ', '.join(resume[:3])
+            morceaux.append(dans if morceaux else 'seulement dans le ' + dans)
+        if genre and not morceaux:
+            morceaux.append('seulement par son genre')
+        return ' - '.join(morceaux)
+
+
+def famille(mot):
+    mot = plat(mot).strip()
+    return FAMILLES.get(mot, mot[:-1] if len(mot) > 4 and mot[-1] in 'sx' else mot)
+
+
+def cle_theme(phrase):
+    """Nom du theme sous lequel ton tri est garde : « Feux » et « incendie » donnent « feu »."""
+    return ' '.join(famille(m) for m in mots(phrase))
+
+
 def elargir(mot):
     mot = plat(mot).strip()
     termes = [mot]
@@ -103,11 +145,11 @@ def elargir(mot):
     return uniques
 
 
-def chercher(phrase, fiches):
-    """Rend (surs, moins_surs), chacun classe du plus proche au plus loin."""
+def tout_trouver(phrase, fiches):
+    """Tous les films trouves, sans ton tri : [(points, sur, fiche)], du plus proche au plus loin."""
     groupes = [elargir(m) for m in mots(phrase)]
     if not groupes:
-        return [], []
+        return []
     resultats = []
     for f in fiches:
         total, sur = 0, True
@@ -120,7 +162,23 @@ def chercher(phrase, fiches):
         else:
             resultats.append((total, sur, f))
     resultats.sort(key=lambda r: (-r[0], plat(r[2].element.get('title', ''))))
-    return ([f for p, s, f in resultats if s], [f for p, s, f in resultats if not s])
+    return resultats
+
+
+def groupes_de(phrase):
+    return [elargir(m) for m in mots(phrase)]
+
+
+def chercher(phrase, fiches, tri=None):
+    """Rend (surs, moins_surs), chacun classe du plus proche au plus loin.
+    tri = ce que tu as decide pour ce theme : {'exclus': [...], 'remontes': [...]}.
+    Un film exclu disparait ; un film remonte passe en tete des surs."""
+    tri = tri or {}
+    exclus, remontes = set(tri.get('exclus', [])), tri.get('remontes', [])
+    resultats = [r for r in tout_trouver(phrase, fiches) if r[2].cle not in exclus]
+    en_tete = [f for p, s, f in resultats if f.cle in remontes]
+    reste = [r for r in resultats if r[2].cle not in remontes]
+    return (en_tete + [f for p, s, f in reste if s], [f for p, s, f in reste if not s])
 
 
 def meme_esprit(cible, fiches, combien=25):

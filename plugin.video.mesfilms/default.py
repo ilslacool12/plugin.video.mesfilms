@@ -182,6 +182,53 @@ def page_chercher():
         xbmc.executebuiltin('ActivateWindow(Home)')
 
 
+def page_trier(phrase):
+    """« Trier ce thème » : une seule liste à cocher pour tous les films trouvés.
+    Ce que tu coches est retiré (ou remonté) pour tout le thème, une fois pour toutes ;
+    un film que tu ne coches pas ne change pas."""
+    import recherche
+    xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    theme = recherche.cle_theme(phrase)
+    choix = xbmcgui.Dialog().select('Trier le thème « %s »' % theme,
+                                    ['Retirer des films de ce thème', 'Remonter des films en tête de ce thème'])
+    if choix < 0:
+        return
+    sorte = ('exclus', 'remontes')[choix]
+    trouves = recherche.tout_trouver(phrase, tout_cherchable())
+    if not trouves:
+        return
+    groupes = recherche.groupes_de(phrase)
+    donnees = coeur.charger()
+    tri = donnees.setdefault('tri_themes', {}).setdefault(theme, {'exclus': [], 'remontes': []})
+    deja = set(tri.get(sorte, []))
+    lignes, preselection = [], []
+    for i, (points, sur, f) in enumerate(trouves):
+        titre = f.element.get('title', '')
+        if f.element.get('year'):
+            titre += ' (%s)' % f.element['year']
+        if f.sorte == 'tvshow':
+            titre += '   [série]'
+        item = xbmcgui.ListItem(label=titre, label2=f.raison(groupes))
+        art = f.element.get('art') or {}
+        item.setArt({'thumb': art.get('poster', ''), 'icon': art.get('poster', '')})
+        lignes.append(item)
+        if f.cle in deja:
+            preselection.append(i)
+    titre = ('Coche les films à RETIRER de « %s »' if sorte == 'exclus' else 'Coche les films à REMONTER dans « %s »') % theme
+    coches = xbmcgui.Dialog().multiselect(titre, lignes, preselect=preselection, useDetails=True)
+    if coches is None:
+        return                                   # Annuler : rien ne change
+    if not coches and preselection and not xbmcgui.Dialog().yesno(
+            coeur.NOM, 'Tu as tout décoché : remettre tous ces films comme avant ?'):
+        return
+    tri[sorte] = [trouves[i][2].cle for i in coches]
+    autre = 'remontes' if sorte == 'exclus' else 'exclus'
+    tri[autre] = [c for c in tri.get(autre, []) if c not in tri[sorte]]   # un film n'est pas les deux à la fois
+    coeur.sauver(donnees)
+    xbmcgui.Dialog().notification(coeur.NOM, 'Tri de « %s » enregistré' % theme)
+    xbmc.executebuiltin('Container.Refresh')
+
+
 def page_classique():
     """Ligne « Recherche Kodi classique » : la fenêtre de recherche d'origine d'Estuary."""
     xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
@@ -191,7 +238,8 @@ def page_classique():
 def page_resultats(phrase):
     import recherche
     donnees = coeur.charger()
-    surs, moins_surs = recherche.chercher(phrase, tout_cherchable())
+    tri = donnees.get('tri_themes', {}).get(recherche.cle_theme(phrase), {})
+    surs, moins_surs = recherche.chercher(phrase, tout_cherchable(), tri)
     if not surs and not moins_surs:
         xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
     lister(surs, donnees)
@@ -199,6 +247,9 @@ def page_resultats(phrase):
         xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'),
                                     xbmcgui.ListItem(label='———  Moins sûr (le thème n\'est qu\'évoqué)  ———'), isFolder=True)
         lister(moins_surs, donnees)
+    if surs or moins_surs or tri.get('exclus'):
+        xbmcplugin.addDirectoryItem(HANDLE, lien(action='trier', q=phrase),
+                                    xbmcgui.ListItem(label='Trier ce thème (retirer ou remonter des films d\'un coup)'), isFolder=True)
     xbmcplugin.addDirectoryItem(HANDLE, lien(action='classique'),
                                 xbmcgui.ListItem(label='Recherche Kodi classique (titres seulement)'), isFolder=True)
     fin()
@@ -376,6 +427,7 @@ PAGES = {
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'chercher': lambda p: page_chercher(),
     'classique': lambda p: page_classique(),
+    'trier': lambda p: page_trier(p.get('q', '')),
     'rien': lambda p: xbmcplugin.endOfDirectory(HANDLE, succeeded=False),
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
