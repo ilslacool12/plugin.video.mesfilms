@@ -39,10 +39,31 @@ class Moniteur(xbmc.Monitor):
     def onScanFinished(self, library):
         if library == 'video':
             coeur.prevenir_accueil()
+            coeur.liste_recherche_perimee()
 
     def onCleanFinished(self, library):
         if library == 'video':
             coeur.prevenir_accueil()
+            coeur.liste_recherche_perimee()
+
+    def onNotification(self, sender, method, data):
+        # Kodi annonce un changement de la bibliotheque (film marque vu depuis Kodi, fiche modifiee,
+        # film retire...) : la liste de recherche prete n'est plus juste.
+        if method in ('VideoLibrary.OnUpdate', 'VideoLibrary.OnRemove'):
+            coeur.liste_recherche_perimee()
+
+
+def refaire_liste_recherche(lecteur):
+    """Refait la liste de recherche si elle manque, mais jamais pendant un film (pas de saccade)."""
+    import index_recherche
+    if index_recherche.existe() or lecteur.isPlaying():
+        return
+    try:
+        debut = time.time()
+        n = len(index_recherche.construire())
+        coeur.journal('liste de recherche refaite : %d fiches en %.1f s' % (n, time.time() - debut))
+    except Exception as erreur:  # le service ne doit jamais tomber
+        coeur.journal('liste de recherche non refaite : %s' % erreur)
 
 
 class Lecteur(xbmc.Player):
@@ -114,6 +135,7 @@ if __name__ == '__main__':
     while not moniteur.abortRequested():
         lecteur.suivre()
         garder_molette_avec_son_habillage()
+        refaire_liste_recherche(lecteur)
         if moniteur.waitForAbort(5):
             break
     lecteur.terminer(au_bout=False)  # Kodi se ferme pendant un film

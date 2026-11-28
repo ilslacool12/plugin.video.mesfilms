@@ -178,16 +178,12 @@ def chrono(etape, depart):
 
 
 def tout_cherchable():
-    import recherche, time
+    """Tous les films et séries prêts pour la recherche (liste gardée prête : index_recherche.py)."""
+    import time, index_recherche
     t = time.time()
-    donnees = coeur.charger()
-    perso = coeur.categories_perso(donnees)
-    films, series = coeur.tous_les_films(), coeur.toutes_les_series()
-    chrono('lecture bibliotheque Kodi', t)
-    t = time.time()
-    fiches = ([recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid']), perso) for f in films] +
-              [recherche.Fiche(s, 'tvshow', '', perso) for s in series])
-    chrono('preparation des %d fiches' % len(fiches), t)
+    deja = index_recherche.existe()
+    fiches = index_recherche.fiches()
+    chrono('liste %s (%d fiches)' % ('prete relue' if deja else 'refaite', len(fiches)), t)
     return fiches
 
 

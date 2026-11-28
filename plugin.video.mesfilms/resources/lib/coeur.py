@@ -58,6 +58,8 @@ def rpc(methode, params=None):
     if params is not None:
         demande['params'] = params
     reponse = json.loads(xbmc.executeJSONRPC(json.dumps(demande)))
+    if methode.endswith('.SetMovieDetails'):
+        liste_recherche_perimee()           # note, categorie, fini... : la liste de recherche est a refaire
     if 'error' in reponse:
         journal('Kodi refuse %s : %s' % (methode, reponse['error']))
         return None
@@ -159,7 +161,15 @@ def charger():
     return donnees
 
 
+def liste_recherche_perimee():
+    try:
+        os.remove(os.path.join(DOSSIER, 'index_recherche.bin'))
+    except OSError:
+        pass
+
+
 def sauver(donnees):
+    liste_recherche_perimee()               # commentaire, categories... changent ce que la recherche trouve
     os.makedirs(DOSSIER, exist_ok=True)
     temporaire = FICHIER + '.tmp'
     with open(temporaire, 'w', encoding='utf-8') as f:
