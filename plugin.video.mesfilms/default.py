@@ -127,7 +127,7 @@ def page_notes():
 
 
 def page_recherche():
-    clavier = xbmc.Keyboard('', 'Rechercher (titre, résumé, catégorie, commentaire...)')
+    clavier = xbmc.Keyboard('', 'Rechercher un thème, un titre... (ex. : feu, requin, braquage)')
     clavier.doModal()
     xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     if clavier.isConfirmed() and clavier.getText().strip():
@@ -136,13 +136,56 @@ def page_recherche():
         xbmc.executebuiltin('Container.Update(%s)' % lien(action='resultats', q=clavier.getText().strip()))
 
 
-def page_resultats(phrase):
+def ligne_serie(serie):
+    """Une série trouvée : un clic l'ouvre dans la bibliothèque de Kodi."""
+    titre = serie.get('title', '')
+    if serie.get('year'):
+        titre += ' (%s)' % serie['year']
+    item = xbmcgui.ListItem(label=titre + '   [série]')
+    art = serie.get('art') or {}
+    item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
+                 'fanart': art.get('fanart', '')})
+    info = item.getVideoInfoTag()
+    info.setTitle(serie.get('title', ''))
+    info.setPlot(serie.get('plot', ''))
+    xbmcplugin.addDirectoryItem(HANDLE, 'videodb://tvshows/titles/%s/' % serie['tvshowid'], item, isFolder=True)
+
+
+def lister(fiches, donnees):
+    for f in fiches:
+        if f.sorte == 'movie':
+            ligne_film(f.element, donnees)
+        else:
+            ligne_serie(f.element)
+
+
+def tout_cherchable():
+    import recherche
     donnees = coeur.charger()
-    trouves = coeur.chercher(phrase, coeur.tous_les_films(), donnees)
+    return ([recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid'])) for f in coeur.tous_les_films()] +
+            [recherche.Fiche(s, 'tvshow') for s in coeur.toutes_les_series()])
+
+
+def page_resultats(phrase):
+    import recherche
+    donnees = coeur.charger()
+    trouves = recherche.chercher(phrase, tout_cherchable())
     if not trouves:
         xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
-    for film in trouves:
-        ligne_film(film, donnees)
+    lister(trouves, donnees)
+    fin()
+
+
+def page_esprit(movieid):
+    """« Dans le même esprit » : les films et séries de ta bibliothèque les plus proches de ce film."""
+    import recherche
+    donnees = coeur.charger()
+    fiches = tout_cherchable()
+    cible = next((f for f in fiches if f.sorte == 'movie' and f.id == movieid), None)
+    proches = recherche.meme_esprit(cible, fiches) if cible else []
+    if not proches:
+        xbmcgui.Dialog().notification(coeur.NOM, 'Pas assez d\'indices pour trouver des films proches')
+    lister(proches, donnees)
     fin()
 
 
@@ -302,6 +345,7 @@ PAGES = {
     'notes': lambda p: page_notes(),
     'recherche': lambda p: page_recherche(),
     'resultats': lambda p: page_resultats(p.get('q', '')),
+    'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
     'organiser': lambda p: page_organiser(),

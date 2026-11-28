@@ -71,6 +71,16 @@ def tous_les_films():
     return (resultat or {}).get('movies', [])
 
 
+PROPRIETES_SERIE = ['title', 'originaltitle', 'year', 'plot', 'genre', 'tag', 'art']
+
+
+def toutes_les_series():
+    resultat = rpc('VideoLibrary.GetTVShows', {
+        'properties': PROPRIETES_SERIE,
+        'sort': {'method': 'title', 'ignorearticle': True}})
+    return (resultat or {}).get('tvshows', [])
+
+
 def un_film(movieid):
     resultat = rpc('VideoLibrary.GetMovieDetails',
                    {'movieid': int(movieid), 'properties': PROPRIETES})
@@ -82,18 +92,47 @@ def ecrire_note(movieid, note):
                {'movieid': int(movieid), 'userrating': int(note)}) is not None
 
 
-def ecrire_categories(movieid, categories):
+# Kodi range dans le meme champ « tag » TES categories et les MOTS-CLES du site de films (TMDb,
+# en anglais, des dizaines par film : mesure du 28/11/2026 sur « Le Seigneur des anneaux »).
+# Tes categories sont donc tenues dans une liste a part (mesfilms.json, « categories ») ;
+# seules celles-la s'affichent, et les mots-cles ne sont JAMAIS effaces.
+
+def categories_perso(donnees=None):
+    donnees = donnees or charger()
+    if 'categories' not in donnees:
+        # Premiere fois : on reprend les categories deja creees avec Mes Films 0.1 a 0.4.
+        # SUPPOSE : les mots-cles du site sont en minuscules, les tiennes commencent par une majuscule.
+        noms = set()
+        for film in tous_les_films():
+            noms.update(t for t in film.get('tag') or [] if t[:1].isupper())
+        donnees['categories'] = sorted(noms, key=plat)
+        sauver(donnees)
+    return set(donnees['categories'])
+
+
+def ecrire_categories(film, choisies):
+    """Remplace TES categories du film par « choisies », en gardant ses mots-cles du site de films."""
+    donnees = charger()
+    perso = categories_perso(donnees)
+    for nom in choisies:
+        if nom not in perso:
+            donnees['categories'].append(nom)
+    sauver(donnees)
+    perso |= set(choisies)
+    mots_cles = [t for t in film.get('tag') or [] if t not in perso]
     return rpc('VideoLibrary.SetMovieDetails',
-               {'movieid': int(movieid), 'tag': list(categories)}) is not None
+               {'movieid': int(film['movieid']), 'tag': mots_cles + list(choisies)}) is not None
 
 
 def toutes_les_categories(films=None):
-    """Toutes les categories (tags) utilisees par au moins un film, avec leur nombre."""
-    compte = {}
+    """Tes categories (jamais les mots-cles du site), avec le nombre de films de chacune."""
+    perso = categories_perso()
+    compte = {nom: 0 for nom in perso}
     for film in (films if films is not None else tous_les_films()):
         for tag in film.get('tag') or []:
-            compte[tag] = compte.get(tag, 0) + 1
-    return dict(sorted(compte.items(), key=lambda kv: plat(kv[0])))
+            if tag in perso:
+                compte[tag] += 1
+    return dict(sorted(((n, c) for n, c in compte.items() if c), key=lambda kv: plat(kv[0])))
 
 
 # ---------------------------------------------------------------- mesfilms.json
@@ -225,29 +264,15 @@ def visionnages(donnees, movieid):
     return [v for v in donnees['historique'] if v.get('movieid') == int(movieid)]
 
 
-# ---------------------------------------------------------------- recherche
+# ---------------------------------------------------------------- texte
 
 def plat(texte):
     """Minuscules et sans accents : 'Été' et 'ete' se trouvent l'un l'autre."""
     texte = unicodedata.normalize('NFKD', texte or '')
     return ''.join(c for c in texte if not unicodedata.combining(c)).lower()
 
-
-def texte_cherchable(film, donnees):
-    morceaux = [film.get('title', ''), film.get('originaltitle', ''),
-                str(film.get('year') or ''), film.get('plot', ''),
-                ' '.join(film.get('genre') or []), ' '.join(film.get('tag') or []),
-                ' '.join(film.get('director') or []),
-                commentaire(donnees, film.get('movieid'))]
-    return plat(' '.join(morceaux))
-
-
-def chercher(phrase, films, donnees):
-    """Un film est trouve s'il contient TOUS les mots tapes, ou qu'ils soient."""
-    mots = plat(phrase).split()
-    if not mots:
-        return []
-    return [f for f in films if all(m in texte_cherchable(f, donnees) for m in mots)]
+# (La recherche par mot clé de la 0.1 - chercher / texte_cherchable - est remplacée par
+#  recherche.py en 0.5.0 : par thème, films ET séries. Elle n'a plus d'appelant, retirée.)
 
 
 # ---------------------------------------------------------------- affichage
@@ -291,7 +316,8 @@ def ouvrir_fiche(movieid):
         film['movieid'] = int(movieid)
         donnees = charger()
         texte = commentaire(donnees, movieid)
-        cats = film.get('tag') or []
+        perso = categories_perso(donnees)
+        cats = [t for t in film.get('tag') or [] if t in perso]
         nb_vus = len(visionnages(donnees, movieid))
 
         choix = [
@@ -302,6 +328,7 @@ def ouvrir_fiche(movieid):
         if texte:
             choix.append(('relire', 'Relire mon commentaire en entier'))
         choix += [
+            ('esprit', 'Dans le même esprit...'),
             ('cats', 'Mes catégories : %s' % (', '.join(cats) if cats else 'aucune')),
             ('vus', 'Mes visionnages (%s)' % nb_vus),
             ('fermer', 'Fermer'),
@@ -341,11 +368,17 @@ def ouvrir_fiche(movieid):
         elif action == 'vus':
             montrer_visionnages(film, donnees)
 
+        elif action == 'esprit':
+            xbmc.executebuiltin('ActivateWindow(Videos,"plugin://%s/?action=esprit&id=%s",return)'
+                                % (ADDON_ID, int(movieid)))
+            return change
+
 
 def choisir_categories(film):
     dialogue = xbmcgui.Dialog()
-    actuelles = list(film.get('tag') or [])
-    existantes = list(toutes_les_categories().keys())
+    perso = categories_perso()
+    actuelles = [t for t in film.get('tag') or [] if t in perso]
+    existantes = sorted(perso, key=plat)
     for c in actuelles:
         if c not in existantes:
             existantes.append(c)
@@ -364,7 +397,7 @@ def choisir_categories(film):
                 nouvelles.append(nom)
     if sorted(nouvelles) == sorted(actuelles):
         return False
-    return ecrire_categories(film['movieid'], nouvelles)
+    return ecrire_categories(film, nouvelles)
 
 
 def montrer_visionnages(film, donnees):
