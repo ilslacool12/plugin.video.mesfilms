@@ -206,11 +206,9 @@ def page_chercher(section=''):
     # Question 18 (28/11) : proposer la suite du mot tapé (thèmes, mots, titres, acteurs...).
     import suggestions
     # Barre d'avancement (28/11 : « ce qui est grave c'est ne rien voir pendant ce temps »).
-    barre = xbmcgui.DialogProgress()
-    barre.create(coeur.NOM, 'Je cherche « %s »...' % texte)
-
-    def progres(pourcent, message):
-        barre.update(int(pourcent), message)
+    import roue
+    barre = roue.Roue('Je cherche « %s »...' % texte)
+    progres = barre.avancer
     try:
         donnees = coeur.charger()
         fiches = [f for f in tout_cherchable(progres) if quoi == 'tout' or f.sorte == ('movie' if quoi == 'films' else 'tvshow')]
@@ -220,7 +218,7 @@ def page_chercher(section=''):
         chrono('suggestions (dont acteurs)', t)
         progres(100, 'Voilà !')
     finally:
-        barre.close()
+        barre.fermer()
     chrono('TOTAL avant la liste', debut)
     adresse = lien(action='resultats', q=texte, quoi=quoi)
     if choix:
