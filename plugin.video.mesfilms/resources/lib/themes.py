@@ -15,6 +15,8 @@ THEMES = {
     # --- feu, catastrophes, secours
     'feu': ['feu', 'incendi', 'flamme', 'brul', 'pompier', 'brasier', 'pyromane',
             'fire', 'firefighter', 'arson', 'burning', 'wildfire', 'fire department', 'inferno', 'blaze'],
+    'flamme': ['flamme', 'feu', 'incendi', 'brul', 'brasier', 'fire', 'flame', 'burning', 'wildfire', 'inferno', 'blaze'],
+    'incendie': ['incendi', 'feu', 'flamme', 'brul', 'pompier', 'pyromane', 'fire', 'arson', 'wildfire', 'firefighter', 'blaze'],
     'pompier': ['pompier', 'caserne', 'incendi', 'feu', 'secouris',
                 'firefighter', 'fire department', 'fire station', 'fire'],
     'catastrophe': ['catastroph', 'seisme', 'tremblement', 'tsunami', 'ouragan', 'tornade', 'eruption', 'volcan',

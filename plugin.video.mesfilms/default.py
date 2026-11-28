@@ -166,6 +166,24 @@ def tout_cherchable():
             [recherche.Fiche(s, 'tvshow') for s in coeur.toutes_les_series()])
 
 
+def page_chercher():
+    """La loupe de l'accueil (Estuary Perso) arrive ici : clavier, puis la page de résultats,
+    qui remplace celle-ci dans l'historique (retour = accueil ; rafraîchir ne redemande pas le clavier)."""
+    clavier = xbmc.Keyboard('', 'Rechercher un thème, un titre... (ex. : feu, requin, braquage)')
+    clavier.doModal()
+    xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+    if clavier.isConfirmed() and clavier.getText().strip():
+        xbmc.executebuiltin('Container.Update(%s,replace)' % lien(action='resultats', q=clavier.getText().strip()))
+    else:
+        xbmc.executebuiltin('ActivateWindow(Home)')
+
+
+def page_classique():
+    """Ligne « Recherche Kodi classique » : la fenêtre de recherche d'origine d'Estuary."""
+    xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    xbmc.executebuiltin('ActivateWindow(1107)')
+
+
 def page_resultats(phrase):
     import recherche
     donnees = coeur.charger()
@@ -173,6 +191,8 @@ def page_resultats(phrase):
     if not trouves:
         xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
     lister(trouves, donnees)
+    xbmcplugin.addDirectoryItem(HANDLE, lien(action='classique'),
+                                xbmcgui.ListItem(label='Recherche Kodi classique (titres seulement)'), isFolder=True)
     fin()
 
 
@@ -346,6 +366,8 @@ PAGES = {
     'recherche': lambda p: page_recherche(),
     'resultats': lambda p: page_resultats(p.get('q', '')),
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
+    'chercher': lambda p: page_chercher(),
+    'classique': lambda p: page_classique(),
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
     'organiser': lambda p: page_organiser(),
