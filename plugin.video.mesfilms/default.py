@@ -217,10 +217,17 @@ def page_organiser():
     depart = list(ordre)
     while True:
         options = ['%s. %s' % (i + 1, coeur.NOMS_LIGNES[c]) for i, c in enumerate(ordre)]
-        options += ['>> Enregistrer et recharger l\'accueil', '>> Remettre l\'ordre d\'origine', '>> Quitter sans rien changer']
+        options += ['>> Enregistrer et recharger l\'accueil', '>> Remettre l\'ordre d\'origine', '>> Quitter sans rien changer',
+                    '>> Molette de la souris : %s' % ('INTELLIGENTE (cliquer pour revenir à la normale)'
+                                                     if coeur.molette_active() else 'normale (cliquer pour la rendre intelligente)')]
         n = dialogue.select('Organiser mon accueil (choisis une ligne)', options)
         if n < 0 or n == len(ordre) + 2:
             return
+        if n == len(ordre) + 3:
+            allumer = not coeur.molette_active()
+            coeur.regler_molette(allumer)
+            dialogue.notification(coeur.NOM, 'Molette intelligente allumée' if allumer else 'Molette normale')
+            continue
         if n == len(ordre):
             break
         if n == len(ordre) + 1:

@@ -180,6 +180,41 @@ def films_en_cours(films=None):
     return choix
 
 
+# ---- Molette de la souris sur l'accueil (question 10, 28/11/2026)
+FICHIER_MOLETTE = 'special://profile/keymaps/mesfilms_molette.xml'
+TOUCHES_MOLETTE = """<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ecrit par Mes Films : sur l'accueil seulement, la molette pousse a droite / a gauche.
+     L'habillage Estuary Perso decide ensuite : defiler la ligne, changer de ligne, monter la page.
+     Pour revenir a la molette d'origine : Mes Films > Organiser mon accueil > Molette. -->
+<keymap>
+  <home>
+    <mouse>
+      <wheelup>Left</wheelup>
+      <wheeldown>Right</wheeldown>
+    </mouse>
+  </home>
+</keymap>
+"""
+
+
+def molette_active():
+    return xbmc.getCondVisibility('Skin.HasSetting(mf_molette)')
+
+
+def regler_molette(allumer):
+    chemin = xbmcvfs.translatePath(FICHIER_MOLETTE)
+    if allumer:
+        os.makedirs(os.path.dirname(chemin), exist_ok=True)
+        with open(chemin, 'w', encoding='utf-8') as f:
+            f.write(TOUCHES_MOLETTE)
+        xbmc.executebuiltin('Skin.SetBool(mf_molette)')
+    else:
+        if os.path.exists(chemin):
+            os.remove(chemin)
+        xbmc.executebuiltin('Skin.Reset(mf_molette)')
+    xbmc.executebuiltin('Action(reloadkeymaps)')
+
+
 def ajouter_visionnage(entree):
     donnees = charger()
     donnees['historique'].append(entree)

@@ -100,11 +100,20 @@ class Lecteur(xbmc.Player):
             coeur.journal('erreur en fin de lecture : %s' % erreur)
 
 
+def garder_molette_avec_son_habillage():
+    """La molette intelligente n'a de sens qu'avec Estuary Perso : si on change d'habillage,
+    on enleve le fichier de touches pour rendre la molette d'origine."""
+    if xbmc.getSkinDir() != coeur.SKIN_PERSO and os.path.exists(xbmcvfs.translatePath(coeur.FICHIER_MOLETTE)):
+        coeur.regler_molette(False)
+        coeur.journal('habillage change : molette remise a la normale')
+
+
 if __name__ == '__main__':
     moniteur = Moniteur()
     lecteur = Lecteur()
     while not moniteur.abortRequested():
         lecteur.suivre()
+        garder_molette_avec_son_habillage()
         if moniteur.waitForAbort(5):
             break
     lecteur.terminer(au_bout=False)  # Kodi se ferme pendant un film
