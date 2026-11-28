@@ -16,19 +16,30 @@ import xbmcgui
 
 import coeur
 
-HAUT, PAS, Y0, X0 = 70, 82, 180, 360          # carte : hauteur, ecart d'une carte a l'autre, 1re carte
+HAUT, PAS, Y0, X0 = 52, 60, 230, 360          # carte : hauteur, ecart d'une carte a l'autre, 1re carte
 CARTE, RETIRER = 101, 201                        # numeros des boutons (101-110, 201-210)
 TERMINE, ANNULER, AJOUTER, REGLAGES = 300, 301, 302, 303
+ONGLET, SOULIGNE = 310, 320                      # 310-312 : Lignes, Categories, Menu de gauche
 GLISSER, FIN_GLISSER, MOLETTE_HAUT, MOLETTE_BAS = 106, 109, 104, 105
 HAUT_TOUCHE, BAS_TOUCHE = 3, 4
 SORTIR = (9, 10, 92)
-NB = coeur.NB_EMPLACEMENTS
+NB = 14                                          # cartes dans la fenetre
+LIGNES, CASES, MENU = 0, 1, 2
+AIDE = ['Les lignes de l\'accueil, de haut en bas. Glisse une carte, ou OK / haut / bas / OK.',
+        'Les cases de la ligne Catégories : en haut = à gauche sur l\'accueil.',
+        'Le menu de gauche (Films, Séries...), de haut en bas.']
 
 
 class Tableau(xbmcgui.WindowXMLDialog):
     def onInit(self):
         tout = coeur.ordre_accueil()
-        self.lignes = [c for c in tout if c != 'vide']
+        self.listes = [[c for c in tout if c != 'vide'],
+                       coeur.ordre_cases(),
+                       [c for c in coeur.ordre_menu() if c != 'vide']]
+        self.depart = [list(l) for l in self.listes]
+        self.cases = coeur.toutes_les_cases()
+        self.onglet = LIGNES
+        self.lignes = self.listes[LIGNES]
         self.enregistrer = False
         self.tenue = None            # index de la carte qu'on tient (clavier) ou qu'on glisse (souris)
         self.glisse = False          # True pendant un glisser a la souris
@@ -37,8 +48,24 @@ class Tableau(xbmcgui.WindowXMLDialog):
         self.fantome = self.getControl(400)
         self.fantome_texte = self.getControl(401)
         self.fantome.setVisible(False)
-        self.dessiner()
+        self.changer_onglet(LIGNES)
         coeur.journal('tableau : ouvert, accueil : %s' % ','.join(self.lignes))
+
+    def nom(self, cle):
+        if self.onglet == LIGNES:
+            return coeur.NOMS_LIGNES[cle]
+        if self.onglet == CASES:
+            return self.cases[cle][0] if cle in self.cases else cle
+        return coeur.NOMS_MENU.get(cle, cle)
+
+    def changer_onglet(self, onglet):
+        self.lacher_sans_dessin()
+        self.onglet = onglet
+        self.lignes = self.listes[onglet]
+        for k in range(3):
+            self.getControl(SOULIGNE + k).setVisible(k == onglet)
+        self.getControl(20).setLabel(AIDE[onglet])
+        self.dessiner()
 
     # ----------------------------------------------------------------- dessin
     def dessiner(self, trou=None):
@@ -52,13 +79,13 @@ class Tableau(xbmcgui.WindowXMLDialog):
             if i < len(montrees):
                 carte.setVisible(True)
                 retirer.setVisible(montrees[i] is not None)
-                carte.setLabel('·   ·   ·' if montrees[i] is None else '≡   %s' % coeur.NOMS_LIGNES[montrees[i]])
+                carte.setLabel('·   ·   ·' if montrees[i] is None else '≡   %s' % self.nom(montrees[i]))
             else:
                 carte.setVisible(False)
                 retirer.setVisible(False)
 
     def montrer_fantome(self, y, index):
-        self.fantome_texte.setLabel('≡   %s' % coeur.NOMS_LIGNES[self.lignes[self.tenue]])
+        self.fantome_texte.setLabel('≡   %s' % self.nom(self.lignes[self.tenue]))
         self.fantome.setPosition(X0, int(y))
         self.fantome.setVisible(True)
 
@@ -107,9 +134,12 @@ class Tableau(xbmcgui.WindowXMLDialog):
         self.lacher()
         self.setFocus(self.getControl(CARTE + place))
 
-    def lacher(self):
+    def lacher_sans_dessin(self):
         self.tenue, self.glisse = None, False
         self.fantome.setVisible(False)
+
+    def lacher(self):
+        self.lacher_sans_dessin()
         self.dessiner()
 
     # ----------------------------------------------------------------- clics
@@ -125,28 +155,41 @@ class Tableau(xbmcgui.WindowXMLDialog):
                 self.lacher()
         elif RETIRER <= numero < RETIRER + NB:
             i = numero - RETIRER
+            if self.lignes[i] in ('mf_organiser', 'movies'):     # sinon plus moyen de revenir ici
+                xbmcgui.Dialog().notification(coeur.NOM, '« %s » reste : c\'est par là qu\'on revient ranger' % self.nom(self.lignes[i]))
+                return
             coeur.journal('tableau : retirer %s' % self.lignes[i])
             self.lignes.pop(i)
             self.lacher()
             self.setFocus(self.getControl(CARTE + max(0, min(i, len(self.lignes) - 1))))
         elif numero == AJOUTER:
-            if len(self.lignes) >= NB:
-                xbmcgui.Dialog().notification(coeur.NOM, 'L\'accueil est plein (%d lignes)' % NB)
+            if self.onglet == LIGNES:
+                possibles = [c for c, nom in coeur.LIGNES if c != 'vide']
+                maxi = coeur.NB_EMPLACEMENTS
+            elif self.onglet == CASES:
+                possibles, maxi = list(self.cases), NB
+            else:
+                possibles, maxi = [c for c, nom in coeur.MENU], NB
+            if len(self.lignes) >= maxi:
+                xbmcgui.Dialog().notification(coeur.NOM, 'C\'est plein (%d au maximum)' % maxi)
                 return
-            absentes = [(c, nom) for c, nom in coeur.LIGNES if c != 'vide' and c not in self.lignes]
+            absentes = [c for c in possibles if c not in self.lignes]
             if not absentes:
-                xbmcgui.Dialog().notification(coeur.NOM, 'Toutes les lignes sont déjà là')
+                xbmcgui.Dialog().notification(coeur.NOM, 'Tout est déjà là')
                 return
-            k = xbmcgui.Dialog().select('Ajouter quelle ligne ?', [nom for c, nom in absentes])
+            k = xbmcgui.Dialog().select('Ajouter quoi ?', [self.nom(c) for c in absentes])
             if k >= 0:
-                self.lignes.append(absentes[k][0])
-                coeur.journal('tableau : ajouter %s' % absentes[k][0])
+                self.lignes.append(absentes[k])
+                coeur.journal('tableau : ajouter %s' % absentes[k])
                 self.lacher()
         elif numero == TERMINE:
             self.enregistrer = True
             self.close()
         elif numero == ANNULER:
             self.close()
+        elif ONGLET <= numero < ONGLET + 3:
+            self.changer_onglet(numero - ONGLET)
+            coeur.journal('tableau : onglet %d' % (numero - ONGLET))
         elif numero == REGLAGES:
             self.reglages = True
             self.close()
@@ -157,11 +200,21 @@ def ouvrir():
     t.reglages = False
     t.doModal()
     if t.enregistrer:
-        ordre = t.lignes + ['vide'] * (NB - len(t.lignes))
-        avant = coeur.ordre_accueil()
-        coeur.journal('tableau : termine -> %s' % ','.join(ordre))
-        if ordre != avant:
-            coeur.ecrire_accueil(ordre)
+        redessiner = False
+        lignes, cases, menu = t.listes
+        if lignes != t.depart[LIGNES]:
+            coeur.ecrire_accueil(lignes + ['vide'] * (coeur.NB_EMPLACEMENTS - len(lignes)))
+            redessiner = True
+        if cases != t.depart[CASES]:
+            donnees = coeur.charger()
+            donnees['cases_accueil'] = {'ordre': cases, 'retirees': [c for c in t.cases if c not in cases]}
+            coeur.sauver(donnees)
+            redessiner = True
+        if menu != t.depart[MENU]:
+            coeur.ecrire_menu(menu)
+            redessiner = True
+        coeur.journal('tableau : termine -> lignes %s | cases %s | menu %s' % (','.join(lignes), ','.join(cases), ','.join(menu)))
+        if redessiner:
             xbmc.executebuiltin('ReloadSkin()')
     reglages = t.reglages
     del t

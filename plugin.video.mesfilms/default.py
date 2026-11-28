@@ -482,6 +482,17 @@ def page_organiser(deja_fini=False):
     xbmc.executebuiltin('ReloadSkin()')
 
 
+def page_categories_accueil():
+    """Contenu de la ligne Catégories de l'accueil, dans l'ordre choisi dans le tableau (28/11)."""
+    toutes = coeur.toutes_les_cases()
+    for cle in coeur.ordre_cases():
+        nom, chemin, icone = toutes[cle]
+        item = xbmcgui.ListItem(label=nom)
+        item.setArt({'icon': icone, 'thumb': icone})
+        xbmcplugin.addDirectoryItem(HANDLE, chemin, item, isFolder=not chemin.startswith('plugin://plugin.video.mesfilms/?action=organiser'))
+    fin(contenu='')
+
+
 def page_ranger():
     """« Organiser l'accueil » : le tableau où l'on fait glisser les lignes (editeur.py, 28/11/2026)."""
     if xbmc.getSkinDir() != coeur.SKIN_PERSO:
@@ -560,6 +571,7 @@ PAGES = {
     'ligne': lambda p: page_ligne(p.get('type', '')),
     'testeur_glisser': lambda p: (xbmcplugin.endOfDirectory(HANDLE, succeeded=False), __import__('glisser').ouvrir()),
     'organiser': lambda p: page_ranger(),
+    'categories_accueil': lambda p: page_categories_accueil(),
     'reglages_accueil': lambda p: page_organiser(),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),

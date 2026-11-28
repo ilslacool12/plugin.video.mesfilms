@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Mes Films : le tableau pour ranger l'accueil (28/11/2026, apres le testeur du glisser : ca marche).
+<!-- Mes Films : le tableau pour ranger l'accueil (28/11/2026).
+     Trois onglets : les LIGNES de l'accueil, les cases de la ligne CATEGORIES, le MENU de gauche.
      Une fenetre a part, dont toute la mise en page est ici : rien ne peut passer dessous.
-     Souris : on attrape une ligne et on la fait GLISSER. Telecommande / clic : OK = attraper,
-     haut/bas (ou molette) = deplacer, OK = lacher. editeur.py fait le travail. -->
+     Souris : on attrape une carte et on la fait GLISSER. Telecommande / clic : OK = prendre,
+     haut/bas (ou molette) = deplacer, OK = poser. editeur.py fait le travail. -->
 <window>
 	<defaultcontrol>101</defaultcontrol>
 	<animation type="WindowOpen" reversible="false"><effect type="fade" start="0" end="100" time="200"/></animation>
@@ -12,193 +13,267 @@
 			<texture>noir.png</texture><colordiffuse>F0FFFFFF</colordiffuse>
 		</control>
 		<control type="label">
-			<left>360</left><top>40</top><width>1200</width><height>60</height>
+			<left>360</left><top>30</top><width>1200</width><height>60</height>
 			<font>font45_title</font><textcolor>FFFFFFFF</textcolor>
 			<label>Ranger mon accueil</label>
 		</control>
+		<!-- onglets : celui qui est ouvert est souligne (image 320+n, montree par editeur.py) -->
+		<control type="button" id="310">
+			<left>360</left><top>100</top><width>300</width><height>60</height>
+			<font>font30_title</font><label>Lignes</label><align>center</align><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus><onright>311</onright><ondown>101</ondown><onleft>300</onleft>
+		</control>
+		<control type="button" id="311">
+			<left>680</left><top>100</top><width>300</width><height>60</height>
+			<font>font30_title</font><label>Catégories</label><align>center</align><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus><onleft>310</onleft><onright>312</onright><ondown>101</ondown>
+		</control>
+		<control type="button" id="312">
+			<left>1000</left><top>100</top><width>360</width><height>60</height>
+			<font>font30_title</font><label>Menu de gauche</label><align>center</align><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus><onleft>311</onleft><onright>300</onright><ondown>101</ondown>
+		</control>
+		<control type="image" id="320"><left>360</left><top>164</top><width>300</width><height>6</height><texture colordiffuse="FF12A0C7">colors/white.png</texture></control>
+		<control type="image" id="321"><left>680</left><top>164</top><width>300</width><height>6</height><texture colordiffuse="FF12A0C7">colors/white.png</texture></control>
+		<control type="image" id="322"><left>1000</left><top>164</top><width>360</width><height>6</height><texture colordiffuse="FF12A0C7">colors/white.png</texture></control>
 		<control type="label" id="20">
-			<left>360</left><top>105</top><width>1200</width><height>50</height>
-			<font>font27</font><textcolor>FFBBBBBB</textcolor>
-			<label>Fais glisser une ligne avec la souris, ou : OK pour la prendre, haut / bas, OK pour la poser.</label>
+			<left>360</left><top>180</top><width>1200</width><height>44</height>
+			<font>font25_narrow</font><textcolor>FFBBBBBB</textcolor>
+			<label></label>
 		</control>
 		<control type="button" id="101">
-			<left>360</left><top>180</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>230</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
-			<onleft>300</onleft><onright>201</onright><onup>101</onup><ondown>102</ondown>
+			<onleft>300</onleft><onright>201</onright><onup>310</onup><ondown>102</ondown>
 		</control>
 		<control type="button" id="201">
-			<left>1380</left><top>180</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>230</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
-			<onleft>101</onleft><onright>300</onright><onup>201</onup><ondown>202</ondown>
+			<onleft>101</onleft><onright>300</onright><onup>310</onup><ondown>202</ondown>
 		</control>
 		<control type="button" id="102">
-			<left>360</left><top>262</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>290</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>202</onright><onup>101</onup><ondown>103</ondown>
 		</control>
 		<control type="button" id="202">
-			<left>1380</left><top>262</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>290</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>102</onleft><onright>300</onright><onup>201</onup><ondown>203</ondown>
 		</control>
 		<control type="button" id="103">
-			<left>360</left><top>344</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>350</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>203</onright><onup>102</onup><ondown>104</ondown>
 		</control>
 		<control type="button" id="203">
-			<left>1380</left><top>344</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>350</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>103</onleft><onright>300</onright><onup>202</onup><ondown>204</ondown>
 		</control>
 		<control type="button" id="104">
-			<left>360</left><top>426</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>410</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>204</onright><onup>103</onup><ondown>105</ondown>
 		</control>
 		<control type="button" id="204">
-			<left>1380</left><top>426</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>410</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>104</onleft><onright>300</onright><onup>203</onup><ondown>205</ondown>
 		</control>
 		<control type="button" id="105">
-			<left>360</left><top>508</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>470</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>205</onright><onup>104</onup><ondown>106</ondown>
 		</control>
 		<control type="button" id="205">
-			<left>1380</left><top>508</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>470</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>105</onleft><onright>300</onright><onup>204</onup><ondown>206</ondown>
 		</control>
 		<control type="button" id="106">
-			<left>360</left><top>590</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>530</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>206</onright><onup>105</onup><ondown>107</ondown>
 		</control>
 		<control type="button" id="206">
-			<left>1380</left><top>590</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>530</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>106</onleft><onright>300</onright><onup>205</onup><ondown>207</ondown>
 		</control>
 		<control type="button" id="107">
-			<left>360</left><top>672</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>590</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>207</onright><onup>106</onup><ondown>108</ondown>
 		</control>
 		<control type="button" id="207">
-			<left>1380</left><top>672</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>590</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>107</onleft><onright>300</onright><onup>206</onup><ondown>208</ondown>
 		</control>
 		<control type="button" id="108">
-			<left>360</left><top>754</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>650</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>208</onright><onup>107</onup><ondown>109</ondown>
 		</control>
 		<control type="button" id="208">
-			<left>1380</left><top>754</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>650</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>108</onleft><onright>300</onright><onup>207</onup><ondown>209</ondown>
 		</control>
 		<control type="button" id="109">
-			<left>360</left><top>836</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>710</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
 			<onleft>300</onleft><onright>209</onright><onup>108</onup><ondown>110</ondown>
 		</control>
 		<control type="button" id="209">
-			<left>1380</left><top>836</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>710</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
 			<onleft>109</onleft><onright>300</onright><onup>208</onup><ondown>210</ondown>
 		</control>
 		<control type="button" id="110">
-			<left>360</left><top>918</top><width>1000</width><height>70</height>
-			<font>font30_title</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<left>360</left><top>770</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
-			<onleft>300</onleft><onright>210</onright><onup>109</onup><ondown>110</ondown>
+			<onleft>300</onleft><onright>210</onright><onup>109</onup><ondown>111</ondown>
 		</control>
 		<control type="button" id="210">
-			<left>1380</left><top>918</top><width>180</width><height>70</height>
-			<font>font27</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<left>1380</left><top>770</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
 			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
-			<onleft>110</onleft><onright>300</onright><onup>209</onup><ondown>210</ondown>
+			<onleft>110</onleft><onright>300</onright><onup>209</onup><ondown>211</ondown>
+		</control>
+		<control type="button" id="111">
+			<left>360</left><top>830</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
+			<onleft>300</onleft><onright>211</onright><onup>110</onup><ondown>112</ondown>
+		</control>
+		<control type="button" id="211">
+			<left>1380</left><top>830</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
+			<onleft>111</onleft><onright>300</onright><onup>210</onup><ondown>212</ondown>
+		</control>
+		<control type="button" id="112">
+			<left>360</left><top>890</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
+			<onleft>300</onleft><onright>212</onright><onup>111</onup><ondown>113</ondown>
+		</control>
+		<control type="button" id="212">
+			<left>1380</left><top>890</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
+			<onleft>112</onleft><onright>300</onright><onup>211</onup><ondown>213</ondown>
+		</control>
+		<control type="button" id="113">
+			<left>360</left><top>950</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
+			<onleft>300</onleft><onright>213</onright><onup>112</onup><ondown>114</ondown>
+		</control>
+		<control type="button" id="213">
+			<left>1380</left><top>950</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
+			<onleft>113</onleft><onright>300</onright><onup>212</onup><ondown>214</ondown>
+		</control>
+		<control type="button" id="114">
+			<left>360</left><top>1010</top><width>1000</width><height>52</height>
+			<font>font27</font><textoffsetx>40</textoffsetx><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
+			<onleft>300</onleft><onright>214</onright><onup>113</onup><ondown>114</ondown>
+		</control>
+		<control type="button" id="214">
+			<left>1380</left><top>1010</top><width>180</width><height>52</height>
+			<font>font25_narrow</font><label>Retirer</label><align>center</align><aligny>center</aligny>
+			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+			<texturenofocus colordiffuse="25FFFFFF">colors/white.png</texturenofocus>
+			<onleft>114</onleft><onright>300</onright><onup>213</onup><ondown>214</ondown>
 		</control>
 		<control type="button" id="300">
-			<left>1600</left><top>180</top><width>260</width><height>80</height>
+			<left>1600</left><top>230</top><width>260</width><height>80</height>
 			<font>font30_title</font><label>Terminé</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
-			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
-			<onleft>101</onleft><onup>303</onup><ondown>301</ondown>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus><onleft>101</onleft><onup>303</onup><ondown>301</ondown>
 		</control>
 		<control type="button" id="301">
-			<left>1600</left><top>280</top><width>260</width><height>80</height>
+			<left>1600</left><top>330</top><width>260</width><height>80</height>
 			<font>font30_title</font><label>Annuler</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
-			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
-			<onleft>101</onleft><onup>300</onup><ondown>302</ondown>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus><onleft>101</onleft><onup>300</onup><ondown>302</ondown>
 		</control>
 		<control type="button" id="302">
-			<left>1600</left><top>380</top><width>260</width><height>80</height>
+			<left>1600</left><top>430</top><width>260</width><height>80</height>
 			<font>font30_title</font><label>+ Ajouter</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
-			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
-			<onleft>101</onleft><onup>301</onup><ondown>303</ondown>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus><onleft>101</onleft><onup>301</onup><ondown>303</ondown>
 		</control>
 		<control type="button" id="303">
-			<left>1600</left><top>480</top><width>260</width><height>80</height>
+			<left>1600</left><top>530</top><width>260</width><height>80</height>
 			<font>font30_title</font><label>Réglages</label><align>center</align><aligny>center</aligny>
 			<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
-			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus>
-			<onleft>101</onleft><onup>302</onup><ondown>300</ondown>
+			<texturenofocus colordiffuse="40FFFFFF">colors/white.png</texturenofocus><onleft>101</onleft><onup>302</onup><ondown>300</ondown>
 		</control>
-		<!-- la ligne qu'on tient : dessinee en dernier, donc toujours par-dessus -->
+		<!-- la carte qu'on tient : dessinee en dernier, donc toujours par-dessus -->
 		<control type="group" id="400">
-			<left>360</left><top>180</top>
+			<left>360</left><top>230</top>
 			<control type="image">
-				<left>-6</left><top>-6</top><width>1012</width><height>82</height>
+				<left>-6</left><top>-6</top><width>1012</width><height>64</height>
 				<texture colordiffuse="FF12A0C7">colors/white.png</texture>
 			</control>
 			<control type="label" id="401">
-				<left>40</left><top>0</top><width>940</width><height>70</height>
-				<font>font30_title</font><aligny>center</aligny><textcolor>FFFFFFFF</textcolor>
+				<left>40</left><top>0</top><width>940</width><height>52</height>
+				<font>font27</font><aligny>center</aligny><textcolor>FFFFFFFF</textcolor>
 				<label></label>
 			</control>
 		</control>

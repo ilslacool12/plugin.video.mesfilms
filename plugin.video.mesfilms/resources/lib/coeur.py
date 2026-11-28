@@ -60,6 +60,64 @@ def ecrire_accueil(ordre):
         xbmc.executebuiltin('Skin.SetString(mf_ligne_%d,%s)' % (i, cle))
 
 
+# ------------------------------------------------- ligne Catégories et menu de gauche dans l'ordre choisi (28/11)
+# Cases à nous dans la ligne Catégories (avant : ajoutées par l'habillage, toujours en tête)
+CASES_MES_FILMS = [
+    ('mf_historique', 'Historique', 'plugin://plugin.video.mesfilms/?action=historique', 'mesfilms/historique.png'),
+    ('mf_mesfilms', 'Mes Films', 'plugin://plugin.video.mesfilms/', 'mesfilms/mesfilms.png'),
+    ('mf_organiser', 'Organiser l\'accueil', 'plugin://plugin.video.mesfilms/?action=organiser', 'mesfilms/organiser.png'),
+]
+# Menu de gauche d'Estuary : identifiants et noms (ordre d'origine ; patch_menu.py le mesure dans l'habillage)
+MENU = [('movies', 'Films'), ('tvshows', 'Séries'), ('music', 'Musique'), ('disc', 'Disque'),
+        ('musicvideos', 'Clips'), ('livetv', 'TV'), ('radio', 'Radio'), ('games', 'Jeux'),
+        ('addons', 'Extensions'), ('pictures', 'Images'), ('video', 'Vidéos'), ('favorites', 'Favoris'),
+        ('weather', 'Météo')]
+NOMS_MENU = dict(MENU)
+
+
+def cases_kodi():
+    """Les cases que Kodi met dans la ligne Catégories (Genres, Années, Acteurs...), telles qu'il les donne."""
+    res = rpc('Files.GetDirectory', {'directory': 'library://video/movies/', 'media': 'video',
+                                     'properties': ['thumbnail']}) or {}
+    cases = []
+    for f in res.get('files', []):
+        chemin = f.get('file', '')
+        cle = chemin.rstrip('/').split('/')[-1].replace('.xml', '') or chemin
+        cases.append((cle, f.get('label', cle), chemin, f.get('thumbnail') or 'DefaultFolder.png'))
+    return cases
+
+
+def toutes_les_cases():
+    """{cle: (nom, chemin, icone)} : les cases de Kodi + les nôtres."""
+    return dict((c, (n, ch, ic)) for c, n, ch, ic in cases_kodi() + CASES_MES_FILMS)
+
+
+def ordre_cases(donnees=None):
+    """Ordre choisi dans le tableau ; une case nouvelle de Kodi s'ajoute à la fin ; une case retirée n'apparaît pas."""
+    donnees = donnees or charger()
+    existantes = toutes_les_cases()
+    choisi = donnees.get('cases_accueil')
+    if choisi is None:                                   # jamais réglé : les nôtres d'abord, comme avant
+        return [c for c, n, ch, ic in CASES_MES_FILMS] + [c for c, n, ch, ic in cases_kodi()]
+    ordre = [c for c in choisi.get('ordre', []) if c in existantes]
+    retirees = set(choisi.get('retirees', []))
+    return ordre + [c for c in existantes if c not in ordre and c not in retirees]
+
+
+def ordre_menu():
+    ordre = []
+    for i in range(1, len(MENU) + 1):
+        v = xbmc.getInfoLabel('Skin.String(mf_menu_%d)' % i)
+        ordre.append(v if (v in NOMS_MENU or v == 'vide') else MENU[i - 1][0])
+    return ordre
+
+
+def ecrire_menu(ordre):
+    ordre = list(ordre) + ['vide'] * (len(MENU) - len(ordre))
+    for i, cle in enumerate(ordre, start=1):
+        xbmc.executebuiltin('Skin.SetString(mf_menu_%d,%s)' % (i, cle))
+
+
 def journal(message):
     xbmc.log('[%s] %s' % (ADDON_ID, message), xbmc.LOGINFO)
 
