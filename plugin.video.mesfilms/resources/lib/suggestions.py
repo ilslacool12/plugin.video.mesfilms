@@ -74,10 +74,13 @@ def proposer(texte, fiches, categories=()):
 
     # 6. Acteurs (demandes a Kodi, a partir de 3 lettres)
     if len(tape) >= 3:
+        import time, xbmc
+        t = time.time()
         res = rpc('VideoLibrary.GetMovies', {
             'properties': ['cast'],
             'filter': {'field': 'actor', 'operator': 'contains', 'value': texte.strip()},
             'limits': {'start': 0, 'end': LIMITE_KODI}}) or {}
+        xbmc.log('[Mes Films] chrono %-28s %.2f s' % ('acteurs demandes a Kodi', time.time() - t), xbmc.LOGINFO)
         acteurs = {}
         for film in res.get('movies', []):
             for a in {p.get('name', '') for p in film.get('cast') or []}:

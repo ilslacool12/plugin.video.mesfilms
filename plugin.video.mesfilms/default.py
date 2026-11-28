@@ -171,12 +171,24 @@ def lister(fiches, donnees):
             ligne_serie(f.element)
 
 
+def chrono(etape, depart):
+    """0.5.9 : mesure du délai signalé le 28/11 (5 s entre OK et la liste). Écrit dans kodi.log."""
+    import time
+    xbmc.log('[Mes Films] chrono %-28s %.2f s' % (etape, time.time() - depart), xbmc.LOGINFO)
+
+
 def tout_cherchable():
-    import recherche
+    import recherche, time
+    t = time.time()
     donnees = coeur.charger()
     perso = coeur.categories_perso(donnees)
-    return ([recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid']), perso) for f in coeur.tous_les_films()] +
-            [recherche.Fiche(s, 'tvshow', '', perso) for s in coeur.toutes_les_series()])
+    films, series = coeur.tous_les_films(), coeur.toutes_les_series()
+    chrono('lecture bibliotheque Kodi', t)
+    t = time.time()
+    fiches = ([recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid']), perso) for f in films] +
+              [recherche.Fiche(s, 'tvshow', '', perso) for s in series])
+    chrono('preparation des %d fiches' % len(fiches), t)
+    return fiches
 
 
 def page_chercher(section=''):
@@ -193,11 +205,16 @@ def page_chercher(section=''):
     if not (clavier.isConfirmed() and clavier.getText().strip()):
         return
     texte = clavier.getText().strip()
+    import time
+    debut = time.time()
     # Question 18 (28/11) : proposer la suite du mot tapé (thèmes, mots, titres, acteurs...).
     import suggestions
     donnees = coeur.charger()
     fiches = [f for f in tout_cherchable() if quoi == 'tout' or f.sorte == ('movie' if quoi == 'films' else 'tvshow')]
+    t = time.time()
     choix = suggestions.proposer(texte, fiches, coeur.categories_perso(donnees))
+    chrono('suggestions (dont acteurs)', t)
+    chrono('TOTAL avant la liste', debut)
     adresse = lien(action='resultats', q=texte, quoi=quoi)
     if choix:
         lignes = ['Chercher « %s » tel quel' % texte] + [c[0] for c in choix]
@@ -299,6 +316,15 @@ def page_classique():
 
 
 def page_resultats(phrase, quoi='tout', plus=False):
+    import time
+    debut = time.time()
+    try:
+        _page_resultats(phrase, quoi, plus)
+    finally:
+        chrono('TOTAL page de resultats', debut)
+
+
+def _page_resultats(phrase, quoi='tout', plus=False):
     """Films et séries séparés, comme la recherche de Kodi : quoi = films, series ou tout
     (tout = les films, puis une ligne « Séries », puis les séries).
     Les films où le mot n'est QUE dans le résumé sont repliés sous une ligne « Voir aussi »
