@@ -2,7 +2,9 @@
 """L'amorce de cinema avant de reprendre un film en cours.
 
 Decompte 5-4-3-2-1 ; si personne ne touche a rien pendant ce temps, le film reprend.
-La moindre touche (ou un mouvement de souris) arrete le decompte : on choisit alors soi-meme.
+Une touche (fleche, OK...) arrete le decompte : on choisit alors soi-meme.
+Bouger la souris NE l'arrete PAS (demande de jeje, 28/11/2026 : on bouge forcement la main
+en attendant) ; seul un clic sur un bouton compte.
 Rend 'reprendre', 'recommencer', 'retirer' ou None (retour / echap).
 """
 import threading
@@ -14,6 +16,7 @@ import coeur
 
 BOUTONS = {21: 'reprendre', 22: 'recommencer', 23: 'retirer'}
 SORTIES = (xbmcgui.ACTION_PREVIOUS_MENU, xbmcgui.ACTION_NAV_BACK)
+ACTION_MOUSE_MOVE = 107  # numero Kodi du mouvement de souris (forum Kodi, fil 220270)
 SECONDES = 5
 
 
@@ -50,6 +53,8 @@ class Amorce(xbmcgui.WindowXMLDialog):
             self.getControl(13).setLabel('Arrêté à %s min : à toi de choisir' % self.minutes)
 
     def onAction(self, action):
+        if action.getId() == ACTION_MOUSE_MOVE:
+            return  # la souris bouge : le decompte continue
         if action.getId() in SORTIES:
             self.touche = True
             self.close()
