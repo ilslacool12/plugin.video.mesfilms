@@ -34,6 +34,9 @@ FAUX_AMIS = ['coup de feu', 'coups de feu', 'arme a feu', 'armes a feu', 'cessez
 
 # Points (essai du 28/11/2026 : le thème doit peser plus quand il est dans les mots-clés du film
 # que quand il traîne une fois dans le résumé)
+# Niveaux de confiance d'un resultat (le plus bas des mots tapes l'emporte)
+SUR, MOINS_SUR, RESUME_SEUL = 2, 1, 0
+
 POINTS_MOT_CLE = 5      # par mot-cle du film qui appartient au theme (3 au plus)
 POINTS_TITRE = 4
 POINTS_RESUME = 2       # par mot du theme trouve dans le resume (3 au plus)
@@ -109,21 +112,24 @@ class Fiche(object):
         }
 
     def points(self, termes):
-        """(points, sur) d'un groupe de termes.
+        """(points, niveau) d'un groupe de termes ; niveau = SUR, MOINS_SUR ou RESUME_SEUL.
         Mot simple (un titre, un nom) : sur s'il est dans un mot-cle, le titre, ton commentaire ou le realisateur.
         THEME (« feu » et ses cousins) : il faut DEUX indices - deux mots-cles, ou un mot-cle et le
-        titre/resume, ou le titre et le resume - ou ton commentaire. Ta categorie compte comme ton commentaire. Un seul indice -> « moins sur ».
+        titre/resume, ou le titre et le resume - ou ton commentaire. Ta categorie compte comme ton commentaire. Un seul indice (mot-cle ou titre) -> « moins sur » ;
+        trouve seulement dans le resume ou le genre -> RESUME_SEUL, replie sous « Voir aussi » (question 17, 28/11).
         (Mesure du 28/11 : un seul mot-cle « fire » sortait Arctic, Les 4 Fantastiques, Pretty Woman...)"""
         a = self.analyse(termes)
         resume = len({m for m in a['resume']})
         total = (POINTS_MOT_CLE * min(a['cles'], 3) + POINTS_RESUME * min(resume, 3) +
                  POINTS_TITRE * a['titre'] + POINTS_GENRE * (a['genre'] or a['real']) + POINTS_COMMENTAIRE * a['comm'])
-        if a['theme']:
+        if a['comm'] or a['perso']:
+            niveau = SUR
+        elif a['theme']:
             indices = min(a['cles'], 2) + bool(resume) + a['titre']
-            sur = a['comm'] or a['perso'] or indices >= 2
+            niveau = SUR if indices >= 2 else (MOINS_SUR if (a['cles'] or a['titre']) else RESUME_SEUL)
         else:
-            sur = bool(a['cles'] or a['titre'] or a['comm'] or a['real'])
-        return total, sur
+            niveau = SUR if (a['cles'] or a['titre'] or a['real']) else RESUME_SEUL
+        return total, niveau
 
     def raison(self, groupes):
         """Pourquoi ce film est trouve, en francais (les mots-cles anglais ne s'affichent pas)."""
@@ -180,21 +186,21 @@ def elargir(mot):
 
 
 def tout_trouver(phrase, fiches):
-    """Tous les films trouves, sans ton tri : [(points, sur, fiche)], du plus proche au plus loin."""
+    """Tous les films trouves, sans ton tri : [(points, niveau, fiche)], du plus proche au plus loin."""
     groupes = [elargir(m) for m in mots(phrase)]
     if not groupes:
         return []
     resultats = []
     for f in fiches:
-        total, sur = 0, True
+        total, niveau = 0, SUR
         for termes in groupes:
-            p, direct = f.points(termes)
+            p, n = f.points(termes)
             if p == 0:
                 break
             total += p
-            sur = sur and direct
+            niveau = min(niveau, n)
         else:
-            resultats.append((total, sur, f))
+            resultats.append((total, niveau, f))
     resultats.sort(key=lambda r: (-r[0], plat(r[2].element.get('title', ''))))
     return resultats
 
@@ -204,15 +210,17 @@ def groupes_de(phrase):
 
 
 def chercher(phrase, fiches, tri=None):
-    """Rend (surs, moins_surs), chacun classe du plus proche au plus loin.
+    """Rend (surs, moins_surs, resume_seul), chacun classe du plus proche au plus loin.
     tri = ce que tu as decide pour ce theme : {'exclus': [...], 'remontes': [...]}.
     Un film exclu disparait ; un film remonte passe en tete des surs."""
     tri = tri or {}
     exclus, remontes = set(tri.get('exclus', [])), tri.get('remontes', [])
     resultats = [r for r in tout_trouver(phrase, fiches) if r[2].cle not in exclus]
-    en_tete = [f for p, s, f in resultats if f.cle in remontes]
+    en_tete = [f for p, n, f in resultats if f.cle in remontes]
     reste = [r for r in resultats if r[2].cle not in remontes]
-    return (en_tete + [f for p, s, f in reste if s], [f for p, s, f in reste if not s])
+    return (en_tete + [f for p, n, f in reste if n == SUR],
+            [f for p, n, f in reste if n == MOINS_SUR],
+            [f for p, n, f in reste if n == RESUME_SEUL])
 
 
 def meme_esprit(cible, fiches, combien=25):

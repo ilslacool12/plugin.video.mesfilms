@@ -44,6 +44,10 @@ def ligne_film(film, donnees, libelle=None):
     info.setPlot(resume)
     info.setUserRating(int(film.get('userrating') or 0))
     info.setPlaycount(int(film.get('playcount') or 0))
+    # 0.5.7 : sans « c'est un film », Estuary dessinait un DOSSIER sur les films pas encore vus
+    # (MESURE dans Variables.xml : icône dossier si dossier + type vide + pas vu).
+    info.setMediaType('movie')
+    info.setDbId(int(film['movieid']))
     # Un clic ouvre la fiche (fenetre de choix), il ne change pas de page.
     xbmcplugin.addDirectoryItem(HANDLE, lien(action='fiche', id=film['movieid']), item, isFolder=True)
 
@@ -255,9 +259,11 @@ def page_classique():
     xbmc.executebuiltin('ActivateWindow(1107)')
 
 
-def page_resultats(phrase, quoi='tout'):
+def page_resultats(phrase, quoi='tout', plus=False):
     """Films et séries séparés, comme la recherche de Kodi : quoi = films, series ou tout
-    (tout = les films, puis une ligne « Séries », puis les séries)."""
+    (tout = les films, puis une ligne « Séries », puis les séries).
+    Les films où le mot n'est QUE dans le résumé sont repliés sous une ligne « Voir aussi »
+    (question 17, 28/11 : sur « feu », tu en avais retiré 20 sur 23) ; plus=True les montre."""
     import recherche
     donnees = coeur.charger()
     tri = donnees.get('tri_themes', {}).get(recherche.cle_theme(phrase), {})
@@ -265,8 +271,8 @@ def page_resultats(phrase, quoi='tout'):
     sortes = {'films': ['movie'], 'series': ['tvshow']}.get(quoi, ['movie', 'tvshow'])
     rien = True
     for sorte in sortes:
-        surs, moins_surs = recherche.chercher(phrase, [f for f in fiches if f.sorte == sorte], tri)
-        if not surs and not moins_surs:
+        surs, moins_surs, resume_seul = recherche.chercher(phrase, [f for f in fiches if f.sorte == sorte], tri)
+        if not surs and not moins_surs and not resume_seul:
             continue
         if len(sortes) > 1 and sorte == 'tvshow':
             separateur('———  Séries  ———')
@@ -275,6 +281,14 @@ def page_resultats(phrase, quoi='tout'):
         if moins_surs:
             separateur('———  Moins sûr (le thème n\'est qu\'évoqué)  ———')
             lister(moins_surs, donnees)
+        if resume_seul and plus:
+            separateur('———  Seulement dans le résumé  ———')
+            lister(resume_seul, donnees)
+        elif resume_seul:
+            n = len(resume_seul)
+            xbmcplugin.addDirectoryItem(HANDLE, lien(action='resultats', q=phrase, quoi=quoi, plus='1'), xbmcgui.ListItem(
+                label='Voir aussi %d %s où le mot n\'est que dans le résumé' % (n, ('série' if sorte == 'tvshow' else 'film') + ('s' if n > 1 else ''))),
+                isFolder=True)
     if rien:
         xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
     # « Trier ce thème » est dans le menu Options (Estuary Perso), demandé le 28/11 : plus en bas de liste.
@@ -451,7 +465,7 @@ PAGES = {
     'categorie': lambda p: page_categorie(p.get('nom', '')),
     'notes': lambda p: page_notes(),
     'recherche': lambda p: page_recherche(),
-    'resultats': lambda p: page_resultats(p.get('q', ''), p.get('quoi', 'tout')),
+    'resultats': lambda p: page_resultats(p.get('q', ''), p.get('quoi', 'tout'), p.get('plus') == '1'),
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'chercher': lambda p: page_chercher(p.get('section', '')),
     'classique': lambda p: page_classique(),
