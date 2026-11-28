@@ -177,12 +177,12 @@ def chrono(etape, depart):
     xbmc.log('[Mes Films] chrono %-28s %.2f s' % (etape, time.time() - depart), xbmc.LOGINFO)
 
 
-def tout_cherchable():
+def tout_cherchable(progres=None):
     """Tous les films et séries prêts pour la recherche (liste gardée prête : index_recherche.py)."""
     import time, index_recherche
     t = time.time()
     deja = index_recherche.existe()
-    fiches = index_recherche.fiches()
+    fiches = index_recherche.fiches(progres) if progres else index_recherche.fiches()
     chrono('liste %s (%d fiches)' % ('prete relue' if deja else 'refaite', len(fiches)), t)
     return fiches
 
@@ -205,11 +205,22 @@ def page_chercher(section=''):
     debut = time.time()
     # Question 18 (28/11) : proposer la suite du mot tapé (thèmes, mots, titres, acteurs...).
     import suggestions
-    donnees = coeur.charger()
-    fiches = [f for f in tout_cherchable() if quoi == 'tout' or f.sorte == ('movie' if quoi == 'films' else 'tvshow')]
-    t = time.time()
-    choix = suggestions.proposer(texte, fiches, coeur.categories_perso(donnees))
-    chrono('suggestions (dont acteurs)', t)
+    # Barre d'avancement (28/11 : « ce qui est grave c'est ne rien voir pendant ce temps »).
+    barre = xbmcgui.DialogProgress()
+    barre.create(coeur.NOM, 'Je cherche « %s »...' % texte)
+
+    def progres(pourcent, message):
+        barre.update(int(pourcent), message)
+    try:
+        donnees = coeur.charger()
+        fiches = [f for f in tout_cherchable(progres) if quoi == 'tout' or f.sorte == ('movie' if quoi == 'films' else 'tvshow')]
+        progres(92, 'Je cherche les acteurs et les titres...')
+        t = time.time()
+        choix = suggestions.proposer(texte, fiches, coeur.categories_perso(donnees))
+        chrono('suggestions (dont acteurs)', t)
+        progres(100, 'Voilà !')
+    finally:
+        barre.close()
     chrono('TOTAL avant la liste', debut)
     adresse = lien(action='resultats', q=texte, quoi=quoi)
     if choix:

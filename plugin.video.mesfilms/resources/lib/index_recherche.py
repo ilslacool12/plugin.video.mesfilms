@@ -29,14 +29,30 @@ def effacer():
         pass
 
 
-def construire():
-    """Demande tout a Kodi, prepare les fiches, les ecrit. Rend la liste."""
+def _rien(pourcent, texte):
+    pass
+
+
+def construire(progres=_rien):
+    """Demande tout a Kodi, prepare les fiches, les ecrit. Rend la liste.
+    progres(pourcent, texte) : pour la barre d'avancement (demande de jeje le 28/11 : « ne rien voir
+    pendant ce temps, on croit qu'il se passe rien »)."""
     import recherche
+    progres(5, 'Je lis ta bibliothèque dans Kodi...')
     donnees = coeur.charger()
     perso = coeur.categories_perso(donnees)
     films, series = coeur.tous_les_films(), coeur.toutes_les_series()
-    fiches = ([recherche.Fiche(f, 'movie', coeur.commentaire(donnees, f['movieid']), perso) for f in films] +
-              [recherche.Fiche(s, 'tvshow', '', perso) for s in series])
+    tout = [(f, 'movie') for f in films] + [(s, 'tvshow') for s in series]
+    progres(45, 'Je prépare %d films et séries...' % len(tout))
+    fiches = []
+    for i, (element, sorte) in enumerate(tout):
+        if sorte == 'movie':
+            fiches.append(recherche.Fiche(element, 'movie', coeur.commentaire(donnees, element['movieid']), perso))
+        else:
+            fiches.append(recherche.Fiche(element, 'tvshow', '', perso))
+        if i % 250 == 0:
+            progres(45 + 45 * i // max(len(tout), 1), 'Je prépare tes films : %d / %d' % (i, len(tout)))
+    progres(90, 'Je range la liste pour la prochaine fois...')
     try:
         os.makedirs(coeur.DOSSIER, exist_ok=True)
         temporaire = FICHIER + '.tmp'
@@ -48,16 +64,18 @@ def construire():
     return fiches
 
 
-def fiches():
+def fiches(progres=_rien):
     """La liste prete si elle existe et vient de cette version, sinon on la refait."""
     try:
+        if existe():
+            progres(5, 'Je relis ta liste de films...')
         with open(FICHIER, 'rb') as f:
             format_lu, liste = pickle.load(f)
         if format_lu == FORMAT:
             return liste
     except Exception:            # absente, abimee, ou d'une autre version : on refait
         pass
-    return construire()
+    return construire(progres)
 
 
 def existe():
