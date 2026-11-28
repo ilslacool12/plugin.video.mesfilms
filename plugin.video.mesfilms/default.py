@@ -71,6 +71,7 @@ def accueil():
     dossier('Mes notes et commentaires', action='notes')
     dossier('Rechercher par mot clé', action='recherche')
     dossier('Organiser mon accueil', action='organiser')
+    dossier('Testeur du glisser (souris)', action='testeur_glisser')
     fin(contenu=None)
 
 
@@ -618,6 +619,7 @@ PAGES = {
     'rien': lambda p: xbmcplugin.endOfDirectory(HANDLE, succeeded=False),
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
+    'testeur_glisser': lambda p: (xbmcplugin.endOfDirectory(HANDLE, succeeded=False), __import__('glisser').ouvrir()),
     'organiser': lambda p: page_organiser(),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),
