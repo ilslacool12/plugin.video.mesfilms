@@ -444,10 +444,7 @@ def page_organiser():
     if xbmc.getSkinDir() != coeur.SKIN_PERSO:
         dialogue.ok(coeur.NOM, 'L\'organisation de l\'accueil ne marche qu\'avec l\'habillage « Estuary Perso ».')
         return
-    ordre = []
-    for i in range(1, coeur.NB_EMPLACEMENTS + 1):
-        valeur = xbmc.getInfoLabel('Skin.String(mf_ligne_%d)' % i)
-        ordre.append(valeur if valeur in coeur.NOMS_LIGNES else coeur.ACCUEIL_ORIGINE[i - 1])
+    ordre = coeur.ordre_accueil()
     depart = list(ordre)
     while True:
         options = ['%s. %s' % (i + 1, coeur.NOMS_LIGNES[c]) for i, c in enumerate(ordre)]
@@ -481,9 +478,85 @@ def page_organiser():
             ordre[n] = 'vide'
     if ordre == depart:
         return
-    for i, cle in enumerate(ordre, start=1):
-        xbmc.executebuiltin('Skin.SetString(mf_ligne_%d,%s)' % (i, cle))
+    coeur.ecrire_accueil(ordre)
     xbmc.executebuiltin('ReloadSkin()')
+
+
+# ---------------------------------------------------------------- éditeur « façon iPhone » (question 19)
+# Estuary Perso 1.3.0 : « Modifier l'accueil » -> les lignes tremblent ; clic sur la poignée d'une ligne
+# = la soulever ; clic sur la poignée d'une autre = la poser à sa place (les autres se décalent).
+
+def _choix(slot=None, ordre=None):
+    if slot is None:
+        for nom in ('mf_choisi', 'mf_choisi_id', 'mf_choisi_nom'):
+            xbmc.executebuiltin('ClearProperty(%s,home)' % nom)
+    else:
+        xbmc.executebuiltin('SetProperty(mf_choisi,%d,home)' % slot)
+        xbmc.executebuiltin('SetProperty(mf_choisi_id,%d,home)' % (47000 + slot * 10))
+        xbmc.executebuiltin('SetProperty(mf_choisi_nom,%s,home)' % coeur.NOMS_LIGNES[ordre[slot - 1]])
+
+
+def _ranger(ordre):
+    """Les lignes d'abord, les emplacements vides à la fin (comme les icônes d'un iPhone)."""
+    return [c for c in ordre if c != 'vide'] + [c for c in ordre if c == 'vide']
+
+
+def _appliquer(ordre):
+    _choix(None)
+    coeur.ecrire_accueil(ordre)
+    xbmc.executebuiltin('ReloadSkin()')
+
+
+def page_edition(slot):
+    """Clic sur la poignée de la ligne n° slot."""
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    ordre = coeur.ordre_accueil()
+    choisi = xbmc.getInfoLabel('Window(Home).Property(mf_choisi)')
+    if not choisi.isdigit():
+        _choix(slot, ordre)                     # 1er clic : on soulève cette ligne
+        return
+    choisi = int(choisi)
+    if choisi == slot:
+        _choix(None)                            # re-clic sur la même : on la repose
+        return
+    ligne = ordre.pop(choisi - 1)               # 2e clic : elle prend la place de celle-ci
+    ordre.insert(slot - 1, ligne)
+    _appliquer(ordre)
+
+
+def page_retirer_ligne(slot):
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    ordre = coeur.ordre_accueil()
+    ordre[slot - 1] = 'vide'
+    _appliquer(_ranger(ordre))
+
+
+def page_ajouter_ligne():
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    ordre = coeur.ordre_accueil()
+    if 'vide' not in ordre:
+        xbmcgui.Dialog().notification(coeur.NOM, 'L\'accueil est plein (%d lignes) : retire d\'abord une ligne' % len(ordre))
+        return
+    absentes = [(c, n) for c, n in coeur.LIGNES if c != 'vide' and c not in ordre]
+    if not absentes:
+        xbmcgui.Dialog().notification(coeur.NOM, 'Toutes les lignes sont déjà sur ton accueil')
+        return
+    k = xbmcgui.Dialog().select('Ajouter quelle ligne ?', [n for c, n in absentes])
+    if k < 0:
+        return
+    ordre = _ranger(ordre)
+    ordre[ordre.index('vide')] = absentes[k][0]
+    _appliquer(ordre)
+
+
+def page_fin_edition():
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    _choix(None)
+    xbmc.executebuiltin('Skin.Reset(mf_edition)')
 
 
 def page_encours(movieid):
@@ -538,6 +611,10 @@ PAGES = {
     'resultats': lambda p: page_resultats(p.get('q', ''), p.get('quoi', 'tout'), p.get('plus') == '1'),
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
     'chercher': lambda p: page_chercher(p.get('section', '')),
+    'edition': lambda p: page_edition(int(p.get('slot', '1'))),
+    'retirer_ligne': lambda p: page_retirer_ligne(int(p.get('slot', '1'))),
+    'ajouter_ligne': lambda p: page_ajouter_ligne(),
+    'fin_edition': lambda p: page_fin_edition(),
     'personne': lambda p: page_personne(p.get('role', 'actor'), p.get('nom', '')),
     'classique': lambda p: page_classique(),
     'trier': lambda p: page_trier(p.get('q', ''), p.get('quoi', 'tout')),

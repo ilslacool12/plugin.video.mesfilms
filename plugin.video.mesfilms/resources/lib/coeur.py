@@ -46,6 +46,20 @@ ACCUEIL_ORIGINE = ['categories', 'encours', 'recents', 'nonvus', 'aleatoire',
                    'historique', 'genres', 'sagas', 'vide', 'vide']
 
 
+def ordre_accueil():
+    """Les 10 emplacements tels que l'habillage les montre (vide dans Kodi = ordre d'origine)."""
+    ordre = []
+    for i in range(1, NB_EMPLACEMENTS + 1):
+        valeur = xbmc.getInfoLabel('Skin.String(mf_ligne_%d)' % i)
+        ordre.append(valeur if valeur in NOMS_LIGNES else ACCUEIL_ORIGINE[i - 1])
+    return ordre
+
+
+def ecrire_accueil(ordre):
+    for i, cle in enumerate(ordre, start=1):
+        xbmc.executebuiltin('Skin.SetString(mf_ligne_%d,%s)' % (i, cle))
+
+
 def journal(message):
     xbmc.log('[%s] %s' % (ADDON_ID, message), xbmc.LOGINFO)
 
