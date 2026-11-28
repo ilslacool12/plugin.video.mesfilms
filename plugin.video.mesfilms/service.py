@@ -11,7 +11,6 @@ import time
 
 import xbmc
 import xbmcaddon
-import xbmcgui
 import xbmcvfs
 
 sys.path.insert(0, os.path.join(
@@ -36,21 +35,14 @@ def film_en_cours():
     return int(item['id']), item.get('title', ''), item.get('year', 0)
 
 
-def prevenir_accueil():
-    """Change la propriete mf_maj de l'accueil : les lignes En cours, Recents, Historique
-    et Mieux notes de l'habillage Estuary Perso se redemandent alors toutes seules.
-    (Aleatoire et Non vus ne bougent pas : elles ont leur bouton Rafraichir.)"""
-    xbmcgui.Window(10000).setProperty('mf_maj', str(time.time()))
-
-
 class Moniteur(xbmc.Monitor):
     def onScanFinished(self, library):
         if library == 'video':
-            prevenir_accueil()
+            coeur.prevenir_accueil()
 
     def onCleanFinished(self, library):
         if library == 'video':
-            prevenir_accueil()
+            coeur.prevenir_accueil()
 
 
 class Lecteur(xbmc.Player):
@@ -93,7 +85,7 @@ class Lecteur(xbmc.Player):
         e, self.encours = self.encours, None
         if not e:
             return
-        prevenir_accueil()  # le film a peut-etre change de ligne (en cours, vu...)
+        coeur.prevenir_accueil()  # le film a peut-etre change de ligne (en cours, vu...)
         try:
             proportion = e['position'] / e['duree'] if e['duree'] else 0.0
             termine = au_bout or proportion >= SEUIL_FIN

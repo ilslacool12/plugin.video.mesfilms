@@ -80,7 +80,8 @@ def page_historique():
         film = films.get(v.get('movieid'))
         if not film:
             continue  # film retire de la bibliotheque
-        etat = 'en entier' if v.get('termine') else 'arrêté à %s min' % v.get('minutes', 0)
+        etat = ('retiré à la main' if v.get('a_la_main') else 'en entier') if v.get('termine') \
+            else 'arrêté à %s min' % v.get('minutes', 0)
         libelle = '%s   %s (%s)   - %s' % (coeur.date_lisible(v.get('debut')),
                                           film.get('title', ''), film.get('year', ''), etat)
         ligne_film(film, donnees, libelle)
@@ -174,8 +175,7 @@ def page_ligne(sorte):
     donnees = coeur.charger()
     films = coeur.tous_les_films()
     if sorte == 'encours':
-        choix = [f for f in films if (f.get('resume') or {}).get('position')]
-        choix.sort(key=lambda f: f.get('lastplayed') or '', reverse=True)
+        choix = coeur.films_en_cours(films)
     elif sorte == 'recents':
         choix = [f for f in films if not f.get('playcount')]
         choix.sort(key=lambda f: f.get('dateadded') or '', reverse=True)
@@ -245,6 +245,41 @@ def page_organiser():
     xbmc.executebuiltin('ReloadSkin()')
 
 
+def page_encours(movieid):
+    """Clic sur un film de la ligne « Films en cours » : l'amorce de cinéma et ses trois choix."""
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    import decompte
+    choix = decompte.ouvrir(movieid)
+    if choix == 'reprendre':
+        coeur.rpc('Player.Open', {'item': {'movieid': movieid}, 'options': {'resume': True}})
+    elif choix == 'recommencer':
+        coeur.rpc('Player.Open', {'item': {'movieid': movieid}, 'options': {'resume': False}})
+    elif choix == 'retirer':
+        if coeur.marquer_fini(movieid):
+            xbmcgui.Dialog().notification(coeur.NOM, 'Retiré des films en cours')
+
+
+def page_nettoyer():
+    """Case « Nettoyer » au bout de la ligne « Films en cours » : on coche, tout part d'un coup."""
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    films = coeur.films_en_cours()
+    if not films:
+        xbmcgui.Dialog().notification(coeur.NOM, 'Aucun film en cours')
+        return
+    lignes = []
+    for f in films:
+        r = f.get('resume') or {}
+        lignes.append('%s (%s)  -  arrêté à %s min' % (f.get('title', ''), f.get('year', ''),
+                                                     int((r.get('position') or 0) // 60)))
+    coches = xbmcgui.Dialog().multiselect('Retirer des films en cours (marquer comme vus)', lignes)
+    if not coches:
+        return
+    retires = sum(1 for i in coches if coeur.marquer_fini(films[i]['movieid']))
+    xbmcgui.Dialog().notification(coeur.NOM, '%s film(s) retiré(s) des films en cours' % retires)
+
+
 def page_fiche(movieid):
     xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     if coeur.ouvrir_fiche(movieid):
@@ -263,6 +298,8 @@ PAGES = {
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
     'organiser': lambda p: page_organiser(),
+    'encours': lambda p: page_encours(int(p.get('id', 0))),
+    'nettoyer': lambda p: page_nettoyer(),
 }
 
 PAGES.get(PARAMS.get('action'), lambda p: accueil())(PARAMS)

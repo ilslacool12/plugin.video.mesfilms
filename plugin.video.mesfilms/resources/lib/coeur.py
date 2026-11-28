@@ -146,6 +146,40 @@ def ecrire_commentaire(movieid, texte, film=None):
     sauver(donnees)
 
 
+def prevenir_accueil():
+    """Change la propriete mf_maj de l'accueil : les lignes En cours, Recents, Historique
+    et Mieux notes de l'habillage Estuary Perso se redemandent alors toutes seules.
+    (Aleatoire et Non vus ne bougent pas : elles ont leur bouton Rafraichir.)"""
+    xbmcgui.Window(10000).setProperty('mf_maj', str(time.time()))
+
+
+def marquer_fini(movieid):
+    """« Retirer des films en cours » = comme si on l'avait vu jusqu'au bout :
+    une vue de plus, plus de point de reprise, et une ligne « terminé à la main » dans l'historique."""
+    film = un_film(movieid)
+    if not film:
+        return False
+    ok = rpc('VideoLibrary.SetMovieDetails', {
+        'movieid': int(movieid), 'playcount': int(film.get('playcount') or 0) + 1,
+        'resume': {'position': 0, 'total': 0}}) is not None
+    if ok:
+        maintenant = time.strftime(FORMAT_DATE)
+        reprise = film.get('resume') or {}
+        ajouter_visionnage({'movieid': int(movieid), 'titre': film.get('title', ''),
+                            'annee': film.get('year', 0), 'debut': maintenant, 'fin': maintenant,
+                            'minutes': int((reprise.get('position') or 0) // 60),
+                            'termine': True, 'a_la_main': True})
+        prevenir_accueil()
+    return ok
+
+
+def films_en_cours(films=None):
+    films = films if films is not None else tous_les_films()
+    choix = [f for f in films if (f.get('resume') or {}).get('position')]
+    choix.sort(key=lambda f: f.get('lastplayed') or '', reverse=True)
+    return choix
+
+
 def ajouter_visionnage(entree):
     donnees = charger()
     donnees['historique'].append(entree)
@@ -301,7 +335,12 @@ def choisir_categories(film):
 def montrer_visionnages(film, donnees):
     lignes = []
     for v in sorted(visionnages(donnees, film['movieid']), key=lambda v: v.get('debut', ''), reverse=True):
-        etat = 'vu en entier' if v.get('termine') else 'arrêté après %s min' % v.get('minutes', 0)
+        if v.get('a_la_main'):
+            etat = 'retiré des films en cours (marqué vu à la main)'
+        elif v.get('termine'):
+            etat = 'vu en entier'
+        else:
+            etat = 'arrêté après %s min' % v.get('minutes', 0)
         lignes.append('%s  -  %s' % (date_lisible(v.get('debut')), etat))
     if not lignes:
         lignes.append('Aucun visionnage noté par Mes Films pour l\'instant.')
