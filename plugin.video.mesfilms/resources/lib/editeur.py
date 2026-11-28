@@ -155,8 +155,11 @@ class Tableau(xbmcgui.WindowXMLDialog):
                 self.lacher()
         elif RETIRER <= numero < RETIRER + NB:
             i = numero - RETIRER
-            if self.lignes[i] in ('mf_organiser', 'movies'):     # sinon plus moyen de revenir ici
-                xbmcgui.Dialog().notification(coeur.NOM, '« %s » reste : c\'est par là qu\'on revient ranger' % self.nom(self.lignes[i]))
+            # « Organiser l'accueil » peut partir : il reste toujours dans Système (roue dentée) et dans
+            # Interface > Habillage > Configurer (Estuary Perso 1.4.2, demande du 28/11 22h45).
+            # « Films » reste : c'est la page qui porte toutes les lignes de l'accueil.
+            if self.lignes[i] == 'movies':
+                xbmcgui.Dialog().notification(coeur.NOM, '« Films » reste : il porte toutes tes lignes')
                 return
             coeur.journal('tableau : retirer %s' % self.lignes[i])
             self.lignes.pop(i)
