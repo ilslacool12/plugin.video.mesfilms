@@ -155,6 +155,10 @@ def ligne_serie(serie):
     xbmcplugin.addDirectoryItem(HANDLE, 'videodb://tvshows/titles/%s/' % serie['tvshowid'], item, isFolder=True)
 
 
+def separateur(texte):
+    xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'), xbmcgui.ListItem(label=texte), isFolder=True)
+
+
 def lister(fiches, donnees):
     for f in fiches:
         if f.sorte == 'movie':
@@ -170,19 +174,22 @@ def tout_cherchable():
             [recherche.Fiche(s, 'tvshow') for s in coeur.toutes_les_series()])
 
 
-def page_chercher():
-    """La loupe de l'accueil (Estuary Perso) arrive ici : clavier, puis la page de résultats,
-    qui remplace celle-ci dans l'historique (retour = accueil ; rafraîchir ne redemande pas le clavier)."""
-    clavier = xbmc.Keyboard('', 'Rechercher un thème, un titre... (ex. : feu, requin, braquage)')
+def page_chercher(section=''):
+    """La loupe de l'accueil (Estuary Perso 1.2.6) : le clavier s'ouvre PAR-DESSUS l'accueil, puis
+    une page de résultats neuve. Avant (1.2.5), le clavier vivait dans une page que Kodi gardait en
+    mémoire : revenir à la loupe ramenait l'ancien mot (signalé par jeje le 28/11).
+    section = rubrique de l'accueil sélectionnée : movies -> films seuls, tvshows -> séries seules."""
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    quoi = {'movies': 'films', 'tvshows': 'series'}.get(section, 'tout')
+    invite = {'films': 'Rechercher un FILM', 'series': 'Rechercher une SÉRIE'}.get(quoi, 'Rechercher')
+    clavier = xbmc.Keyboard('', invite + ' : un thème, un titre... (ex. : feu, requin, braquage)')
     clavier.doModal()
-    xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
     if clavier.isConfirmed() and clavier.getText().strip():
-        xbmc.executebuiltin('Container.Update(%s,replace)' % lien(action='resultats', q=clavier.getText().strip()))
-    else:
-        xbmc.executebuiltin('ActivateWindow(Home)')
+        xbmc.executebuiltin('ActivateWindow(Videos,%s,return)' % lien(action='resultats', q=clavier.getText().strip(), quoi=quoi))
 
 
-def page_trier(phrase):
+def page_trier(phrase, quoi='tout'):
     """« Trier ce thème » : une seule liste à cocher pour tous les films trouvés.
     Ce que tu coches est retiré (ou remonté) pour tout le thème, une fois pour toutes ;
     un film que tu ne coches pas ne change pas."""
@@ -193,7 +200,9 @@ def page_trier(phrase):
         # Lancé depuis le menu Options d'Estuary Perso : la recherche est dans l'adresse de la page affichée.
         from urllib.parse import urlparse, parse_qs
         adresse = xbmc.getInfoLabel('Container.FolderPath')
-        phrase = (parse_qs(urlparse(adresse).query).get('q') or [''])[0]
+        parametres = parse_qs(urlparse(adresse).query)
+        phrase = (parametres.get('q') or [''])[0]
+        quoi = (parametres.get('quoi') or [quoi])[0]
     if not phrase:
         xbmcgui.Dialog().notification(coeur.NOM, 'Ouvre d\'abord une recherche, puis Options > Trier ce thème')
         return
@@ -203,7 +212,8 @@ def page_trier(phrase):
     if choix < 0:
         return
     sorte = ('exclus', 'remontes')[choix]
-    trouves = recherche.tout_trouver(phrase, tout_cherchable())
+    sortes = {'films': ['movie'], 'series': ['tvshow']}.get(quoi, ['movie', 'tvshow'])
+    trouves = recherche.tout_trouver(phrase, [f for f in tout_cherchable() if f.sorte in sortes])
     if not trouves:
         return
     groupes = recherche.groupes_de(phrase)
@@ -244,19 +254,29 @@ def page_classique():
     xbmc.executebuiltin('ActivateWindow(1107)')
 
 
-def page_resultats(phrase):
+def page_resultats(phrase, quoi='tout'):
+    """Films et séries séparés, comme la recherche de Kodi : quoi = films, series ou tout
+    (tout = les films, puis une ligne « Séries », puis les séries)."""
     import recherche
     donnees = coeur.charger()
     tri = donnees.get('tri_themes', {}).get(recherche.cle_theme(phrase), {})
-    surs, moins_surs = recherche.chercher(phrase, tout_cherchable(), tri)
-    if not surs and not moins_surs:
+    fiches = tout_cherchable()
+    sortes = {'films': ['movie'], 'series': ['tvshow']}.get(quoi, ['movie', 'tvshow'])
+    rien = True
+    for sorte in sortes:
+        surs, moins_surs = recherche.chercher(phrase, [f for f in fiches if f.sorte == sorte], tri)
+        if not surs and not moins_surs:
+            continue
+        if len(sortes) > 1 and sorte == 'tvshow':
+            separateur('———  Séries  ———')
+        rien = False
+        lister(surs, donnees)
+        if moins_surs:
+            separateur('———  Moins sûr (le thème n\'est qu\'évoqué)  ———')
+            lister(moins_surs, donnees)
+    if rien:
         xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
-    lister(surs, donnees)
-    if moins_surs:
-        xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'),
-                                    xbmcgui.ListItem(label='———  Moins sûr (le thème n\'est qu\'évoqué)  ———'), isFolder=True)
-        lister(moins_surs, donnees)
-    # « Trier ce thème » est dans le menu Options (Estuary Perso 1.2.5), demandé le 28/11 : plus en bas de liste.
+    # « Trier ce thème » est dans le menu Options (Estuary Perso), demandé le 28/11 : plus en bas de liste.
     xbmcplugin.addDirectoryItem(HANDLE, lien(action='classique'),
                                 xbmcgui.ListItem(label='Recherche Kodi classique (titres seulement)'), isFolder=True)
     fin()
@@ -430,11 +450,11 @@ PAGES = {
     'categorie': lambda p: page_categorie(p.get('nom', '')),
     'notes': lambda p: page_notes(),
     'recherche': lambda p: page_recherche(),
-    'resultats': lambda p: page_resultats(p.get('q', '')),
+    'resultats': lambda p: page_resultats(p.get('q', ''), p.get('quoi', 'tout')),
     'esprit': lambda p: page_esprit(int(p.get('id', 0))),
-    'chercher': lambda p: page_chercher(),
+    'chercher': lambda p: page_chercher(p.get('section', '')),
     'classique': lambda p: page_classique(),
-    'trier': lambda p: page_trier(p.get('q', '')),
+    'trier': lambda p: page_trier(p.get('q', ''), p.get('quoi', 'tout')),
     'rien': lambda p: xbmcplugin.endOfDirectory(HANDLE, succeeded=False),
     'fiche': lambda p: page_fiche(int(p.get('id', 0))),
     'ligne': lambda p: page_ligne(p.get('type', '')),
