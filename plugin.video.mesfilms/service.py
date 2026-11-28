@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""Le service de Mes Films : tourne en fond et note chaque film regardé.
+
+Une ligne d'historique = un film de la bibliotheque, l'heure du debut, combien de
+minutes ont ete vues, et s'il a ete vu jusqu'au bout (ou a 90 % au moins).
+Les lancements de moins d'une minute ne sont pas notes (clic par erreur).
+"""
+import os
+import sys
+import time
+
+import xbmc
+import xbmcaddon
+import xbmcvfs
+
+sys.path.insert(0, os.path.join(
+    xbmcvfs.translatePath(xbmcaddon.Addon().getAddonInfo('path')), 'resources', 'lib'))
+import coeur  # noqa: E402
+
+SEUIL_FIN = 0.90       # vu a 90 % = vu en entier (le generique de fin ne compte pas)
+MINIMUM_SECONDES = 60  # en dessous, on considere que c'etait un clic par erreur
+
+
+def film_en_cours():
+    """Demande a Kodi quel film de la bibliotheque est lu. Rend (movieid, titre, annee) ou None."""
+    lecteurs = coeur.rpc('Player.GetActivePlayers') or []
+    video = [l for l in lecteurs if l.get('type') == 'video']
+    if not video:
+        return None
+    reponse = coeur.rpc('Player.GetItem', {'playerid': video[0]['playerid'],
+                                           'properties': ['title', 'year']})
+    item = (reponse or {}).get('item') or {}
+    if item.get('type') != 'movie' or not item.get('id'):
+        return None
+    return int(item['id']), item.get('title', ''), item.get('year', 0)
+
+
+class Lecteur(xbmc.Player):
+    def __init__(self):
+        super().__init__()
+        self.encours = None
+
+    def onAVStarted(self):
+        try:
+            self.terminer(au_bout=False)  # un film en remplace un autre sans arret
+            trouve = film_en_cours()
+            if trouve:
+                movieid, titre, annee = trouve
+                self.encours = {'movieid': movieid, 'titre': titre, 'annee': annee,
+                                'debut': time.strftime(coeur.FORMAT_DATE),
+                                'position': 0.0, 'duree': 0.0}
+                coeur.journal('debut de %s' % titre)
+        except Exception as erreur:  # le service ne doit jamais tomber
+            coeur.journal('erreur au debut de lecture : %s' % erreur)
+
+    def onPlayBackEnded(self):
+        self.terminer(au_bout=True)
+
+    def onPlayBackStopped(self):
+        self.terminer(au_bout=False)
+
+    def suivre(self):
+        """Appele toutes les 5 secondes : retient jusqu'ou on est arrive."""
+        if not self.encours:
+            return
+        try:
+            if self.isPlayingVideo():
+                self.encours['position'] = self.getTime()
+                if not self.encours['duree']:
+                    self.encours['duree'] = self.getTotalTime()
+        except Exception:
+            pass  # le film vient de s'arreter entre deux questions
+
+    def terminer(self, au_bout):
+        e, self.encours = self.encours, None
+        if not e:
+            return
+        try:
+            proportion = e['position'] / e['duree'] if e['duree'] else 0.0
+            termine = au_bout or proportion >= SEUIL_FIN
+            if e['position'] < MINIMUM_SECONDES and not termine:
+                return
+            coeur.ajouter_visionnage({
+                'movieid': e['movieid'], 'titre': e['titre'], 'annee': e['annee'],
+                'debut': e['debut'], 'fin': time.strftime(coeur.FORMAT_DATE),
+                'minutes': int(e['position'] // 60), 'termine': termine})
+            coeur.journal('visionnage note : %s (%s)' % (e['titre'], 'en entier' if termine else 'arrete'))
+        except Exception as erreur:
+            coeur.journal('erreur en fin de lecture : %s' % erreur)
+
+
+if __name__ == '__main__':
+    moniteur = xbmc.Monitor()
+    lecteur = Lecteur()
+    while not moniteur.abortRequested():
+        lecteur.suivre()
+        if moniteur.waitForAbort(5):
+            break
+    lecteur.terminer(au_bout=False)  # Kodi se ferme pendant un film

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.mesfilms" name="Mes Films" version="0.2.0" provider-name="jeje">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="kodi.context.item">
+    <menu id="kodi.core.main">
+      <item library="context.py">
+        <label>Ma fiche (Mes Films)</label>
+        <visible>String.IsEqual(ListItem.DBType,movie)</visible>
+      </item>
+    </menu>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="fr_FR">Historique, catégories perso, note et commentaire, recherche par mot clé</summary>
+    <summary lang="en_GB">Viewing history, personal categories, rating and comment, keyword search</summary>
+    <description lang="fr_FR">Mes Films garde la date de chaque film regardé, permet de ranger ses films dans ses propres catégories, de leur donner une note sur 10 et un commentaire, et de chercher par mot clé dans le titre, le résumé, les catégories et les commentaires.</description>
+    <description lang="en_GB">Keeps the date of every movie watched, personal categories, a rating out of 10 and a comment per movie, and a keyword search across title, plot, categories and comments.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>

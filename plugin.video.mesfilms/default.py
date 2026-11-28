@@ -1,0 +1,268 @@
+# -*- coding: utf-8 -*-
+"""Le menu de Mes Films (Extensions vidéo -> Mes Films)."""
+import os
+import sys
+from urllib.parse import parse_qsl, urlencode
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+import xbmcplugin
+import xbmcvfs
+
+sys.path.insert(0, os.path.join(
+    xbmcvfs.translatePath(xbmcaddon.Addon().getAddonInfo('path')), 'resources', 'lib'))
+import coeur  # noqa: E402
+
+BASE = sys.argv[0]
+HANDLE = int(sys.argv[1])
+PARAMS = dict(parse_qsl(sys.argv[2][1:]))
+
+
+def lien(**parametres):
+    return BASE + '?' + urlencode(parametres)
+
+
+def dossier(libelle, **parametres):
+    xbmcplugin.addDirectoryItem(HANDLE, lien(**parametres),
+                                xbmcgui.ListItem(label=libelle), isFolder=True)
+
+
+def ligne_film(film, donnees, libelle=None):
+    item = xbmcgui.ListItem(label=libelle or coeur.etiquette(film, donnees))
+    art = film.get('art') or {}
+    item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
+                 'fanart': art.get('fanart', '')})
+    info = item.getVideoInfoTag()
+    info.setTitle(film.get('title', ''))
+    if film.get('year'):
+        info.setYear(int(film['year']))
+    texte = coeur.commentaire(donnees, film['movieid'])
+    resume = film.get('plot', '')
+    if texte:
+        resume = 'MON COMMENTAIRE : %s\n\n%s' % (texte, resume)
+    info.setPlot(resume)
+    info.setUserRating(int(film.get('userrating') or 0))
+    info.setPlaycount(int(film.get('playcount') or 0))
+    # Un clic ouvre la fiche (fenetre de choix), il ne change pas de page.
+    xbmcplugin.addDirectoryItem(HANDLE, lien(action='fiche', id=film['movieid']), item, isFolder=True)
+
+
+def fin(contenu='movies'):
+    if contenu:
+        xbmcplugin.setContent(HANDLE, contenu)
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+# ---------------------------------------------------------------- les pages
+
+def accueil():
+    dossier('Tous mes films', action='tous')
+    dossier('Historique (ce que j\'ai regardé)', action='historique')
+    dossier('Mes catégories', action='categories')
+    dossier('Mes notes et commentaires', action='notes')
+    dossier('Rechercher par mot clé', action='recherche')
+    dossier('Organiser mon accueil', action='organiser')
+    fin(contenu=None)
+
+
+def page_tous():
+    donnees = coeur.charger()
+    for film in coeur.tous_les_films():
+        ligne_film(film, donnees)
+    fin()
+
+
+def page_historique():
+    donnees = coeur.charger()
+    films = {f['movieid']: f for f in coeur.tous_les_films()}
+    for v in sorted(donnees['historique'], key=lambda v: v.get('debut', ''), reverse=True):
+        film = films.get(v.get('movieid'))
+        if not film:
+            continue  # film retire de la bibliotheque
+        etat = 'en entier' if v.get('termine') else 'arrêté à %s min' % v.get('minutes', 0)
+        libelle = '%s   %s (%s)   - %s' % (coeur.date_lisible(v.get('debut')),
+                                          film.get('title', ''), film.get('year', ''), etat)
+        ligne_film(film, donnees, libelle)
+    dossier('Vus avant Mes Films (dernière date connue de Kodi)', action='avant')
+    fin()
+
+
+def page_avant():
+    donnees = coeur.charger()
+    vus = [f for f in coeur.tous_les_films() if f.get('playcount')]
+    vus.sort(key=lambda f: f.get('lastplayed') or '', reverse=True)
+    for film in vus:
+        libelle = '%s   %s' % (coeur.date_lisible(film.get('lastplayed')), coeur.etiquette(film, donnees))
+        ligne_film(film, donnees, libelle)
+    fin()
+
+
+def page_categories():
+    categories = coeur.toutes_les_categories()
+    for nom, nombre in categories.items():
+        dossier('%s   (%s)' % (nom, nombre), action='categorie', nom=nom)
+    if not categories:
+        xbmcgui.Dialog().notification(coeur.NOM, 'Aucune catégorie : ouvre la fiche d\'un film pour en créer une')
+    fin(contenu=None)
+
+
+def page_categorie(nom):
+    donnees = coeur.charger()
+    for film in coeur.tous_les_films():
+        if nom in (film.get('tag') or []):
+            ligne_film(film, donnees)
+    fin()
+
+
+def page_notes():
+    donnees = coeur.charger()
+    notes = [f for f in coeur.tous_les_films()
+             if f.get('userrating') or coeur.commentaire(donnees, f['movieid'])]
+    notes.sort(key=lambda f: (-(f.get('userrating') or 0), coeur.plat(f.get('title', ''))))
+    for film in notes:
+        ligne_film(film, donnees)
+    fin()
+
+
+def page_recherche():
+    clavier = xbmc.Keyboard('', 'Rechercher (titre, résumé, catégorie, commentaire...)')
+    clavier.doModal()
+    xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    if clavier.isConfirmed() and clavier.getText().strip():
+        # On ouvre une page de resultats a part : revenir en arriere ou
+        # rafraichir ne redemandera pas le clavier.
+        xbmc.executebuiltin('Container.Update(%s)' % lien(action='resultats', q=clavier.getText().strip()))
+
+
+def page_resultats(phrase):
+    donnees = coeur.charger()
+    trouves = coeur.chercher(phrase, coeur.tous_les_films(), donnees)
+    if not trouves:
+        xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
+    for film in trouves:
+        ligne_film(film, donnees)
+    fin()
+
+
+# ---------------------------------------------------------------- lignes de l'accueil
+
+def film_jouable(film, donnees):
+    """Un film tel que l'accueil l'affiche : un clic le lance, comme un film de la bibliothèque."""
+    item = xbmcgui.ListItem(label=film.get('title', ''))
+    art = film.get('art') or {}
+    item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
+                 'fanart': art.get('fanart', '')})
+    info = item.getVideoInfoTag()
+    info.setDbId(int(film['movieid']))
+    info.setMediaType('movie')
+    info.setTitle(film.get('title', ''))
+    if film.get('year'):
+        info.setYear(int(film['year']))
+    info.setPlot(film.get('plot', ''))
+    info.setUserRating(int(film.get('userrating') or 0))
+    info.setPlaycount(int(film.get('playcount') or 0))
+    reprise = film.get('resume') or {}
+    if reprise.get('position'):
+        info.setResumePoint(float(reprise['position']), float(reprise.get('total') or 0))
+    item.setProperty('IsPlayable', 'true')
+    xbmcplugin.addDirectoryItem(HANDLE, film.get('file', ''), item, isFolder=False)
+
+
+def page_ligne(sorte):
+    import random
+    donnees = coeur.charger()
+    films = coeur.tous_les_films()
+    if sorte == 'encours':
+        choix = [f for f in films if (f.get('resume') or {}).get('position')]
+        choix.sort(key=lambda f: f.get('lastplayed') or '', reverse=True)
+    elif sorte == 'recents':
+        choix = [f for f in films if not f.get('playcount')]
+        choix.sort(key=lambda f: f.get('dateadded') or '', reverse=True)
+    elif sorte == 'nonvus':
+        choix = [f for f in films if not f.get('playcount')]
+        random.shuffle(choix)
+    elif sorte == 'aleatoire':
+        choix = list(films)
+        random.shuffle(choix)
+    elif sorte == 'historique':
+        par_id = {f['movieid']: f for f in films}
+        choix, deja = [], set()
+        for v in sorted(donnees['historique'], key=lambda v: v.get('debut', ''), reverse=True):
+            if v.get('movieid') in par_id and v['movieid'] not in deja:
+                deja.add(v['movieid'])
+                choix.append(par_id[v['movieid']])
+    elif sorte == 'notes':
+        choix = [f for f in films if f.get('userrating')]
+        choix.sort(key=lambda f: -f['userrating'])
+    else:
+        choix = []
+    for film in choix[:20]:
+        film_jouable(film, donnees)
+    xbmcplugin.setContent(HANDLE, 'movies')
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def page_organiser():
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    dialogue = xbmcgui.Dialog()
+    if xbmc.getSkinDir() != coeur.SKIN_PERSO:
+        dialogue.ok(coeur.NOM, 'L\'organisation de l\'accueil ne marche qu\'avec l\'habillage « Estuary Perso ».')
+        return
+    ordre = []
+    for i in range(1, coeur.NB_EMPLACEMENTS + 1):
+        valeur = xbmc.getInfoLabel('Skin.String(mf_ligne_%d)' % i)
+        ordre.append(valeur if valeur in coeur.NOMS_LIGNES else coeur.ACCUEIL_ORIGINE[i - 1])
+    depart = list(ordre)
+    while True:
+        options = ['%s. %s' % (i + 1, coeur.NOMS_LIGNES[c]) for i, c in enumerate(ordre)]
+        options += ['>> Enregistrer et recharger l\'accueil', '>> Remettre l\'ordre d\'origine', '>> Quitter sans rien changer']
+        n = dialogue.select('Organiser mon accueil (choisis une ligne)', options)
+        if n < 0 or n == len(ordre) + 2:
+            return
+        if n == len(ordre):
+            break
+        if n == len(ordre) + 1:
+            ordre = list(coeur.ACCUEIL_ORIGINE)
+            continue
+        action = dialogue.select(coeur.NOMS_LIGNES[ordre[n]], ['Monter', 'Descendre',
+                                 'Remplacer par une autre ligne', 'Vider cet emplacement'])
+        if action == 0 and n > 0:
+            ordre[n - 1], ordre[n] = ordre[n], ordre[n - 1]
+        elif action == 1 and n < len(ordre) - 1:
+            ordre[n + 1], ordre[n] = ordre[n], ordre[n + 1]
+        elif action == 2:
+            k = dialogue.select('Mettre quelle ligne ici ?', [nom for _, nom in coeur.LIGNES])
+            if k >= 0:
+                ordre[n] = coeur.LIGNES[k][0]
+        elif action == 3:
+            ordre[n] = 'vide'
+    if ordre == depart:
+        return
+    for i, cle in enumerate(ordre, start=1):
+        xbmc.executebuiltin('Skin.SetString(mf_ligne_%d,%s)' % (i, cle))
+    xbmc.executebuiltin('ReloadSkin()')
+
+
+def page_fiche(movieid):
+    xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    if coeur.ouvrir_fiche(movieid):
+        xbmc.executebuiltin('Container.Refresh')
+
+
+PAGES = {
+    'tous': lambda p: page_tous(),
+    'historique': lambda p: page_historique(),
+    'avant': lambda p: page_avant(),
+    'categories': lambda p: page_categories(),
+    'categorie': lambda p: page_categorie(p.get('nom', '')),
+    'notes': lambda p: page_notes(),
+    'recherche': lambda p: page_recherche(),
+    'resultats': lambda p: page_resultats(p.get('q', '')),
+    'fiche': lambda p: page_fiche(int(p.get('id', 0))),
+    'ligne': lambda p: page_ligne(p.get('type', '')),
+    'organiser': lambda p: page_organiser(),
+}
+
+PAGES.get(PARAMS.get('action'), lambda p: accueil())(PARAMS)

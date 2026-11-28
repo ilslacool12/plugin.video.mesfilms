@@ -1,0 +1,312 @@
+# -*- coding: utf-8 -*-
+"""Coeur de Mes Films : tout ce que le menu, le clic droit et le service partagent.
+
+Ou sont rangees les donnees :
+  - la note /10 et les categories -> dans la bibliotheque de Kodi elle-meme
+    (champs "userrating" et "tag"), pour qu'elles suivent quand la bibliotheque
+    deviendra commune ;
+  - le commentaire et l'historique -> dans mesfilms.json, dossier de donnees de
+    l'addon (Kodi n'a pas de champ pour un texte libre ni pour une liste de dates).
+"""
+import json
+import os
+import time
+import unicodedata
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+import xbmcvfs
+
+ADDON = xbmcaddon.Addon()
+ADDON_ID = ADDON.getAddonInfo('id')
+NOM = ADDON.getAddonInfo('name')
+DOSSIER = xbmcvfs.translatePath(ADDON.getAddonInfo('profile'))
+FICHIER = os.path.join(DOSSIER, 'mesfilms.json')
+
+# Proprietes demandees a Kodi pour chaque film (noms de la doc JSON-RPC de Kodi).
+PROPRIETES = ['title', 'originaltitle', 'year', 'plot', 'genre', 'tag',
+              'director', 'playcount', 'lastplayed', 'userrating', 'art',
+              'file', 'dateadded', 'resume']
+
+FORMAT_DATE = '%Y-%m-%d %H:%M'
+
+# ---- L'accueil de l'habillage Estuary Perso : 10 emplacements de lignes Films.
+# Ces cles et cet ordre d'origine sont les MEMES que dans l'habillage
+# (generer_accueil.py) : si on en change un, on change l'autre.
+SKIN_PERSO = 'skin.estuary.perso'
+NB_EMPLACEMENTS = 10
+LIGNES = [('categories', 'Catégories'), ('encours', 'Films en cours'),
+          ('recents', 'Films ajoutés récemment'), ('nonvus', 'Films non vus'),
+          ('aleatoire', 'Films aléatoires'), ('historique', 'Historique'),
+          ('notes', 'Mes mieux notés'), ('genres', 'Genres'), ('sagas', 'Sagas'),
+          ('vide', '(emplacement vide)')]
+NOMS_LIGNES = dict(LIGNES)
+ACCUEIL_ORIGINE = ['categories', 'encours', 'recents', 'nonvus', 'aleatoire',
+                   'historique', 'genres', 'sagas', 'vide', 'vide']
+
+
+def journal(message):
+    xbmc.log('[%s] %s' % (ADDON_ID, message), xbmc.LOGINFO)
+
+
+# ---------------------------------------------------------------- Kodi (JSON-RPC)
+
+def rpc(methode, params=None):
+    """Pose une question a Kodi. Rend le resultat, ou None si Kodi repond une erreur."""
+    demande = {'jsonrpc': '2.0', 'id': 1, 'method': methode}
+    if params is not None:
+        demande['params'] = params
+    reponse = json.loads(xbmc.executeJSONRPC(json.dumps(demande)))
+    if 'error' in reponse:
+        journal('Kodi refuse %s : %s' % (methode, reponse['error']))
+        return None
+    return reponse.get('result')
+
+
+def tous_les_films():
+    resultat = rpc('VideoLibrary.GetMovies', {
+        'properties': PROPRIETES,
+        'sort': {'method': 'title', 'ignorearticle': True}})
+    return (resultat or {}).get('movies', [])
+
+
+def un_film(movieid):
+    resultat = rpc('VideoLibrary.GetMovieDetails',
+                   {'movieid': int(movieid), 'properties': PROPRIETES})
+    return (resultat or {}).get('moviedetails')
+
+
+def ecrire_note(movieid, note):
+    return rpc('VideoLibrary.SetMovieDetails',
+               {'movieid': int(movieid), 'userrating': int(note)}) is not None
+
+
+def ecrire_categories(movieid, categories):
+    return rpc('VideoLibrary.SetMovieDetails',
+               {'movieid': int(movieid), 'tag': list(categories)}) is not None
+
+
+def toutes_les_categories(films=None):
+    """Toutes les categories (tags) utilisees par au moins un film, avec leur nombre."""
+    compte = {}
+    for film in (films if films is not None else tous_les_films()):
+        for tag in film.get('tag') or []:
+            compte[tag] = compte.get(tag, 0) + 1
+    return dict(sorted(compte.items(), key=lambda kv: plat(kv[0])))
+
+
+# ---------------------------------------------------------------- mesfilms.json
+
+def charger():
+    donnees = {}
+    if os.path.exists(FICHIER):
+        try:
+            with open(FICHIER, 'r', encoding='utf-8') as f:
+                donnees = json.load(f)
+        except (OSError, ValueError) as erreur:
+            # Fichier abime : on le met de cote au lieu de l'ecraser,
+            # pour ne jamais perdre les commentaires et l'historique.
+            copie = FICHIER + '.abime-' + time.strftime('%Y%m%d-%H%M%S')
+            try:
+                os.replace(FICHIER, copie)
+            except OSError:
+                pass
+            journal('mesfilms.json illisible (%s), mis de cote sous %s' % (erreur, copie))
+            donnees = {}
+    donnees.setdefault('version', 1)
+    donnees.setdefault('commentaires', {})
+    donnees.setdefault('historique', [])
+    return donnees
+
+
+def sauver(donnees):
+    os.makedirs(DOSSIER, exist_ok=True)
+    temporaire = FICHIER + '.tmp'
+    with open(temporaire, 'w', encoding='utf-8') as f:
+        json.dump(donnees, f, ensure_ascii=False, indent=1)
+    os.replace(temporaire, FICHIER)
+
+
+def commentaire(donnees, movieid):
+    return (donnees['commentaires'].get(str(movieid)) or {}).get('texte', '')
+
+
+def ecrire_commentaire(movieid, texte, film=None):
+    donnees = charger()
+    cle = str(movieid)
+    if texte.strip():
+        donnees['commentaires'][cle] = {
+            'texte': texte.strip(),
+            'titre': (film or {}).get('title', ''),
+            'annee': (film or {}).get('year', 0),
+            'maj': time.strftime(FORMAT_DATE)}
+    else:
+        donnees['commentaires'].pop(cle, None)
+    sauver(donnees)
+
+
+def ajouter_visionnage(entree):
+    donnees = charger()
+    donnees['historique'].append(entree)
+    sauver(donnees)
+
+
+def visionnages(donnees, movieid):
+    return [v for v in donnees['historique'] if v.get('movieid') == int(movieid)]
+
+
+# ---------------------------------------------------------------- recherche
+
+def plat(texte):
+    """Minuscules et sans accents : 'Été' et 'ete' se trouvent l'un l'autre."""
+    texte = unicodedata.normalize('NFKD', texte or '')
+    return ''.join(c for c in texte if not unicodedata.combining(c)).lower()
+
+
+def texte_cherchable(film, donnees):
+    morceaux = [film.get('title', ''), film.get('originaltitle', ''),
+                str(film.get('year') or ''), film.get('plot', ''),
+                ' '.join(film.get('genre') or []), ' '.join(film.get('tag') or []),
+                ' '.join(film.get('director') or []),
+                commentaire(donnees, film.get('movieid'))]
+    return plat(' '.join(morceaux))
+
+
+def chercher(phrase, films, donnees):
+    """Un film est trouve s'il contient TOUS les mots tapes, ou qu'ils soient."""
+    mots = plat(phrase).split()
+    if not mots:
+        return []
+    return [f for f in films if all(m in texte_cherchable(f, donnees) for m in mots)]
+
+
+# ---------------------------------------------------------------- affichage
+
+def date_lisible(texte):
+    """'2026-11-27 20:15' ou '2026-11-27 20:15:00' -> '27/11/2026 20:15'."""
+    try:
+        return time.strftime('%d/%m/%Y %H:%M', time.strptime(texte[:16], FORMAT_DATE))
+    except (ValueError, TypeError):
+        return texte or ''
+
+
+def etiquette(film, donnees):
+    titre = film.get('title', '?')
+    if film.get('year'):
+        titre = '%s (%s)' % (titre, film['year'])
+    extras = []
+    if film.get('userrating'):
+        extras.append('%s/10' % film['userrating'])
+    vus = film.get('playcount') or 0
+    if vus == 1:
+        extras.append('vu')
+    elif vus > 1:
+        extras.append('vu %sx' % vus)
+    if commentaire(donnees, film.get('movieid')):
+        extras.append('commentaire')
+    return titre + ('   [' + ' - '.join(extras) + ']' if extras else '')
+
+
+# ---------------------------------------------------------------- la fiche d'un film
+
+def ouvrir_fiche(movieid):
+    """Fenetre de choix pour un film. Rend True si quelque chose a change."""
+    dialogue = xbmcgui.Dialog()
+    change = False
+    while True:
+        film = un_film(movieid)
+        if not film:
+            dialogue.notification(NOM, 'Film introuvable dans la bibliothèque')
+            return change
+        film['movieid'] = int(movieid)
+        donnees = charger()
+        texte = commentaire(donnees, movieid)
+        cats = film.get('tag') or []
+        nb_vus = len(visionnages(donnees, movieid))
+
+        choix = [
+            ('lire', 'Lire le film'),
+            ('note', 'Ma note : %s' % ('%s/10' % film['userrating'] if film.get('userrating') else 'aucune')),
+            ('texte', 'Mon commentaire : %s' % (texte[:50] + ('...' if len(texte) > 50 else '') if texte else 'aucun')),
+        ]
+        if texte:
+            choix.append(('relire', 'Relire mon commentaire en entier'))
+        choix += [
+            ('cats', 'Mes catégories : %s' % (', '.join(cats) if cats else 'aucune')),
+            ('vus', 'Mes visionnages (%s)' % nb_vus),
+            ('fermer', 'Fermer'),
+        ]
+        titre = film.get('title', '')
+        if film.get('year'):
+            titre += ' (%s)' % film['year']
+        position = dialogue.select(titre, [c[1] for c in choix])
+        if position < 0 or choix[position][0] == 'fermer':
+            return change
+        action = choix[position][0]
+
+        if action == 'lire':
+            rpc('Player.Open', {'item': {'movieid': int(movieid)}})
+            return change
+
+        if action == 'note':
+            actuelle = int(film.get('userrating') or 0)
+            options = ['Aucune note'] + ['%s/10' % n for n in range(1, 11)]
+            n = dialogue.select('Ma note pour %s' % film.get('title', ''), options, preselect=actuelle)
+            if n >= 0 and n != actuelle:
+                change = ecrire_note(movieid, n) or change
+
+        elif action == 'texte':
+            clavier = xbmc.Keyboard(texte, 'Mon commentaire (laisser vide pour effacer)')
+            clavier.doModal()
+            if clavier.isConfirmed():
+                ecrire_commentaire(movieid, clavier.getText(), film)
+                change = True
+
+        elif action == 'relire':
+            dialogue.textviewer(film.get('title', ''), texte)
+
+        elif action == 'cats':
+            change = choisir_categories(film) or change
+
+        elif action == 'vus':
+            montrer_visionnages(film, donnees)
+
+
+def choisir_categories(film):
+    dialogue = xbmcgui.Dialog()
+    actuelles = list(film.get('tag') or [])
+    existantes = list(toutes_les_categories().keys())
+    for c in actuelles:
+        if c not in existantes:
+            existantes.append(c)
+    options = ['+ Créer une nouvelle catégorie'] + existantes
+    deja = [i + 1 for i, c in enumerate(existantes) if c in actuelles]
+    choisis = dialogue.multiselect('Catégories de %s' % film.get('title', ''), options, preselect=deja)
+    if choisis is None:
+        return False
+    nouvelles = [existantes[i - 1] for i in choisis if i > 0]
+    if 0 in choisis:
+        clavier = xbmc.Keyboard('', 'Nom de la nouvelle catégorie')
+        clavier.doModal()
+        if clavier.isConfirmed():
+            nom = clavier.getText().strip()
+            if nom and nom not in nouvelles:
+                nouvelles.append(nom)
+    if sorted(nouvelles) == sorted(actuelles):
+        return False
+    return ecrire_categories(film['movieid'], nouvelles)
+
+
+def montrer_visionnages(film, donnees):
+    lignes = []
+    for v in sorted(visionnages(donnees, film['movieid']), key=lambda v: v.get('debut', ''), reverse=True):
+        etat = 'vu en entier' if v.get('termine') else 'arrêté après %s min' % v.get('minutes', 0)
+        lignes.append('%s  -  %s' % (date_lisible(v.get('debut')), etat))
+    if not lignes:
+        lignes.append('Aucun visionnage noté par Mes Films pour l\'instant.')
+    if film.get('playcount'):
+        lignes.append('')
+        lignes.append('Selon Kodi : vu %s fois, dernière fois le %s' % (
+            film['playcount'], date_lisible(film.get('lastplayed'))))
+    xbmcgui.Dialog().textviewer('Mes visionnages : %s' % film.get('title', ''), '\n'.join(lignes))
