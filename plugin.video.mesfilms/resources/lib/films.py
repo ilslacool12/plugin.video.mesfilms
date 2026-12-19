@@ -82,8 +82,8 @@ class SuiteFilms(object):
         self.scene_ouverte = True
         reste = int(a - t)
         coeur.journal('films : scene cachee reperee a %d s, fenetre ouverte' % a)
-        return [('ouvrir_scene', {'titre': 'Scène cachée dans %d min %02d s' % (reste // 60, reste % 60),
-                                  'serie': 'OK = passer le générique'})]
+        return [('ouvrir_scene', {'titre': coeur.L(32221) % (reste // 60, reste % 60),
+                                  'serie': coeur.L(32222)})]
 
     def sauter_scene(self):
         """Bouton « Passer le générique » : on saute juste avant la scène."""

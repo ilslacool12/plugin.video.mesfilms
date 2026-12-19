@@ -19,6 +19,8 @@ import struct
 import subprocess
 import sys
 
+import coeur
+
 PAS = 0.1238                 # secondes par nombre d'empreinte (MESURE)
 FENETRE_FIN = 360            # on écoute les 6 dernières minutes
 FENETRE_INTRO_MAX = 600      # et au plus les 10 premières minutes (ou le premier quart de l'épisode)
@@ -129,9 +131,9 @@ def ffmpeg_sait_faire(ffmpeg):
         sortie = subprocess.run([ffmpeg, '-hide_banner', '-muxers'], capture_output=True, timeout=20,
                                 **_sans_fenetre())
     except (OSError, subprocess.SubprocessError):
-        return 'ffmpeg introuvable à cet endroit : %s' % ffmpeg
+        return coeur.L(32279) % ffmpeg
     if b'chromaprint' not in sortie.stdout:
-        return 'ce ffmpeg ne sait pas faire d\'empreinte sonore (il faut la version « full »)'
+        return coeur.L(32280)
     return None
 
 

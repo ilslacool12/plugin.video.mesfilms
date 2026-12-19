@@ -21,13 +21,13 @@ import time
 import coeur
 
 DECOMPTE = 10                      # secondes de la fenêtre avant de lancer l'épisode suivant
-MINUTERIES = [('jamais', 'Jamais'), ('e1', 'Après 1 épisode'), ('e2', 'Après 2 épisodes'),
-              ('e3', 'Après 3 épisodes'), ('m30', 'Après 30 minutes'), ('m60', 'Après 1 heure'),
-              ('m120', 'Après 2 heures')]
+MINUTERIES = [('jamais', coeur.L(32162)), ('e1', coeur.L(32163)), ('e2', coeur.L(32164)),
+              ('e3', coeur.L(32165)), ('m30', coeur.L(32166)), ('m60', coeur.L(32167)),
+              ('m120', coeur.L(32168))]
 AVANCES = [20, 30, 40, 60, 90, 120]
 REGLAGES_ORIGINE = {'enchainer': True, 'minuterie': 'jamais', 'avance': 40,
                     'scan': True, 'ffmpeg': '', 'avance_series': {}, 'intro_series': {},
-                    'films': True, 'scenes': True}
+                    'films': True, 'scenes': True, 'partage': ''}
 # Intro, série par série (19/12/2026, 17h36) : « je n'ai pas envie de cliquer à chaque épisode (...)
 # pas pour toutes les séries, il y a des séries dont j'aime l'intro ». Choix retenu pour toutes les saisons :
 #   clé « 7 »    = 'passer'   -> sautée toute seule dans toute la série (avec « Revenir » 5 s) ;

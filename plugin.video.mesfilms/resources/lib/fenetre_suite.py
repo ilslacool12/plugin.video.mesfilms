@@ -15,8 +15,8 @@ SORTIES = (xbmcgui.ACTION_PREVIOUS_MENU, xbmcgui.ACTION_NAV_BACK)
 ACTION_MOUSE_MOVE = 107
 CLICS = {'suivant': {21: 'maintenant', 22: 'arreter'}, 'nuit': {21: 'bonne_nuit', 22: 'encore'},
          'scene': {21: 'passer_generique', 22: 'rester'}}
-TEXTES_MINUTERIE = {'e1': 'après 1 épisode', 'e2': 'après 2 épisodes', 'e3': 'après 3 épisodes',
-                    'm30': 'après 30 min', 'm60': 'après 1 h', 'm120': 'après 2 h'}
+TEXTES_MINUTERIE = {'e1': coeur.L(32207), 'e2': coeur.L(32208), 'e3': coeur.L(32209),
+                    'm30': coeur.L(32210), 'm60': coeur.L(32211), 'm120': coeur.L(32212)}
 
 
 class Fenetre(xbmcgui.WindowXMLDialog):
@@ -30,26 +30,26 @@ class Fenetre(xbmcgui.WindowXMLDialog):
         self.setProperty('mf_titre', infos.get('titre', ''))
         self.setProperty('mf_serie', infos.get('serie', ''))
         if genre == 'nuit':
-            self.setProperty('mf_entete', 'Bonne nuit')
-            self.setProperty('mf_minuterie', 'Minuterie atteinte (%s) : la série s\'arrête après cet épisode.'
+            self.setProperty('mf_entete', coeur.L(32203))
+            self.setProperty('mf_minuterie', coeur.L(32206)
                              % TEXTES_MINUTERIE.get(minuterie, ''))
-            self.setProperty('mf_bouton1', 'Bonne nuit')
-            self.setProperty('mf_bouton2', 'Encore un épisode')
+            self.setProperty('mf_bouton1', coeur.L(32203))
+            self.setProperty('mf_bouton2', coeur.L(32204))
             return
         if genre == 'scene':
-            self.setProperty('mf_entete', 'Générique de fin')
+            self.setProperty('mf_entete', coeur.L(32220))
             self.setProperty('mf_minuterie', '')
-            self.setProperty('mf_bouton1', 'Passer le générique')
-            self.setProperty('mf_bouton2', 'Rester')
+            self.setProperty('mf_bouton1', coeur.L(32223))
+            self.setProperty('mf_bouton2', coeur.L(32224))
             return
         if infos.get('saison_change'):
-            self.setProperty('mf_entete', 'Saison %d terminée · la saison %d commence'
+            self.setProperty('mf_entete', coeur.L(32213)
                              % (infos['saison_finie'], infos['saison_suivante']))
         else:
-            self.setProperty('mf_entete', 'Épisode suivant')
-        self.setProperty('mf_minuterie', 'Minuterie : dernier épisode avant l\'arrêt' if dernier else '')
-        self.setProperty('mf_bouton1', 'Regarder maintenant')
-        self.setProperty('mf_bouton2', 'Arrêter')
+            self.setProperty('mf_entete', coeur.L(32200))
+        self.setProperty('mf_minuterie', coeur.L(32205) if dernier else '')
+        self.setProperty('mf_bouton1', coeur.L(32201))
+        self.setProperty('mf_bouton2', coeur.L(32202))
 
     def compter(self, reste, total):
         self.setProperty('mf_reste', str(reste))

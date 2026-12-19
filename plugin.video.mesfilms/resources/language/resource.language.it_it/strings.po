@@ -1,0 +1,1049 @@
+# Mes Films — généré par generer_po.py (ne pas éditer à la main)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: it\n"
+
+msgctxt "#32001"
+msgid "All my movies"
+msgstr "Tutti i miei film"
+
+msgctxt "#32002"
+msgid "History (what I've watched)"
+msgstr "Cronologia (quello che ho visto)"
+
+msgctxt "#32003"
+msgid "My categories"
+msgstr "Le mie categorie"
+
+msgctxt "#32004"
+msgid "My ratings and comments"
+msgstr "I miei voti e commenti"
+
+msgctxt "#32005"
+msgid "Search by keyword"
+msgstr "Cerca per parola chiave"
+
+msgctxt "#32006"
+msgid "Organise my home screen"
+msgstr "Organizza la mia home"
+
+msgctxt "#32007"
+msgid "TV shows: next episode and sleep timer"
+msgstr "Serie TV: episodio successivo e timer"
+
+msgctxt "#32008"
+msgid "Movies that follow on: sagas and universes"
+msgstr "Film che si susseguono: saghe e universi"
+
+msgctxt "#32009"
+msgid "Drag tester (mouse)"
+msgstr "Tester del trascinamento (mouse)"
+
+msgctxt "#32010"
+msgid "Movies in progress"
+msgstr "Film in corso"
+
+msgctxt "#32011"
+msgid "Recently added movies"
+msgstr "Film aggiunti di recente"
+
+msgctxt "#32012"
+msgid "Unwatched movies"
+msgstr "Film non visti"
+
+msgctxt "#32013"
+msgid "Random movies"
+msgstr "Film casuali"
+
+msgctxt "#32014"
+msgid "My top rated"
+msgstr "I miei più votati"
+
+msgctxt "#32015"
+msgid "History"
+msgstr "Cronologia"
+
+msgctxt "#32016"
+msgid "Genres"
+msgstr "Generi"
+
+msgctxt "#32017"
+msgid "Sagas"
+msgstr "Saghe"
+
+msgctxt "#32018"
+msgid "Categories"
+msgstr "Categorie"
+
+msgctxt "#32019"
+msgid "(empty slot)"
+msgstr "(posto vuoto)"
+
+msgctxt "#32020"
+msgid "Movies"
+msgstr "Film"
+
+msgctxt "#32021"
+msgid "TV shows"
+msgstr "Serie TV"
+
+msgctxt "#32022"
+msgid "Music"
+msgstr "Musica"
+
+msgctxt "#32023"
+msgid "Music videos"
+msgstr "Video musicali"
+
+msgctxt "#32024"
+msgid "Disc"
+msgstr "Disco"
+
+msgctxt "#32025"
+msgid "Live TV"
+msgstr "TV in diretta"
+
+msgctxt "#32026"
+msgid "Radio"
+msgstr "Radio"
+
+msgctxt "#32027"
+msgid "Games"
+msgstr "Giochi"
+
+msgctxt "#32028"
+msgid "Add-ons"
+msgstr "Add-on"
+
+msgctxt "#32029"
+msgid "Pictures"
+msgstr "Immagini"
+
+msgctxt "#32030"
+msgid "Videos"
+msgstr "Video"
+
+msgctxt "#32031"
+msgid "Favourites"
+msgstr "Preferiti"
+
+msgctxt "#32032"
+msgid "Weather"
+msgstr "Meteo"
+
+msgctxt "#32033"
+msgid "Home screen organiser"
+msgstr "Organizza la home"
+
+msgctxt "#32040"
+msgid "Play the movie"
+msgstr "Riproduci il film"
+
+msgctxt "#32041"
+msgid "My rating: %s"
+msgstr "Il mio voto: %s"
+
+msgctxt "#32042"
+msgid "My rating for %s"
+msgstr "Il mio voto per %s"
+
+msgctxt "#32043"
+msgid "No rating"
+msgstr "Nessun voto"
+
+msgctxt "#32044"
+msgid "My comment: %s"
+msgstr "Il mio commento: %s"
+
+msgctxt "#32045"
+msgid "My comment (leave empty to erase)"
+msgstr "Il mio commento (vuoto per cancellare)"
+
+msgctxt "#32046"
+msgid "Read my whole comment"
+msgstr "Rileggi tutto il mio commento"
+
+msgctxt "#32047"
+msgid "My categories: %s"
+msgstr "Le mie categorie: %s"
+
+msgctxt "#32048"
+msgid "Categories for %s"
+msgstr "Categorie di %s"
+
+msgctxt "#32049"
+msgid "+ Create a new category"
+msgstr "+ Crea una nuova categoria"
+
+msgctxt "#32050"
+msgid "Name of the new category"
+msgstr "Nome della nuova categoria"
+
+msgctxt "#32051"
+msgid "No categories yet: open a movie's details to create one"
+msgstr "Nessuna categoria: apri la scheda di un film per crearne una"
+
+msgctxt "#32052"
+msgid "My viewings (%s)"
+msgstr "Le mie visioni (%s)"
+
+msgctxt "#32053"
+msgid "My viewings: %s"
+msgstr "Le mie visioni: %s"
+
+msgctxt "#32054"
+msgid "Nothing recorded by Mes Films yet."
+msgstr "Mes Films non ha ancora annotato visioni."
+
+msgctxt "#32055"
+msgid "Watched before Mes Films (last date known to Kodi)"
+msgstr "Visti prima di Mes Films (ultima data di Kodi)"
+
+msgctxt "#32056"
+msgid "According to Kodi: watched %s times, last on %s"
+msgstr "Secondo Kodi: visto %s volte, ultima il %s"
+
+msgctxt "#32057"
+msgid "watched %sx"
+msgstr "visto %sx"
+
+msgctxt "#32058"
+msgid "watched to the end"
+msgstr "visto per intero"
+
+msgctxt "#32059"
+msgid "stopped at %s min"
+msgstr "fermato a %s min"
+
+msgctxt "#32060"
+msgid "stopped after %s min"
+msgstr "fermato dopo %s min"
+
+msgctxt "#32061"
+msgid "removed by hand"
+msgstr "rimosso a mano"
+
+msgctxt "#32062"
+msgid "removed from movies in progress (marked watched by hand)"
+msgstr "rimosso dai film in corso (segnato visto a mano)"
+
+msgctxt "#32063"
+msgid "Removed from movies in progress"
+msgstr "Rimosso dai film in corso"
+
+msgctxt "#32064"
+msgid "Remove movies in progress (mark as watched)"
+msgstr "Rimuovi film in corso (segna come visti)"
+
+msgctxt "#32065"
+msgid "%s movies removed from movies in progress"
+msgstr "%s film rimossi da film in corso"
+
+msgctxt "#32066"
+msgid "Movie not found in the library"
+msgstr "Film non trovato nella libreria"
+
+msgctxt "#32067"
+msgid "No movie in progress"
+msgstr "Nessun film in corso"
+
+msgctxt "#32068"
+msgid "Resuming at %s min in %s s"
+msgstr "Riprendo a %s min tra %s s"
+
+msgctxt "#32069"
+msgid "Stopped at %s min: your choice"
+msgstr "Fermato a %s min: scegli tu"
+
+msgctxt "#32070"
+msgid "Search"
+msgstr "Cerca"
+
+msgctxt "#32071"
+msgid "Search for a MOVIE"
+msgstr "Cerca un FILM"
+
+msgctxt "#32072"
+msgid "Search for a TV SHOW"
+msgstr "Cerca una SERIE"
+
+msgctxt "#32073"
+msgid "Search for a theme, a title... (e.g. fire, shark, heist)"
+msgstr "Cerca un tema, un titolo... (es.: fuoco, squalo, rapina)"
+
+msgctxt "#32074"
+msgid ": a theme, a title... (e.g. fire, shark, heist)"
+msgstr ": un tema, un titolo... (es.: fuoco, squalo, rapina)"
+
+msgctxt "#32075"
+msgid "Classic Kodi search (titles only)"
+msgstr "Ricerca Kodi classica (solo titoli)"
+
+msgctxt "#32076"
+msgid "Searching for \"%s\"..."
+msgstr "Cerco «%s»..."
+
+msgctxt "#32077"
+msgid "Searching actors and titles..."
+msgstr "Cerco attori e titoli..."
+
+msgctxt "#32078"
+msgid "Reading your Kodi library..."
+msgstr "Leggo la tua libreria Kodi..."
+
+msgctxt "#32079"
+msgid "Preparing %d movies and shows..."
+msgstr "Preparo %d film e serie..."
+
+msgctxt "#32080"
+msgid "Preparing your movies: %d / %d"
+msgstr "Preparo i tuoi film: %d / %d"
+
+msgctxt "#32081"
+msgid "Saving the list for next time..."
+msgstr "Salvo la lista per la prossima volta..."
+
+msgctxt "#32082"
+msgid "Re-reading your movie list..."
+msgstr "Rileggo la tua lista di film..."
+
+msgctxt "#32083"
+msgid "Search \"%s\" as it is"
+msgstr "Cerca «%s» così com'è"
+
+msgctxt "#32084"
+msgid "Nothing found for \"%s\""
+msgstr "Niente trovato per «%s»"
+
+msgctxt "#32085"
+msgid "Nothing found for %s"
+msgstr "Niente trovato per %s"
+
+msgctxt "#32086"
+msgid "\"%s\": you are looking for..."
+msgstr "«%s»: cerchi..."
+
+msgctxt "#32087"
+msgid "In the same spirit..."
+msgstr "Nello stesso spirito..."
+
+msgctxt "#32088"
+msgid "Not enough clues to find similar movies"
+msgstr "Non ci sono abbastanza indizi per film simili"
+
+msgctxt "#32089"
+msgid "Everything is already there"
+msgstr "È già tutto qui"
+
+msgctxt "#32090"
+msgid "Done!"
+msgstr "Ecco!"
+
+msgctxt "#32091"
+msgid "———  TV shows  ———"
+msgstr "———  Serie TV  ———"
+
+msgctxt "#32092"
+msgid "———  Less sure (the theme is only hinted)  ———"
+msgstr "———  Meno sicuro (il tema è solo accennato)  ———"
+
+msgctxt "#32093"
+msgid "———  Only in the plot  ———"
+msgstr "———  Solo nella trama  ———"
+
+msgctxt "#32094"
+msgid "See also %d movies where the word is only in the plot"
+msgstr "Vedi anche %d film dove la parola è solo nella trama"
+
+msgctxt "#32095"
+msgid "See also %d movie where the word is only in the plot"
+msgstr "Vedi anche %d film dove la parola è solo nella trama"
+
+msgctxt "#32096"
+msgid "See also %d TV shows where the word is only in the plot"
+msgstr "Vedi anche %d serie dove la parola è solo nella trama"
+
+msgctxt "#32097"
+msgid "See also %d TV show where the word is only in the plot"
+msgstr "Vedi anche %d serie dove la parola è solo nella trama"
+
+msgctxt "#32098"
+msgid "%d theme keywords"
+msgstr "%d parole chiave del tema"
+
+msgctxt "#32099"
+msgid "%d theme keyword"
+msgstr "%d parola chiave del tema"
+
+msgctxt "#32100"
+msgid "in the title"
+msgstr "nel titolo"
+
+msgctxt "#32101"
+msgid "in your comment"
+msgstr "nel tuo commento"
+
+msgctxt "#32102"
+msgid "only in the "
+msgstr "solo in "
+
+msgctxt "#32103"
+msgid "plot: \"%s\""
+msgstr "trama: «%s»"
+
+msgctxt "#32104"
+msgid "only by its genre"
+msgstr "solo per il genere"
+
+msgctxt "#32105"
+msgid "%s   (theme)"
+msgstr "%s   (tema)"
+
+msgctxt "#32106"
+msgid "%s   (your category)"
+msgstr "%s   (tua categoria)"
+
+msgctxt "#32107"
+msgid "%s   (word, %d movies)"
+msgstr "%s   (parola, %d film)"
+
+msgctxt "#32108"
+msgid "%s   (word, %d movie)"
+msgstr "%s   (parola, %d film)"
+
+msgctxt "#32109"
+msgid "%s   (actor, %d movies)"
+msgstr "%s   (attore, %d film)"
+
+msgctxt "#32110"
+msgid "%s   (actor, %d movie)"
+msgstr "%s   (attore, %d film)"
+
+msgctxt "#32111"
+msgid "%s   (director, %d movies)"
+msgstr "%s   (regista, %d film)"
+
+msgctxt "#32112"
+msgid "%s   (director, %d movie)"
+msgstr "%s   (regista, %d film)"
+
+msgctxt "#32113"
+msgid "TV show"
+msgstr "serie"
+
+msgctxt "#32114"
+msgid "title"
+msgstr "titolo"
+
+msgctxt "#32115"
+msgid "   [TV show]"
+msgstr "   [serie]"
+
+msgctxt "#32120"
+msgid "Sort the theme \"%s\""
+msgstr "Ordina il tema «%s»"
+
+msgctxt "#32121"
+msgid "Sort for \"%s\" saved"
+msgstr "Ordine di «%s» salvato"
+
+msgctxt "#32122"
+msgid "Move movies to the top of this theme"
+msgstr "Porta film in cima a questo tema"
+
+msgctxt "#32123"
+msgid "Remove movies from this theme"
+msgstr "Rimuovi film da questo tema"
+
+msgctxt "#32124"
+msgid "Tick the movies to MOVE UP in \"%s\""
+msgstr "Spunta i film da PORTARE IN CIMA in «%s»"
+
+msgctxt "#32125"
+msgid "Tick the movies to REMOVE from \"%s\""
+msgstr "Spunta i film da RIMUOVERE da «%s»"
+
+msgctxt "#32126"
+msgid "You unticked everything: restore all these movies?"
+msgstr "Hai tolto tutto: ripristinare questi film?"
+
+msgctxt "#32127"
+msgid "Open a search first, then Options > Sort this theme"
+msgstr "Apri prima una ricerca, poi Opzioni > Ordina tema"
+
+msgctxt "#32130"
+msgid "Organise my home screen (pick a row)"
+msgstr "Organizza la home (scegli una riga)"
+
+msgctxt "#32131"
+msgid ">> Save and reload the home screen"
+msgstr ">> Salva e ricarica la home"
+
+msgctxt "#32132"
+msgid ">> Restore the original order"
+msgstr ">> Ripristina l'ordine originale"
+
+msgctxt "#32133"
+msgid ">> Quit without changing anything"
+msgstr ">> Esci senza cambiare nulla"
+
+msgctxt "#32134"
+msgid ">> Mouse wheel: %s"
+msgstr ">> Rotella del mouse: %s"
+
+msgctxt "#32135"
+msgid "SMART (click to go back to normal)"
+msgstr "INTELLIGENTE (clic per tornare normale)"
+
+msgctxt "#32136"
+msgid "normal (click to make it smart)"
+msgstr "normale (clic per renderla intelligente)"
+
+msgctxt "#32137"
+msgid "Smart wheel on"
+msgstr "Rotella intelligente attiva"
+
+msgctxt "#32138"
+msgid "Normal wheel"
+msgstr "Rotella normale"
+
+msgctxt "#32139"
+msgid "Move up"
+msgstr "Su"
+
+msgctxt "#32140"
+msgid "Move down"
+msgstr "Giù"
+
+msgctxt "#32141"
+msgid "Replace with another row"
+msgstr "Sostituisci con un'altra riga"
+
+msgctxt "#32142"
+msgid "Empty this slot"
+msgstr "Svuota questo posto"
+
+msgctxt "#32143"
+msgid "Which row goes here?"
+msgstr "Quale riga mettere qui?"
+
+msgctxt "#32144"
+msgid "Home screen organising only works with the \"Estuary Perso\" skin."
+msgstr "Organizzare la home funziona solo con la skin «Estuary Perso»."
+
+msgctxt "#32145"
+msgid "\"Movies\" stays: it carries all your rows"
+msgstr "«Film» resta: regge tutte le tue righe"
+
+msgctxt "#32146"
+msgid "It is full (%d at most)"
+msgstr "È pieno (massimo %d)"
+
+msgctxt "#32147"
+msgid "Add what?"
+msgstr "Aggiungere cosa?"
+
+msgctxt "#32148"
+msgid "Rows"
+msgstr "Righe"
+
+msgctxt "#32149"
+msgid "Left menu"
+msgstr "Menu a sinistra"
+
+msgctxt "#32150"
+msgid "Done"
+msgstr "Fatto"
+
+msgctxt "#32151"
+msgid "Cancel"
+msgstr "Annulla"
+
+msgctxt "#32152"
+msgid "+ Add"
+msgstr "+ Aggiungi"
+
+msgctxt "#32153"
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgctxt "#32160"
+msgid "Chain the next episode (and next season): %s"
+msgstr "Episodio successivo (e stagione) in automatico: %s"
+
+msgctxt "#32161"
+msgid "Sleep timer: %s"
+msgstr "Timer del sonno: %s"
+
+msgctxt "#32162"
+msgid "Never"
+msgstr "Mai"
+
+msgctxt "#32163"
+msgid "After 1 episode"
+msgstr "Dopo 1 episodio"
+
+msgctxt "#32164"
+msgid "After 2 episodes"
+msgstr "Dopo 2 episodi"
+
+msgctxt "#32165"
+msgid "After 3 episodes"
+msgstr "Dopo 3 episodi"
+
+msgctxt "#32166"
+msgid "After 30 minutes"
+msgstr "Dopo 30 minuti"
+
+msgctxt "#32167"
+msgid "After 1 hour"
+msgstr "Dopo 1 ora"
+
+msgctxt "#32168"
+msgid "After 2 hours"
+msgstr "Dopo 2 ore"
+
+msgctxt "#32169"
+msgid "Sound scan (finds intro and credits): %s — %s"
+msgstr "Scansione audio (trova sigla e titoli): %s — %s"
+
+msgctxt "#32170"
+msgid "Where is ffmpeg: %s"
+msgstr "Dove è ffmpeg: %s"
+
+msgctxt "#32171"
+msgid "not found (click to point at it)"
+msgstr "non trovato (clic per indicarlo)"
+
+msgctxt "#32172"
+msgid "Show me ffmpeg.exe (in the bin folder)"
+msgstr "Mostrami ffmpeg.exe (nella cartella bin)"
+
+msgctxt "#32173"
+msgid "Per-show setting (if the scan is wrong or finds nothing)..."
+msgstr "Impostazione per serie (se la scansione sbaglia o non trova)..."
+
+msgctxt "#32174"
+msgid "Shared folder PC <-> Raspberry (scan results): %s"
+msgstr "Cartella condivisa PC <-> Raspberry (risultati): %s"
+
+msgctxt "#32175"
+msgid "not set"
+msgstr "non impostato"
+
+msgctxt "#32176"
+msgid "Shared folder PC <-> Raspberry"
+msgstr "Cartella condivisa PC <-> Raspberry"
+
+msgctxt "#32177"
+msgid "Pick the folder (the same one seen from PC and Pi)"
+msgstr "Scegli la cartella (la stessa da PC e Pi)"
+
+msgctxt "#32178"
+msgid "Stop using a shared folder"
+msgstr "Non usare più la cartella condivisa"
+
+msgctxt "#32179"
+msgid "The shared folder on the NAS"
+msgstr "La cartella condivisa del NAS"
+
+msgctxt "#32180"
+msgid "Results received from the shared folder"
+msgstr "Risultati ricevuti dalla cartella condivisa"
+
+msgctxt "#32181"
+msgid "Without scan or setting: the window opens %d s before the end"
+msgstr "Senza scansione né impostazione: la finestra si apre %d s prima della fine"
+
+msgctxt "#32182"
+msgid ">> Close"
+msgstr ">> Chiudi"
+
+msgctxt "#32183"
+msgid "Open the window how many seconds before the end?"
+msgstr "Quanti secondi prima della fine aprire la finestra?"
+
+msgctxt "#32184"
+msgid "%d seconds"
+msgstr "%d secondi"
+
+msgctxt "#32185"
+msgid "Stop the show..."
+msgstr "Fermare la serie..."
+
+msgctxt "#32186"
+msgid "Which TV show?"
+msgstr "Quale serie?"
+
+msgctxt "#32187"
+msgid "Intro: %s  (found by the scan in %d/%d episodes)"
+msgstr "Sigla: %s  (trovata dalla scansione in %d/%d episodi)"
+
+msgctxt "#32188"
+msgid "always skip it"
+msgstr "salta sempre"
+
+msgctxt "#32189"
+msgid "ask me (at every new season)"
+msgstr "chiedimi (a ogni nuova stagione)"
+
+msgctxt "#32190"
+msgid "kept for season %s, otherwise ask me"
+msgstr "tenuta per la stagione %s, altrimenti chiedimi"
+
+msgctxt "#32191"
+msgid "The intro of %s"
+msgstr "La sigla di %s"
+
+msgctxt "#32192"
+msgid "End credits: %s"
+msgstr "Titoli di coda: %s"
+
+msgctxt "#32193"
+msgid "%d s before the end, always"
+msgstr "%d s prima della fine, sempre"
+
+msgctxt "#32194"
+msgid "the scan (found in %d/%d episodes)"
+msgstr "la scansione (trovato in %d/%d episodi)"
+
+msgctxt "#32195"
+msgid "The end credits of %s"
+msgstr "I titoli di coda di %s"
+
+msgctxt "#32196"
+msgid "The sound scan (otherwise the general setting)"
+msgstr "La scansione audio (altrimenti l'impostazione generale)"
+
+msgctxt "#32197"
+msgid "Re-listen to this show (erase its scan)"
+msgstr "Riascolta questa serie (cancella la scansione)"
+
+msgctxt "#32198"
+msgid "%s will be re-listened at the next scan"
+msgstr "%s sarà riascoltata alla prossima scansione"
+
+msgctxt "#32199"
+msgid ">> Back"
+msgstr ">> Indietro"
+
+msgctxt "#32200"
+msgid "Next episode"
+msgstr "Episodio successivo"
+
+msgctxt "#32201"
+msgid "Watch now"
+msgstr "Guarda ora"
+
+msgctxt "#32202"
+msgid "Stop"
+msgstr "Ferma"
+
+msgctxt "#32203"
+msgid "Good night"
+msgstr "Buonanotte"
+
+msgctxt "#32204"
+msgid "One more episode"
+msgstr "Ancora un episodio"
+
+msgctxt "#32205"
+msgid "Sleep timer: last episode before stopping"
+msgstr "Timer: ultimo episodio prima dello stop"
+
+msgctxt "#32206"
+msgid "Sleep timer reached (%s): the show stops after this episode."
+msgstr "Timer raggiunto (%s): la serie si ferma dopo questo episodio."
+
+msgctxt "#32207"
+msgid "after 1 episode"
+msgstr "dopo 1 episodio"
+
+msgctxt "#32208"
+msgid "after 2 episodes"
+msgstr "dopo 2 episodi"
+
+msgctxt "#32209"
+msgid "after 3 episodes"
+msgstr "dopo 3 episodi"
+
+msgctxt "#32210"
+msgid "after 30 min"
+msgstr "dopo 30 min"
+
+msgctxt "#32211"
+msgid "after 1 h"
+msgstr "dopo 1 h"
+
+msgctxt "#32212"
+msgid "after 2 h"
+msgstr "dopo 2 h"
+
+msgctxt "#32213"
+msgid "Season %d finished · season %d begins"
+msgstr "Stagione %d finita · inizia la %d"
+
+msgctxt "#32214"
+msgid "Intro of %s"
+msgstr "Sigla di %s"
+
+msgctxt "#32215"
+msgid "Skip the intro"
+msgstr "Salta la sigla"
+
+msgctxt "#32216"
+msgid "Always skip it for %s"
+msgstr "Salta sempre per %s"
+
+msgctxt "#32217"
+msgid "Keep the intro for season %d"
+msgstr "Tieni la sigla per la stagione %d"
+
+msgctxt "#32218"
+msgid "Intro skipped"
+msgstr "Sigla saltata"
+
+msgctxt "#32219"
+msgid "Go back (%d)"
+msgstr "Torna indietro (%d)"
+
+msgctxt "#32220"
+msgid "End credits"
+msgstr "Titoli di coda"
+
+msgctxt "#32221"
+msgid "Hidden scene in %d min %02d s"
+msgstr "Scena nascosta tra %d min %02d s"
+
+msgctxt "#32222"
+msgid "OK = skip the credits"
+msgstr "OK = salta i titoli"
+
+msgctxt "#32223"
+msgid "Skip the credits"
+msgstr "Salta i titoli"
+
+msgctxt "#32224"
+msgid "Stay"
+msgstr "Resta"
+
+msgctxt "#32230"
+msgid "At the end of a movie, offer the next one of its saga or universe: %s"
+msgstr "A fine film, proporre il successivo della saga o dell'universo: %s"
+
+msgctxt "#32231"
+msgid "Hidden scenes (\"Skip the credits\" button): %s — %d movies spotted"
+msgstr "Scene nascoste (pulsante «Salta i titoli»): %s — %d film trovati"
+
+msgctxt "#32232"
+msgid "See the movies with hidden scenes"
+msgstr "Vedi i film con scene nascoste"
+
+msgctxt "#32233"
+msgid "%s  —  %d movies"
+msgstr "%s  —  %d film"
+
+msgctxt "#32234"
+msgid "+ Create: %s  (%d movies found in your library)"
+msgstr "+ Crea: %s  (%d film trovati da te)"
+
+msgctxt "#32235"
+msgid "+ Add a movie..."
+msgstr "+ Aggiungi un film..."
+
+msgctxt "#32236"
+msgid "- Delete this universe"
+msgstr "- Elimina questo universo"
+
+msgctxt "#32237"
+msgid "The title (or part of it) of the movie to add"
+msgstr "Il titolo (o una parte) del film"
+
+msgctxt "#32238"
+msgid "No movie in the library has this name"
+msgstr "Nessun film in libreria ha questo nome"
+
+msgctxt "#32239"
+msgid "Add which one? (it goes last, move it afterwards)"
+msgstr "Quale aggiungere? (andrà in fondo, poi spostalo)"
+
+msgctxt "#32240"
+msgid "Delete \"%s\"? (the movies stay in the library)"
+msgstr "Eliminare «%s»? (i film restano in libreria)"
+
+msgctxt "#32241"
+msgid "Remove from this universe"
+msgstr "Rimuovi da questo universo"
+
+msgctxt "#32242"
+msgid "Movies that follow on"
+msgstr "Film che si susseguono"
+
+msgctxt "#32243"
+msgid "movie removed from the library (%s)"
+msgstr "film rimosso dalla libreria (%s)"
+
+msgctxt "#32244"
+msgid "Universes created from your library:"
+msgstr "Universi creati dalla tua libreria:"
+
+msgctxt "#32245"
+msgid "%s (%d movies)"
+msgstr "%s (%d film)"
+
+msgctxt "#32246"
+msgid "%s   —   %d hidden scenes"
+msgstr "%s   —   %d scene nascoste"
+
+msgctxt "#32247"
+msgid "%s   —   %d hidden scene"
+msgstr "%s   —   %d scena nascosta"
+
+msgctxt "#32248"
+msgid "Saga"
+msgstr "Saga"
+
+msgctxt "#32249"
+msgid "Marvel universe (MCU)"
+msgstr "Universo Marvel (MCU)"
+
+msgctxt "#32250"
+msgid "Conjuring universe"
+msgstr "Universo Conjuring"
+
+msgctxt "#32251"
+msgid "X-Men universe"
+msgstr "Universo X-Men"
+
+msgctxt "#32252"
+msgid "Godzilla and Kong universe"
+msgstr "Universo Godzilla e Kong"
+
+msgctxt "#32253"
+msgid "Harry Potter universe"
+msgstr "Universo Harry Potter"
+
+msgctxt "#32254"
+msgid "Middle-earth (Lord of the Rings + Hobbit)"
+msgstr "Terra di Mezzo (Signore degli Anelli + Hobbit)"
+
+msgctxt "#32255"
+msgid "Alien and Predator universe"
+msgstr "Universo Alien e Predator"
+
+msgctxt "#32256"
+msgid "Fast and Furious (+ Hobbs and Shaw)"
+msgstr "Fast and Furious (+ Hobbs e Shaw)"
+
+msgctxt "#32257"
+msgid "Rocky and Creed"
+msgstr "Rocky e Creed"
+
+msgctxt "#32258"
+msgid "DC universe (2013-2023 movies)"
+msgstr "Universo DC (film 2013-2023)"
+
+msgctxt "#32259"
+msgid "Unbreakable, Split, Glass"
+msgstr "Unbreakable, Split, Glass"
+
+msgctxt "#32260"
+msgid "Star Wars (release order)"
+msgstr "Star Wars (ordine di uscita)"
+
+msgctxt "#32261"
+msgid "Shrek and Puss in Boots"
+msgstr "Shrek e il Gatto con gli Stivali"
+
+msgctxt "#32262"
+msgid "Despicable Me + Minions"
+msgstr "Cattivissimo Me + Minions"
+
+msgctxt "#32270"
+msgid "not started yet"
+msgstr "non ancora iniziato"
+
+msgctxt "#32271"
+msgid "finished: %d episodes and movies analysed"
+msgstr "finito: %d episodi e film analizzati"
+
+msgctxt "#32272"
+msgid "%d / %d files (%d %%)"
+msgstr "%d / %d file (%d %%)"
+
+msgctxt "#32273"
+msgid " · ~%d h %02d left · done around %s (if nothing plays)"
+msgstr " · mancano ~%d h %02d · finisce verso le %s (se nulla è in riproduzione)"
+
+msgctxt "#32274"
+msgid "waiting: "
+msgstr "in attesa: "
+
+msgctxt "#32275"
+msgid "waiting: ffmpeg not found on this PC (see \"Where is ffmpeg\")"
+msgstr "in attesa: ffmpeg non trovato su questo PC (vedi «Dove è ffmpeg»)"
+
+msgctxt "#32276"
+msgid "stopped: the PC cannot read the files (%s)"
+msgstr "fermato: il PC non riesce a leggere i file (%s)"
+
+msgctxt "#32277"
+msgid "a path ffmpeg cannot read"
+msgstr "percorso che ffmpeg non sa leggere"
+
+msgctxt "#32278"
+msgid "results received from the PC on "
+msgstr "risultati dal PC ricevuti il "
+
+msgctxt "#32279"
+msgid "ffmpeg not found at this place: %s"
+msgstr "ffmpeg non trovato in quel punto: %s"
+
+msgctxt "#32280"
+msgid "this ffmpeg cannot make sound fingerprints (the \"full\" build is needed)"
+msgstr "questo ffmpeg non sa fare impronte sonore (serve la versione «full»)"
+
+msgctxt "#32281"
+msgid "ffmpeg found: the scan starts when nothing plays"
+msgstr "ffmpeg trovato: la scansione parte quando nulla è in riproduzione"
+
+msgctxt "#32290"
+msgid "Kodi refuses %s: %s"
+msgstr "Kodi rifiuta %s: %s"
+
+msgctxt "#32291"
+msgid "%s (%s)  -  stopped at %s min"
+msgstr "%s (%s)  -  fermato a %s min"
+
+msgctxt "#32292"
+msgid "Universe"
+msgstr "Universo"
+
+msgctxt "#32293"
+msgid "Resume"
+msgstr "Riprendi"
+
+msgctxt "#32294"
+msgid "Start over"
+msgstr "Ricomincia"
+
+msgctxt "#32295"
+msgid "Remove (watched)"
+msgstr "Rimuovi (visto)"
+
+msgctxt "#32296"
+msgid "Tidy my home screen"
+msgstr "Sistema la mia home"
+
+msgctxt "#32297"
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgctxt "#32298"
+msgid "director"
+msgstr "regista"
+
+msgctxt "#32299"
+msgid "title"
+msgstr "titolo"

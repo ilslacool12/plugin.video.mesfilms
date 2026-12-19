@@ -1,0 +1,1049 @@
+# Mes Films — généré par generer_po.py (ne pas éditer à la main)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+
+msgctxt "#32001"
+msgid "All my movies"
+msgstr "Все мои фильмы"
+
+msgctxt "#32002"
+msgid "History (what I've watched)"
+msgstr "История (что я посмотрел)"
+
+msgctxt "#32003"
+msgid "My categories"
+msgstr "Мои категории"
+
+msgctxt "#32004"
+msgid "My ratings and comments"
+msgstr "Мои оценки и комментарии"
+
+msgctxt "#32005"
+msgid "Search by keyword"
+msgstr "Поиск по ключевому слову"
+
+msgctxt "#32006"
+msgid "Organise my home screen"
+msgstr "Настроить мой главный экран"
+
+msgctxt "#32007"
+msgid "TV shows: next episode and sleep timer"
+msgstr "Сериалы: следующая серия и таймер сна"
+
+msgctxt "#32008"
+msgid "Movies that follow on: sagas and universes"
+msgstr "Фильмы по порядку: саги и вселенные"
+
+msgctxt "#32009"
+msgid "Drag tester (mouse)"
+msgstr "Тест перетаскивания (мышь)"
+
+msgctxt "#32010"
+msgid "Movies in progress"
+msgstr "Недосмотренные фильмы"
+
+msgctxt "#32011"
+msgid "Recently added movies"
+msgstr "Недавно добавленные фильмы"
+
+msgctxt "#32012"
+msgid "Unwatched movies"
+msgstr "Непросмотренные фильмы"
+
+msgctxt "#32013"
+msgid "Random movies"
+msgstr "Случайные фильмы"
+
+msgctxt "#32014"
+msgid "My top rated"
+msgstr "Мои лучшие оценки"
+
+msgctxt "#32015"
+msgid "History"
+msgstr "История"
+
+msgctxt "#32016"
+msgid "Genres"
+msgstr "Жанры"
+
+msgctxt "#32017"
+msgid "Sagas"
+msgstr "Саги"
+
+msgctxt "#32018"
+msgid "Categories"
+msgstr "Категории"
+
+msgctxt "#32019"
+msgid "(empty slot)"
+msgstr "(пустое место)"
+
+msgctxt "#32020"
+msgid "Movies"
+msgstr "Фильмы"
+
+msgctxt "#32021"
+msgid "TV shows"
+msgstr "Сериалы"
+
+msgctxt "#32022"
+msgid "Music"
+msgstr "Музыка"
+
+msgctxt "#32023"
+msgid "Music videos"
+msgstr "Клипы"
+
+msgctxt "#32024"
+msgid "Disc"
+msgstr "Диск"
+
+msgctxt "#32025"
+msgid "Live TV"
+msgstr "Эфирное ТВ"
+
+msgctxt "#32026"
+msgid "Radio"
+msgstr "Радио"
+
+msgctxt "#32027"
+msgid "Games"
+msgstr "Игры"
+
+msgctxt "#32028"
+msgid "Add-ons"
+msgstr "Дополнения"
+
+msgctxt "#32029"
+msgid "Pictures"
+msgstr "Изображения"
+
+msgctxt "#32030"
+msgid "Videos"
+msgstr "Видео"
+
+msgctxt "#32031"
+msgid "Favourites"
+msgstr "Избранное"
+
+msgctxt "#32032"
+msgid "Weather"
+msgstr "Погода"
+
+msgctxt "#32033"
+msgid "Home screen organiser"
+msgstr "Настройка главного экрана"
+
+msgctxt "#32040"
+msgid "Play the movie"
+msgstr "Смотреть фильм"
+
+msgctxt "#32041"
+msgid "My rating: %s"
+msgstr "Моя оценка: %s"
+
+msgctxt "#32042"
+msgid "My rating for %s"
+msgstr "Моя оценка для %s"
+
+msgctxt "#32043"
+msgid "No rating"
+msgstr "Нет оценки"
+
+msgctxt "#32044"
+msgid "My comment: %s"
+msgstr "Мой комментарий: %s"
+
+msgctxt "#32045"
+msgid "My comment (leave empty to erase)"
+msgstr "Мой комментарий (пусто — удалить)"
+
+msgctxt "#32046"
+msgid "Read my whole comment"
+msgstr "Прочитать весь мой комментарий"
+
+msgctxt "#32047"
+msgid "My categories: %s"
+msgstr "Мои категории: %s"
+
+msgctxt "#32048"
+msgid "Categories for %s"
+msgstr "Категории для %s"
+
+msgctxt "#32049"
+msgid "+ Create a new category"
+msgstr "+ Создать новую категорию"
+
+msgctxt "#32050"
+msgid "Name of the new category"
+msgstr "Название новой категории"
+
+msgctxt "#32051"
+msgid "No categories yet: open a movie's details to create one"
+msgstr "Нет категорий: откройте карточку фильма, чтобы создать"
+
+msgctxt "#32052"
+msgid "My viewings (%s)"
+msgstr "Мои просмотры (%s)"
+
+msgctxt "#32053"
+msgid "My viewings: %s"
+msgstr "Мои просмотры: %s"
+
+msgctxt "#32054"
+msgid "Nothing recorded by Mes Films yet."
+msgstr "Mes Films пока ничего не записал."
+
+msgctxt "#32055"
+msgid "Watched before Mes Films (last date known to Kodi)"
+msgstr "Просмотрено до Mes Films (последняя дата Kodi)"
+
+msgctxt "#32056"
+msgid "According to Kodi: watched %s times, last on %s"
+msgstr "По данным Kodi: просмотрено %s раз, последний раз %s"
+
+msgctxt "#32057"
+msgid "watched %sx"
+msgstr "просмотрено %sx"
+
+msgctxt "#32058"
+msgid "watched to the end"
+msgstr "просмотрено целиком"
+
+msgctxt "#32059"
+msgid "stopped at %s min"
+msgstr "остановлено на %s мин"
+
+msgctxt "#32060"
+msgid "stopped after %s min"
+msgstr "остановлено после %s мин"
+
+msgctxt "#32061"
+msgid "removed by hand"
+msgstr "убран вручную"
+
+msgctxt "#32062"
+msgid "removed from movies in progress (marked watched by hand)"
+msgstr "убран из недосмотренных (вручную отмечен просмотренным)"
+
+msgctxt "#32063"
+msgid "Removed from movies in progress"
+msgstr "Убран из недосмотренных"
+
+msgctxt "#32064"
+msgid "Remove movies in progress (mark as watched)"
+msgstr "Убрать недосмотренные (отметить просмотренными)"
+
+msgctxt "#32065"
+msgid "%s movies removed from movies in progress"
+msgstr "%s фильмов убрано из недосмотренных"
+
+msgctxt "#32066"
+msgid "Movie not found in the library"
+msgstr "Фильм не найден в библиотеке"
+
+msgctxt "#32067"
+msgid "No movie in progress"
+msgstr "Нет недосмотренных фильмов"
+
+msgctxt "#32068"
+msgid "Resuming at %s min in %s s"
+msgstr "Продолжение с %s мин через %s с"
+
+msgctxt "#32069"
+msgid "Stopped at %s min: your choice"
+msgstr "Остановлено на %s мин: выбирайте"
+
+msgctxt "#32070"
+msgid "Search"
+msgstr "Поиск"
+
+msgctxt "#32071"
+msgid "Search for a MOVIE"
+msgstr "Найти ФИЛЬМ"
+
+msgctxt "#32072"
+msgid "Search for a TV SHOW"
+msgstr "Найти СЕРИАЛ"
+
+msgctxt "#32073"
+msgid "Search for a theme, a title... (e.g. fire, shark, heist)"
+msgstr "Поиск темы, названия... (напр.: огонь, акула, ограбление)"
+
+msgctxt "#32074"
+msgid ": a theme, a title... (e.g. fire, shark, heist)"
+msgstr ": тема, название... (напр.: огонь, акула, ограбление)"
+
+msgctxt "#32075"
+msgid "Classic Kodi search (titles only)"
+msgstr "Классический поиск Kodi (только названия)"
+
+msgctxt "#32076"
+msgid "Searching for \"%s\"..."
+msgstr "Ищу «%s»..."
+
+msgctxt "#32077"
+msgid "Searching actors and titles..."
+msgstr "Ищу актёров и названия..."
+
+msgctxt "#32078"
+msgid "Reading your Kodi library..."
+msgstr "Читаю вашу библиотеку Kodi..."
+
+msgctxt "#32079"
+msgid "Preparing %d movies and shows..."
+msgstr "Готовлю %d фильмов и сериалов..."
+
+msgctxt "#32080"
+msgid "Preparing your movies: %d / %d"
+msgstr "Готовлю ваши фильмы: %d / %d"
+
+msgctxt "#32081"
+msgid "Saving the list for next time..."
+msgstr "Сохраняю список на будущее..."
+
+msgctxt "#32082"
+msgid "Re-reading your movie list..."
+msgstr "Перечитываю ваш список фильмов..."
+
+msgctxt "#32083"
+msgid "Search \"%s\" as it is"
+msgstr "Искать «%s» как есть"
+
+msgctxt "#32084"
+msgid "Nothing found for \"%s\""
+msgstr "Ничего не найдено для «%s»"
+
+msgctxt "#32085"
+msgid "Nothing found for %s"
+msgstr "Ничего не найдено для %s"
+
+msgctxt "#32086"
+msgid "\"%s\": you are looking for..."
+msgstr "«%s»: вы ищете..."
+
+msgctxt "#32087"
+msgid "In the same spirit..."
+msgstr "В том же духе..."
+
+msgctxt "#32088"
+msgid "Not enough clues to find similar movies"
+msgstr "Мало зацепок, чтобы найти похожие фильмы"
+
+msgctxt "#32089"
+msgid "Everything is already there"
+msgstr "Всё уже на месте"
+
+msgctxt "#32090"
+msgid "Done!"
+msgstr "Готово!"
+
+msgctxt "#32091"
+msgid "———  TV shows  ———"
+msgstr "———  Сериалы  ———"
+
+msgctxt "#32092"
+msgid "———  Less sure (the theme is only hinted)  ———"
+msgstr "———  Менее точно (тема лишь упомянута)  ———"
+
+msgctxt "#32093"
+msgid "———  Only in the plot  ———"
+msgstr "———  Только в описании  ———"
+
+msgctxt "#32094"
+msgid "See also %d movies where the word is only in the plot"
+msgstr "Ещё %d фильмов, где слово только в описании"
+
+msgctxt "#32095"
+msgid "See also %d movie where the word is only in the plot"
+msgstr "Ещё %d фильм, где слово только в описании"
+
+msgctxt "#32096"
+msgid "See also %d TV shows where the word is only in the plot"
+msgstr "Ещё %d сериалов, где слово только в описании"
+
+msgctxt "#32097"
+msgid "See also %d TV show where the word is only in the plot"
+msgstr "Ещё %d сериал, где слово только в описании"
+
+msgctxt "#32098"
+msgid "%d theme keywords"
+msgstr "%d ключевых слов темы"
+
+msgctxt "#32099"
+msgid "%d theme keyword"
+msgstr "%d ключевое слово темы"
+
+msgctxt "#32100"
+msgid "in the title"
+msgstr "в названии"
+
+msgctxt "#32101"
+msgid "in your comment"
+msgstr "в вашем комментарии"
+
+msgctxt "#32102"
+msgid "only in the "
+msgstr "только в "
+
+msgctxt "#32103"
+msgid "plot: \"%s\""
+msgstr "описании: «%s»"
+
+msgctxt "#32104"
+msgid "only by its genre"
+msgstr "только по жанру"
+
+msgctxt "#32105"
+msgid "%s   (theme)"
+msgstr "%s   (тема)"
+
+msgctxt "#32106"
+msgid "%s   (your category)"
+msgstr "%s   (ваша категория)"
+
+msgctxt "#32107"
+msgid "%s   (word, %d movies)"
+msgstr "%s   (слово, %d фильмов)"
+
+msgctxt "#32108"
+msgid "%s   (word, %d movie)"
+msgstr "%s   (слово, %d фильм)"
+
+msgctxt "#32109"
+msgid "%s   (actor, %d movies)"
+msgstr "%s   (актёр, %d фильмов)"
+
+msgctxt "#32110"
+msgid "%s   (actor, %d movie)"
+msgstr "%s   (актёр, %d фильм)"
+
+msgctxt "#32111"
+msgid "%s   (director, %d movies)"
+msgstr "%s   (режиссёр, %d фильмов)"
+
+msgctxt "#32112"
+msgid "%s   (director, %d movie)"
+msgstr "%s   (режиссёр, %d фильм)"
+
+msgctxt "#32113"
+msgid "TV show"
+msgstr "сериал"
+
+msgctxt "#32114"
+msgid "title"
+msgstr "название"
+
+msgctxt "#32115"
+msgid "   [TV show]"
+msgstr "   [сериал]"
+
+msgctxt "#32120"
+msgid "Sort the theme \"%s\""
+msgstr "Сортировать тему «%s»"
+
+msgctxt "#32121"
+msgid "Sort for \"%s\" saved"
+msgstr "Сортировка «%s» сохранена"
+
+msgctxt "#32122"
+msgid "Move movies to the top of this theme"
+msgstr "Поднять фильмы в начало темы"
+
+msgctxt "#32123"
+msgid "Remove movies from this theme"
+msgstr "Убрать фильмы из темы"
+
+msgctxt "#32124"
+msgid "Tick the movies to MOVE UP in \"%s\""
+msgstr "Отметьте фильмы для ПОДНЯТИЯ в «%s»"
+
+msgctxt "#32125"
+msgid "Tick the movies to REMOVE from \"%s\""
+msgstr "Отметьте фильмы для УДАЛЕНИЯ из «%s»"
+
+msgctxt "#32126"
+msgid "You unticked everything: restore all these movies?"
+msgstr "Вы всё сняли: вернуть эти фильмы как было?"
+
+msgctxt "#32127"
+msgid "Open a search first, then Options > Sort this theme"
+msgstr "Сначала откройте поиск, затем Опции > Сортировать тему"
+
+msgctxt "#32130"
+msgid "Organise my home screen (pick a row)"
+msgstr "Настройка экрана (выберите строку)"
+
+msgctxt "#32131"
+msgid ">> Save and reload the home screen"
+msgstr ">> Сохранить и перезагрузить экран"
+
+msgctxt "#32132"
+msgid ">> Restore the original order"
+msgstr ">> Вернуть исходный порядок"
+
+msgctxt "#32133"
+msgid ">> Quit without changing anything"
+msgstr ">> Выйти без изменений"
+
+msgctxt "#32134"
+msgid ">> Mouse wheel: %s"
+msgstr ">> Колесо мыши: %s"
+
+msgctxt "#32135"
+msgid "SMART (click to go back to normal)"
+msgstr "УМНОЕ (нажмите, чтобы вернуть обычное)"
+
+msgctxt "#32136"
+msgid "normal (click to make it smart)"
+msgstr "обычное (нажмите, чтобы сделать умным)"
+
+msgctxt "#32137"
+msgid "Smart wheel on"
+msgstr "Умное колесо включено"
+
+msgctxt "#32138"
+msgid "Normal wheel"
+msgstr "Обычное колесо"
+
+msgctxt "#32139"
+msgid "Move up"
+msgstr "Вверх"
+
+msgctxt "#32140"
+msgid "Move down"
+msgstr "Вниз"
+
+msgctxt "#32141"
+msgid "Replace with another row"
+msgstr "Заменить другой строкой"
+
+msgctxt "#32142"
+msgid "Empty this slot"
+msgstr "Очистить это место"
+
+msgctxt "#32143"
+msgid "Which row goes here?"
+msgstr "Какую строку поставить сюда?"
+
+msgctxt "#32144"
+msgid "Home screen organising only works with the \"Estuary Perso\" skin."
+msgstr "Настройка экрана работает только со скином «Estuary Perso»."
+
+msgctxt "#32145"
+msgid "\"Movies\" stays: it carries all your rows"
+msgstr "«Фильмы» остаётся: на нём все ваши строки"
+
+msgctxt "#32146"
+msgid "It is full (%d at most)"
+msgstr "Заполнено (максимум %d)"
+
+msgctxt "#32147"
+msgid "Add what?"
+msgstr "Что добавить?"
+
+msgctxt "#32148"
+msgid "Rows"
+msgstr "Строки"
+
+msgctxt "#32149"
+msgid "Left menu"
+msgstr "Левое меню"
+
+msgctxt "#32150"
+msgid "Done"
+msgstr "Готово"
+
+msgctxt "#32151"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "#32152"
+msgid "+ Add"
+msgstr "+ Добавить"
+
+msgctxt "#32153"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "#32160"
+msgid "Chain the next episode (and next season): %s"
+msgstr "Следующая серия (и сезон) подряд: %s"
+
+msgctxt "#32161"
+msgid "Sleep timer: %s"
+msgstr "Таймер сна: %s"
+
+msgctxt "#32162"
+msgid "Never"
+msgstr "Никогда"
+
+msgctxt "#32163"
+msgid "After 1 episode"
+msgstr "После 1 серии"
+
+msgctxt "#32164"
+msgid "After 2 episodes"
+msgstr "После 2 серий"
+
+msgctxt "#32165"
+msgid "After 3 episodes"
+msgstr "После 3 серий"
+
+msgctxt "#32166"
+msgid "After 30 minutes"
+msgstr "Через 30 минут"
+
+msgctxt "#32167"
+msgid "After 1 hour"
+msgstr "Через 1 час"
+
+msgctxt "#32168"
+msgid "After 2 hours"
+msgstr "Через 2 часа"
+
+msgctxt "#32169"
+msgid "Sound scan (finds intro and credits): %s — %s"
+msgstr "Скан звука (находит заставку и титры): %s — %s"
+
+msgctxt "#32170"
+msgid "Where is ffmpeg: %s"
+msgstr "Где ffmpeg: %s"
+
+msgctxt "#32171"
+msgid "not found (click to point at it)"
+msgstr "не найден (нажмите, чтобы указать)"
+
+msgctxt "#32172"
+msgid "Show me ffmpeg.exe (in the bin folder)"
+msgstr "Укажите ffmpeg.exe (в папке bin)"
+
+msgctxt "#32173"
+msgid "Per-show setting (if the scan is wrong or finds nothing)..."
+msgstr "Настройка для сериала (если скан ошибается или пуст)..."
+
+msgctxt "#32174"
+msgid "Shared folder PC <-> Raspberry (scan results): %s"
+msgstr "Общая папка PC <-> Raspberry (результаты): %s"
+
+msgctxt "#32175"
+msgid "not set"
+msgstr "не задано"
+
+msgctxt "#32176"
+msgid "Shared folder PC <-> Raspberry"
+msgstr "Общая папка PC <-> Raspberry"
+
+msgctxt "#32177"
+msgid "Pick the folder (the same one seen from PC and Pi)"
+msgstr "Выберите папку (одну и ту же с PC и Pi)"
+
+msgctxt "#32178"
+msgid "Stop using a shared folder"
+msgstr "Больше не использовать общую папку"
+
+msgctxt "#32179"
+msgid "The shared folder on the NAS"
+msgstr "Общая папка на NAS"
+
+msgctxt "#32180"
+msgid "Results received from the shared folder"
+msgstr "Результаты получены из общей папки"
+
+msgctxt "#32181"
+msgid "Without scan or setting: the window opens %d s before the end"
+msgstr "Без скана и настройки: окно за %d с до конца"
+
+msgctxt "#32182"
+msgid ">> Close"
+msgstr ">> Закрыть"
+
+msgctxt "#32183"
+msgid "Open the window how many seconds before the end?"
+msgstr "За сколько секунд до конца открывать окно?"
+
+msgctxt "#32184"
+msgid "%d seconds"
+msgstr "%d секунд"
+
+msgctxt "#32185"
+msgid "Stop the show..."
+msgstr "Остановить сериал..."
+
+msgctxt "#32186"
+msgid "Which TV show?"
+msgstr "Какой сериал?"
+
+msgctxt "#32187"
+msgid "Intro: %s  (found by the scan in %d/%d episodes)"
+msgstr "Заставка: %s  (скан нашёл в %d/%d сериях)"
+
+msgctxt "#32188"
+msgid "always skip it"
+msgstr "всегда пропускать"
+
+msgctxt "#32189"
+msgid "ask me (at every new season)"
+msgstr "спрашивать меня (в каждом новом сезоне)"
+
+msgctxt "#32190"
+msgid "kept for season %s, otherwise ask me"
+msgstr "оставлена для сезона %s, иначе спрашивать"
+
+msgctxt "#32191"
+msgid "The intro of %s"
+msgstr "Заставка %s"
+
+msgctxt "#32192"
+msgid "End credits: %s"
+msgstr "Финальные титры: %s"
+
+msgctxt "#32193"
+msgid "%d s before the end, always"
+msgstr "за %d с до конца, всегда"
+
+msgctxt "#32194"
+msgid "the scan (found in %d/%d episodes)"
+msgstr "скан (найдено в %d/%d сериях)"
+
+msgctxt "#32195"
+msgid "The end credits of %s"
+msgstr "Финальные титры %s"
+
+msgctxt "#32196"
+msgid "The sound scan (otherwise the general setting)"
+msgstr "Скан звука (иначе общая настройка)"
+
+msgctxt "#32197"
+msgid "Re-listen to this show (erase its scan)"
+msgstr "Пересканировать сериал (стереть скан)"
+
+msgctxt "#32198"
+msgid "%s will be re-listened at the next scan"
+msgstr "%s будет пересканирован при следующем скане"
+
+msgctxt "#32199"
+msgid ">> Back"
+msgstr ">> Назад"
+
+msgctxt "#32200"
+msgid "Next episode"
+msgstr "Следующая серия"
+
+msgctxt "#32201"
+msgid "Watch now"
+msgstr "Смотреть сейчас"
+
+msgctxt "#32202"
+msgid "Stop"
+msgstr "Остановить"
+
+msgctxt "#32203"
+msgid "Good night"
+msgstr "Спокойной ночи"
+
+msgctxt "#32204"
+msgid "One more episode"
+msgstr "Ещё одну серию"
+
+msgctxt "#32205"
+msgid "Sleep timer: last episode before stopping"
+msgstr "Таймер: последняя серия перед остановкой"
+
+msgctxt "#32206"
+msgid "Sleep timer reached (%s): the show stops after this episode."
+msgstr "Таймер сработал (%s): сериал остановится после этой серии."
+
+msgctxt "#32207"
+msgid "after 1 episode"
+msgstr "после 1 серии"
+
+msgctxt "#32208"
+msgid "after 2 episodes"
+msgstr "после 2 серий"
+
+msgctxt "#32209"
+msgid "after 3 episodes"
+msgstr "после 3 серий"
+
+msgctxt "#32210"
+msgid "after 30 min"
+msgstr "через 30 мин"
+
+msgctxt "#32211"
+msgid "after 1 h"
+msgstr "через 1 ч"
+
+msgctxt "#32212"
+msgid "after 2 h"
+msgstr "через 2 ч"
+
+msgctxt "#32213"
+msgid "Season %d finished · season %d begins"
+msgstr "Сезон %d окончен · начинается %d"
+
+msgctxt "#32214"
+msgid "Intro of %s"
+msgstr "Заставка %s"
+
+msgctxt "#32215"
+msgid "Skip the intro"
+msgstr "Пропустить заставку"
+
+msgctxt "#32216"
+msgid "Always skip it for %s"
+msgstr "Всегда пропускать в %s"
+
+msgctxt "#32217"
+msgid "Keep the intro for season %d"
+msgstr "Оставить заставку для сезона %d"
+
+msgctxt "#32218"
+msgid "Intro skipped"
+msgstr "Заставка пропущена"
+
+msgctxt "#32219"
+msgid "Go back (%d)"
+msgstr "Вернуться (%d)"
+
+msgctxt "#32220"
+msgid "End credits"
+msgstr "Финальные титры"
+
+msgctxt "#32221"
+msgid "Hidden scene in %d min %02d s"
+msgstr "Скрытая сцена через %d мин %02d с"
+
+msgctxt "#32222"
+msgid "OK = skip the credits"
+msgstr "OK = пропустить титры"
+
+msgctxt "#32223"
+msgid "Skip the credits"
+msgstr "Пропустить титры"
+
+msgctxt "#32224"
+msgid "Stay"
+msgstr "Остаться"
+
+msgctxt "#32230"
+msgid "At the end of a movie, offer the next one of its saga or universe: %s"
+msgstr "В конце предлагать следующий из саги или вселенной: %s"
+
+msgctxt "#32231"
+msgid "Hidden scenes (\"Skip the credits\" button): %s — %d movies spotted"
+msgstr "Скрытые сцены (кнопка «Пропустить титры»): %s — %d фильмов"
+
+msgctxt "#32232"
+msgid "See the movies with hidden scenes"
+msgstr "Фильмы со скрытыми сценами"
+
+msgctxt "#32233"
+msgid "%s  —  %d movies"
+msgstr "%s  —  %d фильмов"
+
+msgctxt "#32234"
+msgid "+ Create: %s  (%d movies found in your library)"
+msgstr "+ Создать: %s  (найдено %d фильмов)"
+
+msgctxt "#32235"
+msgid "+ Add a movie..."
+msgstr "+ Добавить фильм..."
+
+msgctxt "#32236"
+msgid "- Delete this universe"
+msgstr "- Удалить эту вселенную"
+
+msgctxt "#32237"
+msgid "The title (or part of it) of the movie to add"
+msgstr "Название (или часть) фильма"
+
+msgctxt "#32238"
+msgid "No movie in the library has this name"
+msgstr "В библиотеке нет фильма с таким названием"
+
+msgctxt "#32239"
+msgid "Add which one? (it goes last, move it afterwards)"
+msgstr "Какой добавить? (встанет последним, потом передвиньте)"
+
+msgctxt "#32240"
+msgid "Delete \"%s\"? (the movies stay in the library)"
+msgstr "Удалить «%s»? (фильмы останутся в библиотеке)"
+
+msgctxt "#32241"
+msgid "Remove from this universe"
+msgstr "Убрать из этой вселенной"
+
+msgctxt "#32242"
+msgid "Movies that follow on"
+msgstr "Фильмы по порядку"
+
+msgctxt "#32243"
+msgid "movie removed from the library (%s)"
+msgstr "фильм удалён из библиотеки (%s)"
+
+msgctxt "#32244"
+msgid "Universes created from your library:"
+msgstr "Вселенные созданы из вашей библиотеки:"
+
+msgctxt "#32245"
+msgid "%s (%d movies)"
+msgstr "%s (%d фильмов)"
+
+msgctxt "#32246"
+msgid "%s   —   %d hidden scenes"
+msgstr "%s   —   %d скрытых сцен"
+
+msgctxt "#32247"
+msgid "%s   —   %d hidden scene"
+msgstr "%s   —   %d скрытая сцена"
+
+msgctxt "#32248"
+msgid "Saga"
+msgstr "Сага"
+
+msgctxt "#32249"
+msgid "Marvel universe (MCU)"
+msgstr "Вселенная Marvel (MCU)"
+
+msgctxt "#32250"
+msgid "Conjuring universe"
+msgstr "Вселенная «Заклятия»"
+
+msgctxt "#32251"
+msgid "X-Men universe"
+msgstr "Вселенная Людей Икс"
+
+msgctxt "#32252"
+msgid "Godzilla and Kong universe"
+msgstr "Вселенная Годзиллы и Конга"
+
+msgctxt "#32253"
+msgid "Harry Potter universe"
+msgstr "Вселенная Гарри Поттера"
+
+msgctxt "#32254"
+msgid "Middle-earth (Lord of the Rings + Hobbit)"
+msgstr "Средиземье (Властелин колец + Хоббит)"
+
+msgctxt "#32255"
+msgid "Alien and Predator universe"
+msgstr "Вселенная Чужого и Хищника"
+
+msgctxt "#32256"
+msgid "Fast and Furious (+ Hobbs and Shaw)"
+msgstr "Форсаж (+ Хоббс и Шоу)"
+
+msgctxt "#32257"
+msgid "Rocky and Creed"
+msgstr "Рокки и Крид"
+
+msgctxt "#32258"
+msgid "DC universe (2013-2023 movies)"
+msgstr "Вселенная DC (фильмы 2013-2023)"
+
+msgctxt "#32259"
+msgid "Unbreakable, Split, Glass"
+msgstr "Неуязвимый, Сплит, Стекло"
+
+msgctxt "#32260"
+msgid "Star Wars (release order)"
+msgstr "Звёздные войны (порядок выхода)"
+
+msgctxt "#32261"
+msgid "Shrek and Puss in Boots"
+msgstr "Шрек и Кот в сапогах"
+
+msgctxt "#32262"
+msgid "Despicable Me + Minions"
+msgstr "Гадкий я + Миньоны"
+
+msgctxt "#32270"
+msgid "not started yet"
+msgstr "ещё не начато"
+
+msgctxt "#32271"
+msgid "finished: %d episodes and movies analysed"
+msgstr "готово: %d серий и фильмов проанализировано"
+
+msgctxt "#32272"
+msgid "%d / %d files (%d %%)"
+msgstr "%d / %d файлов (%d %%)"
+
+msgctxt "#32273"
+msgid " · ~%d h %02d left · done around %s (if nothing plays)"
+msgstr " · осталось ~%d ч %02d · конец около %s (если ничего не играет)"
+
+msgctxt "#32274"
+msgid "waiting: "
+msgstr "ожидание: "
+
+msgctxt "#32275"
+msgid "waiting: ffmpeg not found on this PC (see \"Where is ffmpeg\")"
+msgstr "ожидание: ffmpeg не найден на этом ПК (см. «Где ffmpeg»)"
+
+msgctxt "#32276"
+msgid "stopped: the PC cannot read the files (%s)"
+msgstr "остановлено: ПК не может читать файлы (%s)"
+
+msgctxt "#32277"
+msgid "a path ffmpeg cannot read"
+msgstr "путь, который ffmpeg не может читать"
+
+msgctxt "#32278"
+msgid "results received from the PC on "
+msgstr "результаты с ПК получены "
+
+msgctxt "#32279"
+msgid "ffmpeg not found at this place: %s"
+msgstr "ffmpeg не найден в этом месте: %s"
+
+msgctxt "#32280"
+msgid "this ffmpeg cannot make sound fingerprints (the \"full\" build is needed)"
+msgstr "этот ffmpeg не умеет звуковые отпечатки (нужна версия «full»)"
+
+msgctxt "#32281"
+msgid "ffmpeg found: the scan starts when nothing plays"
+msgstr "ffmpeg найден: скан начнётся, когда ничего не играет"
+
+msgctxt "#32290"
+msgid "Kodi refuses %s: %s"
+msgstr "Kodi отклоняет %s: %s"
+
+msgctxt "#32291"
+msgid "%s (%s)  -  stopped at %s min"
+msgstr "%s (%s)  -  остановлено на %s мин"
+
+msgctxt "#32292"
+msgid "Universe"
+msgstr "Вселенная"
+
+msgctxt "#32293"
+msgid "Resume"
+msgstr "Продолжить"
+
+msgctxt "#32294"
+msgid "Start over"
+msgstr "Сначала"
+
+msgctxt "#32295"
+msgid "Remove (watched)"
+msgstr "Убрать (просмотрено)"
+
+msgctxt "#32296"
+msgid "Tidy my home screen"
+msgstr "Навести порядок на экране"
+
+msgctxt "#32297"
+msgid "Remove"
+msgstr "Убрать"
+
+msgctxt "#32298"
+msgid "director"
+msgstr "режиссёр"
+
+msgctxt "#32299"
+msgid "title"
+msgstr "название"

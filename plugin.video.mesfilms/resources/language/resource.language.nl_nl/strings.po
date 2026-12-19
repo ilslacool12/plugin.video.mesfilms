@@ -1,0 +1,1049 @@
+# Mes Films — généré par generer_po.py (ne pas éditer à la main)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: nl\n"
+
+msgctxt "#32001"
+msgid "All my movies"
+msgstr "Al mijn films"
+
+msgctxt "#32002"
+msgid "History (what I've watched)"
+msgstr "Geschiedenis (wat ik heb gekeken)"
+
+msgctxt "#32003"
+msgid "My categories"
+msgstr "Mijn categorieën"
+
+msgctxt "#32004"
+msgid "My ratings and comments"
+msgstr "Mijn cijfers en opmerkingen"
+
+msgctxt "#32005"
+msgid "Search by keyword"
+msgstr "Zoeken op trefwoord"
+
+msgctxt "#32006"
+msgid "Organise my home screen"
+msgstr "Mijn startscherm indelen"
+
+msgctxt "#32007"
+msgid "TV shows: next episode and sleep timer"
+msgstr "Series: volgende aflevering en slaaptimer"
+
+msgctxt "#32008"
+msgid "Movies that follow on: sagas and universes"
+msgstr "Films die op elkaar volgen: sagas en universums"
+
+msgctxt "#32009"
+msgid "Drag tester (mouse)"
+msgstr "Sleeptester (muis)"
+
+msgctxt "#32010"
+msgid "Movies in progress"
+msgstr "Films bezig"
+
+msgctxt "#32011"
+msgid "Recently added movies"
+msgstr "Onlangs toegevoegde films"
+
+msgctxt "#32012"
+msgid "Unwatched movies"
+msgstr "Niet-bekeken films"
+
+msgctxt "#32013"
+msgid "Random movies"
+msgstr "Willekeurige films"
+
+msgctxt "#32014"
+msgid "My top rated"
+msgstr "Mijn best beoordeelde"
+
+msgctxt "#32015"
+msgid "History"
+msgstr "Geschiedenis"
+
+msgctxt "#32016"
+msgid "Genres"
+msgstr "Genres"
+
+msgctxt "#32017"
+msgid "Sagas"
+msgstr "Sagas"
+
+msgctxt "#32018"
+msgid "Categories"
+msgstr "Categorieën"
+
+msgctxt "#32019"
+msgid "(empty slot)"
+msgstr "(lege plek)"
+
+msgctxt "#32020"
+msgid "Movies"
+msgstr "Films"
+
+msgctxt "#32021"
+msgid "TV shows"
+msgstr "Series"
+
+msgctxt "#32022"
+msgid "Music"
+msgstr "Muziek"
+
+msgctxt "#32023"
+msgid "Music videos"
+msgstr "Muziekvideo's"
+
+msgctxt "#32024"
+msgid "Disc"
+msgstr "Schijf"
+
+msgctxt "#32025"
+msgid "Live TV"
+msgstr "Live tv"
+
+msgctxt "#32026"
+msgid "Radio"
+msgstr "Radio"
+
+msgctxt "#32027"
+msgid "Games"
+msgstr "Spellen"
+
+msgctxt "#32028"
+msgid "Add-ons"
+msgstr "Add-ons"
+
+msgctxt "#32029"
+msgid "Pictures"
+msgstr "Afbeeldingen"
+
+msgctxt "#32030"
+msgid "Videos"
+msgstr "Video's"
+
+msgctxt "#32031"
+msgid "Favourites"
+msgstr "Favorieten"
+
+msgctxt "#32032"
+msgid "Weather"
+msgstr "Weer"
+
+msgctxt "#32033"
+msgid "Home screen organiser"
+msgstr "Startscherm indelen"
+
+msgctxt "#32040"
+msgid "Play the movie"
+msgstr "Film afspelen"
+
+msgctxt "#32041"
+msgid "My rating: %s"
+msgstr "Mijn cijfer: %s"
+
+msgctxt "#32042"
+msgid "My rating for %s"
+msgstr "Mijn cijfer voor %s"
+
+msgctxt "#32043"
+msgid "No rating"
+msgstr "Geen cijfer"
+
+msgctxt "#32044"
+msgid "My comment: %s"
+msgstr "Mijn opmerking: %s"
+
+msgctxt "#32045"
+msgid "My comment (leave empty to erase)"
+msgstr "Mijn opmerking (leeg laten om te wissen)"
+
+msgctxt "#32046"
+msgid "Read my whole comment"
+msgstr "Mijn hele opmerking lezen"
+
+msgctxt "#32047"
+msgid "My categories: %s"
+msgstr "Mijn categorieën: %s"
+
+msgctxt "#32048"
+msgid "Categories for %s"
+msgstr "Categorieën van %s"
+
+msgctxt "#32049"
+msgid "+ Create a new category"
+msgstr "+ Nieuwe categorie maken"
+
+msgctxt "#32050"
+msgid "Name of the new category"
+msgstr "Naam van de nieuwe categorie"
+
+msgctxt "#32051"
+msgid "No categories yet: open a movie's details to create one"
+msgstr "Geen categorieën: open een film om er een te maken"
+
+msgctxt "#32052"
+msgid "My viewings (%s)"
+msgstr "Mijn weergaven (%s)"
+
+msgctxt "#32053"
+msgid "My viewings: %s"
+msgstr "Mijn weergaven: %s"
+
+msgctxt "#32054"
+msgid "Nothing recorded by Mes Films yet."
+msgstr "Nog niets genoteerd door Mes Films."
+
+msgctxt "#32055"
+msgid "Watched before Mes Films (last date known to Kodi)"
+msgstr "Bekeken vóór Mes Films (laatst bekende Kodi-datum)"
+
+msgctxt "#32056"
+msgid "According to Kodi: watched %s times, last on %s"
+msgstr "Volgens Kodi: %s keer bekeken, laatst op %s"
+
+msgctxt "#32057"
+msgid "watched %sx"
+msgstr "%sx bekeken"
+
+msgctxt "#32058"
+msgid "watched to the end"
+msgstr "helemaal bekeken"
+
+msgctxt "#32059"
+msgid "stopped at %s min"
+msgstr "gestopt op %s min"
+
+msgctxt "#32060"
+msgid "stopped after %s min"
+msgstr "gestopt na %s min"
+
+msgctxt "#32061"
+msgid "removed by hand"
+msgstr "handmatig verwijderd"
+
+msgctxt "#32062"
+msgid "removed from movies in progress (marked watched by hand)"
+msgstr "verwijderd uit films bezig (handmatig als bekeken gemarkeerd)"
+
+msgctxt "#32063"
+msgid "Removed from movies in progress"
+msgstr "Verwijderd uit films bezig"
+
+msgctxt "#32064"
+msgid "Remove movies in progress (mark as watched)"
+msgstr "Films bezig verwijderen (als bekeken markeren)"
+
+msgctxt "#32065"
+msgid "%s movies removed from movies in progress"
+msgstr "%s films verwijderd uit films bezig"
+
+msgctxt "#32066"
+msgid "Movie not found in the library"
+msgstr "Film niet gevonden in de bibliotheek"
+
+msgctxt "#32067"
+msgid "No movie in progress"
+msgstr "Geen film bezig"
+
+msgctxt "#32068"
+msgid "Resuming at %s min in %s s"
+msgstr "Hervatten op %s min over %s s"
+
+msgctxt "#32069"
+msgid "Stopped at %s min: your choice"
+msgstr "Gestopt op %s min: jouw keuze"
+
+msgctxt "#32070"
+msgid "Search"
+msgstr "Zoeken"
+
+msgctxt "#32071"
+msgid "Search for a MOVIE"
+msgstr "Een FILM zoeken"
+
+msgctxt "#32072"
+msgid "Search for a TV SHOW"
+msgstr "Een SERIE zoeken"
+
+msgctxt "#32073"
+msgid "Search for a theme, a title... (e.g. fire, shark, heist)"
+msgstr "Zoek een thema, een titel... (bv. vuur, haai, overval)"
+
+msgctxt "#32074"
+msgid ": a theme, a title... (e.g. fire, shark, heist)"
+msgstr ": een thema, een titel... (bv. vuur, haai, overval)"
+
+msgctxt "#32075"
+msgid "Classic Kodi search (titles only)"
+msgstr "Klassiek Kodi-zoeken (alleen titels)"
+
+msgctxt "#32076"
+msgid "Searching for \"%s\"..."
+msgstr "Zoeken naar \"%s\"..."
+
+msgctxt "#32077"
+msgid "Searching actors and titles..."
+msgstr "Acteurs en titels zoeken..."
+
+msgctxt "#32078"
+msgid "Reading your Kodi library..."
+msgstr "Je Kodi-bibliotheek lezen..."
+
+msgctxt "#32079"
+msgid "Preparing %d movies and shows..."
+msgstr "%d films en series voorbereiden..."
+
+msgctxt "#32080"
+msgid "Preparing your movies: %d / %d"
+msgstr "Je films voorbereiden: %d / %d"
+
+msgctxt "#32081"
+msgid "Saving the list for next time..."
+msgstr "Lijst opslaan voor volgende keer..."
+
+msgctxt "#32082"
+msgid "Re-reading your movie list..."
+msgstr "Je filmlijst opnieuw lezen..."
+
+msgctxt "#32083"
+msgid "Search \"%s\" as it is"
+msgstr "Zoek \"%s\" letterlijk"
+
+msgctxt "#32084"
+msgid "Nothing found for \"%s\""
+msgstr "Niets gevonden voor \"%s\""
+
+msgctxt "#32085"
+msgid "Nothing found for %s"
+msgstr "Niets gevonden voor %s"
+
+msgctxt "#32086"
+msgid "\"%s\": you are looking for..."
+msgstr "\"%s\": je zoekt..."
+
+msgctxt "#32087"
+msgid "In the same spirit..."
+msgstr "In dezelfde geest..."
+
+msgctxt "#32088"
+msgid "Not enough clues to find similar movies"
+msgstr "Te weinig aanwijzingen voor vergelijkbare films"
+
+msgctxt "#32089"
+msgid "Everything is already there"
+msgstr "Alles staat er al"
+
+msgctxt "#32090"
+msgid "Done!"
+msgstr "Klaar!"
+
+msgctxt "#32091"
+msgid "———  TV shows  ———"
+msgstr "———  Series  ———"
+
+msgctxt "#32092"
+msgid "———  Less sure (the theme is only hinted)  ———"
+msgstr "———  Minder zeker (thema slechts aangestipt)  ———"
+
+msgctxt "#32093"
+msgid "———  Only in the plot  ———"
+msgstr "———  Alleen in de samenvatting  ———"
+
+msgctxt "#32094"
+msgid "See also %d movies where the word is only in the plot"
+msgstr "Zie ook %d films waar het woord alleen in de samenvatting staat"
+
+msgctxt "#32095"
+msgid "See also %d movie where the word is only in the plot"
+msgstr "Zie ook %d film waar het woord alleen in de samenvatting staat"
+
+msgctxt "#32096"
+msgid "See also %d TV shows where the word is only in the plot"
+msgstr "Zie ook %d series waar het woord alleen in de samenvatting staat"
+
+msgctxt "#32097"
+msgid "See also %d TV show where the word is only in the plot"
+msgstr "Zie ook %d serie waar het woord alleen in de samenvatting staat"
+
+msgctxt "#32098"
+msgid "%d theme keywords"
+msgstr "%d themawoorden"
+
+msgctxt "#32099"
+msgid "%d theme keyword"
+msgstr "%d themawoord"
+
+msgctxt "#32100"
+msgid "in the title"
+msgstr "in de titel"
+
+msgctxt "#32101"
+msgid "in your comment"
+msgstr "in je opmerking"
+
+msgctxt "#32102"
+msgid "only in the "
+msgstr "alleen in "
+
+msgctxt "#32103"
+msgid "plot: \"%s\""
+msgstr "samenvatting: \"%s\""
+
+msgctxt "#32104"
+msgid "only by its genre"
+msgstr "alleen op genre"
+
+msgctxt "#32105"
+msgid "%s   (theme)"
+msgstr "%s   (thema)"
+
+msgctxt "#32106"
+msgid "%s   (your category)"
+msgstr "%s   (jouw categorie)"
+
+msgctxt "#32107"
+msgid "%s   (word, %d movies)"
+msgstr "%s   (woord, %d films)"
+
+msgctxt "#32108"
+msgid "%s   (word, %d movie)"
+msgstr "%s   (woord, %d film)"
+
+msgctxt "#32109"
+msgid "%s   (actor, %d movies)"
+msgstr "%s   (acteur, %d films)"
+
+msgctxt "#32110"
+msgid "%s   (actor, %d movie)"
+msgstr "%s   (acteur, %d film)"
+
+msgctxt "#32111"
+msgid "%s   (director, %d movies)"
+msgstr "%s   (regisseur, %d films)"
+
+msgctxt "#32112"
+msgid "%s   (director, %d movie)"
+msgstr "%s   (regisseur, %d film)"
+
+msgctxt "#32113"
+msgid "TV show"
+msgstr "serie"
+
+msgctxt "#32114"
+msgid "title"
+msgstr "titel"
+
+msgctxt "#32115"
+msgid "   [TV show]"
+msgstr "   [serie]"
+
+msgctxt "#32120"
+msgid "Sort the theme \"%s\""
+msgstr "Thema \"%s\" sorteren"
+
+msgctxt "#32121"
+msgid "Sort for \"%s\" saved"
+msgstr "Sortering van \"%s\" opgeslagen"
+
+msgctxt "#32122"
+msgid "Move movies to the top of this theme"
+msgstr "Films bovenaan dit thema zetten"
+
+msgctxt "#32123"
+msgid "Remove movies from this theme"
+msgstr "Films uit dit thema verwijderen"
+
+msgctxt "#32124"
+msgid "Tick the movies to MOVE UP in \"%s\""
+msgstr "Vink de films aan die OMHOOG moeten in \"%s\""
+
+msgctxt "#32125"
+msgid "Tick the movies to REMOVE from \"%s\""
+msgstr "Vink de films aan die uit \"%s\" moeten"
+
+msgctxt "#32126"
+msgid "You unticked everything: restore all these movies?"
+msgstr "Alles uitgevinkt: deze films terugzetten?"
+
+msgctxt "#32127"
+msgid "Open a search first, then Options > Sort this theme"
+msgstr "Open eerst een zoekopdracht, dan Opties > Thema sorteren"
+
+msgctxt "#32130"
+msgid "Organise my home screen (pick a row)"
+msgstr "Startscherm indelen (kies een rij)"
+
+msgctxt "#32131"
+msgid ">> Save and reload the home screen"
+msgstr ">> Opslaan en startscherm herladen"
+
+msgctxt "#32132"
+msgid ">> Restore the original order"
+msgstr ">> Oorspronkelijke volgorde herstellen"
+
+msgctxt "#32133"
+msgid ">> Quit without changing anything"
+msgstr ">> Afsluiten zonder wijzigingen"
+
+msgctxt "#32134"
+msgid ">> Mouse wheel: %s"
+msgstr ">> Muiswiel: %s"
+
+msgctxt "#32135"
+msgid "SMART (click to go back to normal)"
+msgstr "SLIM (klik om terug te zetten)"
+
+msgctxt "#32136"
+msgid "normal (click to make it smart)"
+msgstr "normaal (klik om slim te maken)"
+
+msgctxt "#32137"
+msgid "Smart wheel on"
+msgstr "Slim muiswiel aan"
+
+msgctxt "#32138"
+msgid "Normal wheel"
+msgstr "Normaal muiswiel"
+
+msgctxt "#32139"
+msgid "Move up"
+msgstr "Omhoog"
+
+msgctxt "#32140"
+msgid "Move down"
+msgstr "Omlaag"
+
+msgctxt "#32141"
+msgid "Replace with another row"
+msgstr "Vervangen door andere rij"
+
+msgctxt "#32142"
+msgid "Empty this slot"
+msgstr "Deze plek leegmaken"
+
+msgctxt "#32143"
+msgid "Which row goes here?"
+msgstr "Welke rij komt hier?"
+
+msgctxt "#32144"
+msgid "Home screen organising only works with the \"Estuary Perso\" skin."
+msgstr "Startscherm indelen werkt alleen met skin \"Estuary Perso\"."
+
+msgctxt "#32145"
+msgid "\"Movies\" stays: it carries all your rows"
+msgstr "\"Films\" blijft: het draagt al je rijen"
+
+msgctxt "#32146"
+msgid "It is full (%d at most)"
+msgstr "Het is vol (maximaal %d)"
+
+msgctxt "#32147"
+msgid "Add what?"
+msgstr "Wat toevoegen?"
+
+msgctxt "#32148"
+msgid "Rows"
+msgstr "Rijen"
+
+msgctxt "#32149"
+msgid "Left menu"
+msgstr "Linkermenu"
+
+msgctxt "#32150"
+msgid "Done"
+msgstr "Klaar"
+
+msgctxt "#32151"
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgctxt "#32152"
+msgid "+ Add"
+msgstr "+ Toevoegen"
+
+msgctxt "#32153"
+msgid "Settings"
+msgstr "Instellingen"
+
+msgctxt "#32160"
+msgid "Chain the next episode (and next season): %s"
+msgstr "Volgende aflevering (en seizoen) aaneen: %s"
+
+msgctxt "#32161"
+msgid "Sleep timer: %s"
+msgstr "Slaaptimer: %s"
+
+msgctxt "#32162"
+msgid "Never"
+msgstr "Nooit"
+
+msgctxt "#32163"
+msgid "After 1 episode"
+msgstr "Na 1 aflevering"
+
+msgctxt "#32164"
+msgid "After 2 episodes"
+msgstr "Na 2 afleveringen"
+
+msgctxt "#32165"
+msgid "After 3 episodes"
+msgstr "Na 3 afleveringen"
+
+msgctxt "#32166"
+msgid "After 30 minutes"
+msgstr "Na 30 minuten"
+
+msgctxt "#32167"
+msgid "After 1 hour"
+msgstr "Na 1 uur"
+
+msgctxt "#32168"
+msgid "After 2 hours"
+msgstr "Na 2 uur"
+
+msgctxt "#32169"
+msgid "Sound scan (finds intro and credits): %s — %s"
+msgstr "Geluidsscan (vindt intro en aftiteling): %s — %s"
+
+msgctxt "#32170"
+msgid "Where is ffmpeg: %s"
+msgstr "Waar is ffmpeg: %s"
+
+msgctxt "#32171"
+msgid "not found (click to point at it)"
+msgstr "niet gevonden (klik om aan te wijzen)"
+
+msgctxt "#32172"
+msgid "Show me ffmpeg.exe (in the bin folder)"
+msgstr "Wijs ffmpeg.exe aan (in de map bin)"
+
+msgctxt "#32173"
+msgid "Per-show setting (if the scan is wrong or finds nothing)..."
+msgstr "Instelling per serie (als de scan mis is of niets vindt)..."
+
+msgctxt "#32174"
+msgid "Shared folder PC <-> Raspberry (scan results): %s"
+msgstr "Gedeelde map PC <-> Raspberry (scanresultaten): %s"
+
+msgctxt "#32175"
+msgid "not set"
+msgstr "niet ingesteld"
+
+msgctxt "#32176"
+msgid "Shared folder PC <-> Raspberry"
+msgstr "Gedeelde map PC <-> Raspberry"
+
+msgctxt "#32177"
+msgid "Pick the folder (the same one seen from PC and Pi)"
+msgstr "Kies de map (dezelfde vanaf PC en Pi)"
+
+msgctxt "#32178"
+msgid "Stop using a shared folder"
+msgstr "Geen gedeelde map meer gebruiken"
+
+msgctxt "#32179"
+msgid "The shared folder on the NAS"
+msgstr "De gedeelde map op de NAS"
+
+msgctxt "#32180"
+msgid "Results received from the shared folder"
+msgstr "Resultaten ontvangen uit de gedeelde map"
+
+msgctxt "#32181"
+msgid "Without scan or setting: the window opens %d s before the end"
+msgstr "Zonder scan of instelling: venster opent %d s voor het einde"
+
+msgctxt "#32182"
+msgid ">> Close"
+msgstr ">> Sluiten"
+
+msgctxt "#32183"
+msgid "Open the window how many seconds before the end?"
+msgstr "Hoeveel seconden voor het einde het venster openen?"
+
+msgctxt "#32184"
+msgid "%d seconds"
+msgstr "%d seconden"
+
+msgctxt "#32185"
+msgid "Stop the show..."
+msgstr "Serie stoppen..."
+
+msgctxt "#32186"
+msgid "Which TV show?"
+msgstr "Welke serie?"
+
+msgctxt "#32187"
+msgid "Intro: %s  (found by the scan in %d/%d episodes)"
+msgstr "Intro: %s  (door de scan gevonden in %d/%d afleveringen)"
+
+msgctxt "#32188"
+msgid "always skip it"
+msgstr "altijd overslaan"
+
+msgctxt "#32189"
+msgid "ask me (at every new season)"
+msgstr "mij vragen (bij elk nieuw seizoen)"
+
+msgctxt "#32190"
+msgid "kept for season %s, otherwise ask me"
+msgstr "behouden voor seizoen %s, anders vragen"
+
+msgctxt "#32191"
+msgid "The intro of %s"
+msgstr "De intro van %s"
+
+msgctxt "#32192"
+msgid "End credits: %s"
+msgstr "Aftiteling: %s"
+
+msgctxt "#32193"
+msgid "%d s before the end, always"
+msgstr "%d s voor het einde, altijd"
+
+msgctxt "#32194"
+msgid "the scan (found in %d/%d episodes)"
+msgstr "de scan (gevonden in %d/%d afleveringen)"
+
+msgctxt "#32195"
+msgid "The end credits of %s"
+msgstr "De aftiteling van %s"
+
+msgctxt "#32196"
+msgid "The sound scan (otherwise the general setting)"
+msgstr "De geluidsscan (anders de algemene instelling)"
+
+msgctxt "#32197"
+msgid "Re-listen to this show (erase its scan)"
+msgstr "Deze serie opnieuw scannen (scan wissen)"
+
+msgctxt "#32198"
+msgid "%s will be re-listened at the next scan"
+msgstr "%s wordt bij de volgende scan opnieuw beluisterd"
+
+msgctxt "#32199"
+msgid ">> Back"
+msgstr ">> Terug"
+
+msgctxt "#32200"
+msgid "Next episode"
+msgstr "Volgende aflevering"
+
+msgctxt "#32201"
+msgid "Watch now"
+msgstr "Nu kijken"
+
+msgctxt "#32202"
+msgid "Stop"
+msgstr "Stoppen"
+
+msgctxt "#32203"
+msgid "Good night"
+msgstr "Welterusten"
+
+msgctxt "#32204"
+msgid "One more episode"
+msgstr "Nog één aflevering"
+
+msgctxt "#32205"
+msgid "Sleep timer: last episode before stopping"
+msgstr "Timer: laatste aflevering voor stop"
+
+msgctxt "#32206"
+msgid "Sleep timer reached (%s): the show stops after this episode."
+msgstr "Timer bereikt (%s): de serie stopt na deze aflevering."
+
+msgctxt "#32207"
+msgid "after 1 episode"
+msgstr "na 1 aflevering"
+
+msgctxt "#32208"
+msgid "after 2 episodes"
+msgstr "na 2 afleveringen"
+
+msgctxt "#32209"
+msgid "after 3 episodes"
+msgstr "na 3 afleveringen"
+
+msgctxt "#32210"
+msgid "after 30 min"
+msgstr "na 30 min"
+
+msgctxt "#32211"
+msgid "after 1 h"
+msgstr "na 1 u"
+
+msgctxt "#32212"
+msgid "after 2 h"
+msgstr "na 2 u"
+
+msgctxt "#32213"
+msgid "Season %d finished · season %d begins"
+msgstr "Seizoen %d klaar · seizoen %d begint"
+
+msgctxt "#32214"
+msgid "Intro of %s"
+msgstr "Intro van %s"
+
+msgctxt "#32215"
+msgid "Skip the intro"
+msgstr "Intro overslaan"
+
+msgctxt "#32216"
+msgid "Always skip it for %s"
+msgstr "Altijd overslaan voor %s"
+
+msgctxt "#32217"
+msgid "Keep the intro for season %d"
+msgstr "Intro behouden voor seizoen %d"
+
+msgctxt "#32218"
+msgid "Intro skipped"
+msgstr "Intro overgeslagen"
+
+msgctxt "#32219"
+msgid "Go back (%d)"
+msgstr "Terug (%d)"
+
+msgctxt "#32220"
+msgid "End credits"
+msgstr "Aftiteling"
+
+msgctxt "#32221"
+msgid "Hidden scene in %d min %02d s"
+msgstr "Verborgen scène over %d min %02d s"
+
+msgctxt "#32222"
+msgid "OK = skip the credits"
+msgstr "OK = aftiteling overslaan"
+
+msgctxt "#32223"
+msgid "Skip the credits"
+msgstr "Aftiteling overslaan"
+
+msgctxt "#32224"
+msgid "Stay"
+msgstr "Blijven"
+
+msgctxt "#32230"
+msgid "At the end of a movie, offer the next one of its saga or universe: %s"
+msgstr "Aan het einde de volgende van saga of universum voorstellen: %s"
+
+msgctxt "#32231"
+msgid "Hidden scenes (\"Skip the credits\" button): %s — %d movies spotted"
+msgstr "Verborgen scènes (knop \"Aftiteling overslaan\"): %s — %d films gevonden"
+
+msgctxt "#32232"
+msgid "See the movies with hidden scenes"
+msgstr "Films met verborgen scènes bekijken"
+
+msgctxt "#32233"
+msgid "%s  —  %d movies"
+msgstr "%s  —  %d films"
+
+msgctxt "#32234"
+msgid "+ Create: %s  (%d movies found in your library)"
+msgstr "+ Maken: %s  (%d films gevonden)"
+
+msgctxt "#32235"
+msgid "+ Add a movie..."
+msgstr "+ Film toevoegen..."
+
+msgctxt "#32236"
+msgid "- Delete this universe"
+msgstr "- Dit universum verwijderen"
+
+msgctxt "#32237"
+msgid "The title (or part of it) of the movie to add"
+msgstr "De titel (of een deel) van de film"
+
+msgctxt "#32238"
+msgid "No movie in the library has this name"
+msgstr "Geen film in de bibliotheek heeft die naam"
+
+msgctxt "#32239"
+msgid "Add which one? (it goes last, move it afterwards)"
+msgstr "Welke toevoegen? (komt achteraan, daarna verplaatsen)"
+
+msgctxt "#32240"
+msgid "Delete \"%s\"? (the movies stay in the library)"
+msgstr "\"%s\" verwijderen? (films blijven in de bibliotheek)"
+
+msgctxt "#32241"
+msgid "Remove from this universe"
+msgstr "Uit dit universum halen"
+
+msgctxt "#32242"
+msgid "Movies that follow on"
+msgstr "Films die op elkaar volgen"
+
+msgctxt "#32243"
+msgid "movie removed from the library (%s)"
+msgstr "film verwijderd uit de bibliotheek (%s)"
+
+msgctxt "#32244"
+msgid "Universes created from your library:"
+msgstr "Universums gemaakt uit je bibliotheek:"
+
+msgctxt "#32245"
+msgid "%s (%d movies)"
+msgstr "%s (%d films)"
+
+msgctxt "#32246"
+msgid "%s   —   %d hidden scenes"
+msgstr "%s   —   %d verborgen scènes"
+
+msgctxt "#32247"
+msgid "%s   —   %d hidden scene"
+msgstr "%s   —   %d verborgen scène"
+
+msgctxt "#32248"
+msgid "Saga"
+msgstr "Saga"
+
+msgctxt "#32249"
+msgid "Marvel universe (MCU)"
+msgstr "Marvel-universum (MCU)"
+
+msgctxt "#32250"
+msgid "Conjuring universe"
+msgstr "Conjuring-universum"
+
+msgctxt "#32251"
+msgid "X-Men universe"
+msgstr "X-Men-universum"
+
+msgctxt "#32252"
+msgid "Godzilla and Kong universe"
+msgstr "Godzilla-en-Kong-universum"
+
+msgctxt "#32253"
+msgid "Harry Potter universe"
+msgstr "Harry Potter-universum"
+
+msgctxt "#32254"
+msgid "Middle-earth (Lord of the Rings + Hobbit)"
+msgstr "Midden-aarde (In de Ban van de Ring + Hobbit)"
+
+msgctxt "#32255"
+msgid "Alien and Predator universe"
+msgstr "Alien-en-Predator-universum"
+
+msgctxt "#32256"
+msgid "Fast and Furious (+ Hobbs and Shaw)"
+msgstr "Fast and Furious (+ Hobbs en Shaw)"
+
+msgctxt "#32257"
+msgid "Rocky and Creed"
+msgstr "Rocky en Creed"
+
+msgctxt "#32258"
+msgid "DC universe (2013-2023 movies)"
+msgstr "DC-universum (films 2013-2023)"
+
+msgctxt "#32259"
+msgid "Unbreakable, Split, Glass"
+msgstr "Unbreakable, Split, Glass"
+
+msgctxt "#32260"
+msgid "Star Wars (release order)"
+msgstr "Star Wars (volgorde van uitkomen)"
+
+msgctxt "#32261"
+msgid "Shrek and Puss in Boots"
+msgstr "Shrek en de Gelaarsde Kat"
+
+msgctxt "#32262"
+msgid "Despicable Me + Minions"
+msgstr "Verschrikkelijke Ikke + Minions"
+
+msgctxt "#32270"
+msgid "not started yet"
+msgstr "nog niet begonnen"
+
+msgctxt "#32271"
+msgid "finished: %d episodes and movies analysed"
+msgstr "klaar: %d afleveringen en films geanalyseerd"
+
+msgctxt "#32272"
+msgid "%d / %d files (%d %%)"
+msgstr "%d / %d bestanden (%d %%)"
+
+msgctxt "#32273"
+msgid " · ~%d h %02d left · done around %s (if nothing plays)"
+msgstr " · nog ~%d u %02d · klaar rond %s (als er niets speelt)"
+
+msgctxt "#32274"
+msgid "waiting: "
+msgstr "wachten: "
+
+msgctxt "#32275"
+msgid "waiting: ffmpeg not found on this PC (see \"Where is ffmpeg\")"
+msgstr "wachten: ffmpeg niet gevonden op deze pc (zie \"Waar is ffmpeg\")"
+
+msgctxt "#32276"
+msgid "stopped: the PC cannot read the files (%s)"
+msgstr "gestopt: de pc kan de bestanden niet lezen (%s)"
+
+msgctxt "#32277"
+msgid "a path ffmpeg cannot read"
+msgstr "pad dat ffmpeg niet kan lezen"
+
+msgctxt "#32278"
+msgid "results received from the PC on "
+msgstr "resultaten van de pc ontvangen op "
+
+msgctxt "#32279"
+msgid "ffmpeg not found at this place: %s"
+msgstr "ffmpeg niet gevonden op die plek: %s"
+
+msgctxt "#32280"
+msgid "this ffmpeg cannot make sound fingerprints (the \"full\" build is needed)"
+msgstr "deze ffmpeg kan geen geluidsafdrukken maken (de \"full\"-versie is nodig)"
+
+msgctxt "#32281"
+msgid "ffmpeg found: the scan starts when nothing plays"
+msgstr "ffmpeg gevonden: de scan start als er niets speelt"
+
+msgctxt "#32290"
+msgid "Kodi refuses %s: %s"
+msgstr "Kodi weigert %s: %s"
+
+msgctxt "#32291"
+msgid "%s (%s)  -  stopped at %s min"
+msgstr "%s (%s)  -  gestopt op %s min"
+
+msgctxt "#32292"
+msgid "Universe"
+msgstr "Universum"
+
+msgctxt "#32293"
+msgid "Resume"
+msgstr "Hervatten"
+
+msgctxt "#32294"
+msgid "Start over"
+msgstr "Opnieuw"
+
+msgctxt "#32295"
+msgid "Remove (watched)"
+msgstr "Verwijderen (bekeken)"
+
+msgctxt "#32296"
+msgid "Tidy my home screen"
+msgstr "Mijn startscherm opruimen"
+
+msgctxt "#32297"
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgctxt "#32298"
+msgid "director"
+msgstr "regisseur"
+
+msgctxt "#32299"
+msgid "title"
+msgstr "titel"

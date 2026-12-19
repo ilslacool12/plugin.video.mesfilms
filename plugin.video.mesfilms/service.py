@@ -334,26 +334,37 @@ class Moniteur(xbmc.Monitor):
 
 
 class Scanneur(object):
-    """Lance le scan du son des séries (scan.py) quand rien ne joue, et le relance après une pause.
-    Une fois tout écouté, on regarde toutes les heures s'il y a de nouveaux épisodes."""
+    """Sur le PC : lance le scan (scan.py) quand rien ne joue, et publie les résultats dans le
+    dossier partagé. Sur le Raspberry Pi (pas de scan) : reçoit ces résultats toutes les heures."""
 
-    def __init__(self, lecteur, moniteur):
+    def __init__(self, lecteur, moniteur, plateforme=None):
         self.lecteur, self.moniteur = lecteur, moniteur
+        self.windows = (plateforme or sys.platform).startswith('win')
         self.fil = None
         self.prochain = time.time() + 60      # laisser Kodi démarrer tranquillement
 
     def tour(self):
-        if self.fil and self.fil.is_alive():
-            return
         if time.time() < self.prochain or self.lecteur.isPlaying():
             return
+        import scan
         import suite
         r = suite.reglages()
+        if not self.windows:                  # Raspberry Pi : on reçoit, on ne scanne pas
+            self.prochain = time.time() + 3600
+            try:
+                if scan.recevoir(r.get('partage', '')):
+                    coeur.prevenir_accueil()
+            except Exception as erreur:       # le service ne doit jamais tomber
+                coeur.journal('partage : erreur %s' % erreur)
+            return
+        if self.fil and self.fil.is_alive():
+            return
         if not r.get('scan', True):
             return
-        import scan
+        scan.recevoir(r.get('partage', ''))   # si l'autre machine a scanné plus récent, on le prend
         self.fil = scan.Scan(occupe=self.lecteur.isPlaying, fini=self.moniteur.abortRequested,
-                             reglage_ffmpeg=lambda: suite.reglages().get('ffmpeg', ''))
+                             reglage_ffmpeg=lambda: suite.reglages().get('ffmpeg', ''),
+                             reglage_partage=lambda: suite.reglages().get('partage', ''))
         self.fil.start()
         self.prochain = time.time() + 600     # s'il s'arrête (vidéo, erreur), on réessaie dans 10 min
         if scan.etat().get('fait') == scan.etat().get('total'):
@@ -465,8 +476,7 @@ if __name__ == '__main__':
             lecteur.suivre()
             garder_molette_avec_son_habillage()
             refaire_liste_recherche(lecteur)
-            if sys.platform.startswith('win'):   # le scan lit le NAS par le chemin Windows : PC seulement
-                scanneur.tour()
+            scanneur.tour()   # PC : scanner et publier ; Raspberry Pi : recevoir du dossier partagé
         tour += 1
         if moniteur.waitForAbort(1):
             break

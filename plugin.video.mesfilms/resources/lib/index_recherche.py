@@ -41,12 +41,12 @@ def construire(progres=_rien):
     progres(pourcent, texte) : pour la barre d'avancement (demande de jeje le 28/11 : « ne rien voir
     pendant ce temps, on croit qu'il se passe rien »)."""
     import recherche
-    progres(5, 'Je lis ta bibliothèque dans Kodi...')
+    progres(5, coeur.L(32078))
     donnees = coeur.charger()
     perso = coeur.categories_perso(donnees)
     films, series = coeur.tous_les_films(), coeur.toutes_les_series()
     tout = [(f, 'movie') for f in films] + [(s, 'tvshow') for s in series]
-    progres(45, 'Je prépare %d films et séries...' % len(tout))
+    progres(45, coeur.L(32079) % len(tout))
     fiches = []
     for i, (element, sorte) in enumerate(tout):
         if sorte == 'movie':
@@ -54,8 +54,8 @@ def construire(progres=_rien):
         else:
             fiches.append(recherche.Fiche(element, 'tvshow', '', perso))
         if i % 250 == 0:
-            progres(45 + 45 * i // max(len(tout), 1), 'Je prépare tes films : %d / %d' % (i, len(tout)))
-    progres(90, 'Je range la liste pour la prochaine fois...')
+            progres(45 + 45 * i // max(len(tout), 1), coeur.L(32080) % (i, len(tout)))
+    progres(90, coeur.L(32081))
     try:
         os.makedirs(coeur.DOSSIER, exist_ok=True)
         temporaire = FICHIER + '.tmp'
@@ -71,7 +71,7 @@ def fiches(progres=_rien):
     """La liste prete si elle existe et vient de cette version, sinon on la refait."""
     try:
         if existe():
-            progres(5, 'Je relis ta liste de films...')
+            progres(5, coeur.L(32082))
         with open(FICHIER, 'rb') as f:
             format_lu, liste = pickle.load(f)
         if format_lu == FORMAT:

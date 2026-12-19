@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.mesfilms" name="Mes Films" version="0.9.0" provider-name="jeje">
+<addon id="plugin.video.mesfilms" name="Mes Films" version="1.0.0" provider-name="jeje">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -18,6 +18,14 @@
   <extension point="xbmc.addon.metadata">
     <summary lang="fr_FR">Historique, catégories perso, note et commentaire, recherche par mot clé, épisode suivant et minuterie pour les séries</summary>
     <summary lang="en_GB">Viewing history, personal categories, rating and comment, keyword search</summary>
+    <summary lang="de_DE">Verlauf, eigene Kategorien, Bewertung und Kommentar, Stichwortsuche, nächste Folge und versteckte Szenen</summary>
+    <summary lang="es_ES">Historial, categorías propias, nota y comentario, búsqueda por palabra clave, siguiente episodio y escenas ocultas</summary>
+    <summary lang="it_IT">Cronologia, categorie personali, voto e commento, ricerca per parola chiave, episodio successivo e scene nascoste</summary>
+    <summary lang="pt_BR">Histórico, categorias próprias, nota e comentário, busca por palavra-chave, próximo episódio e cenas escondidas</summary>
+    <summary lang="nl_NL">Geschiedenis, eigen categorieën, cijfer en opmerking, zoeken op trefwoord, volgende aflevering en verborgen scènes</summary>
+    <summary lang="pl_PL">Historia, własne kategorie, ocena i komentarz, wyszukiwanie, następny odcinek i ukryte sceny</summary>
+    <summary lang="ru_RU">История, свои категории, оценка и комментарий, поиск, следующая серия и скрытые сцены</summary>
+    <summary lang="zh_CN">观看历史、个人分类、评分与评论、关键词搜索、自动下一集与隐藏片段</summary>
     <description lang="fr_FR">Mes Films garde la date de chaque film regardé, permet de ranger ses films dans ses propres catégories, de leur donner une note sur 10 et un commentaire, et de chercher par mot clé dans le titre, le résumé, les catégories et les commentaires.</description>
     <description lang="en_GB">Keeps the date of every movie watched, personal categories, a rating out of 10 and a comment per movie, and a keyword search across title, plot, categories and comments.</description>
     <platform>all</platform>

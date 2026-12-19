@@ -65,15 +65,15 @@ def fin(contenu='movies'):
 # ---------------------------------------------------------------- les pages
 
 def accueil():
-    dossier('Tous mes films', action='tous')
-    dossier('Historique (ce que j\'ai regardé)', action='historique')
-    dossier('Mes catégories', action='categories')
-    dossier('Mes notes et commentaires', action='notes')
-    dossier('Rechercher par mot clé', action='recherche')
-    dossier('Organiser mon accueil', action='organiser')
-    dossier('Séries : épisode suivant et minuterie', action='series')
-    dossier('Films qui se suivent : sagas et univers', action='univers')
-    dossier('Testeur du glisser (souris)', action='testeur_glisser')
+    dossier(coeur.L(32001), action='tous')
+    dossier(coeur.L(32002), action='historique')
+    dossier(coeur.L(32003), action='categories')
+    dossier(coeur.L(32004), action='notes')
+    dossier(coeur.L(32005), action='recherche')
+    dossier(coeur.L(32006), action='organiser')
+    dossier(coeur.L(32007), action='series')
+    dossier(coeur.L(32008), action='univers')
+    dossier(coeur.L(32009), action='testeur_glisser')
     fin(contenu=None)
 
 
@@ -91,12 +91,12 @@ def page_historique():
         film = films.get(v.get('movieid'))
         if not film:
             continue  # film retire de la bibliotheque
-        etat = ('retiré à la main' if v.get('a_la_main') else 'en entier') if v.get('termine') \
-            else 'arrêté à %s min' % v.get('minutes', 0)
+        etat = (coeur.L(32061) if v.get('a_la_main') else 'en entier') if v.get('termine') \
+            else coeur.L(32059) % v.get('minutes', 0)
         libelle = '%s   %s (%s)   - %s' % (coeur.date_lisible(v.get('debut')),
                                           film.get('title', ''), film.get('year', ''), etat)
         ligne_film(film, donnees, libelle)
-    dossier('Vus avant Mes Films (dernière date connue de Kodi)', action='avant')
+    dossier(coeur.L(32055), action='avant')
     fin()
 
 
@@ -115,7 +115,7 @@ def page_categories():
     for nom, nombre in categories.items():
         dossier('%s   (%s)' % (nom, nombre), action='categorie', nom=nom)
     if not categories:
-        xbmcgui.Dialog().notification(coeur.NOM, 'Aucune catégorie : ouvre la fiche d\'un film pour en créer une')
+        xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32051))
     fin(contenu=None)
 
 
@@ -138,7 +138,7 @@ def page_notes():
 
 
 def page_recherche():
-    clavier = xbmc.Keyboard('', 'Rechercher un thème, un titre... (ex. : feu, requin, braquage)')
+    clavier = xbmc.Keyboard('', coeur.L(32073))
     clavier.doModal()
     xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     if clavier.isConfirmed() and clavier.getText().strip():
@@ -152,7 +152,7 @@ def ligne_serie(serie):
     titre = serie.get('title', '')
     if serie.get('year'):
         titre += ' (%s)' % serie['year']
-    item = xbmcgui.ListItem(label=titre + '   [série]')
+    item = xbmcgui.ListItem(label=titre + coeur.L(32115))
     art = serie.get('art') or {}
     item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
                  'fanart': art.get('fanart', '')})
@@ -197,8 +197,8 @@ def page_chercher(section=''):
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     quoi = {'movies': 'films', 'tvshows': 'series'}.get(section, 'tout')
-    invite = {'films': 'Rechercher un FILM', 'series': 'Rechercher une SÉRIE'}.get(quoi, 'Rechercher')
-    clavier = xbmc.Keyboard('', invite + ' : un thème, un titre... (ex. : feu, requin, braquage)')
+    invite = {'films': coeur.L(32071), 'series': coeur.L(32072)}.get(quoi, coeur.L(32070))
+    clavier = xbmc.Keyboard('', invite + coeur.L(32074))
     clavier.doModal()
     if not (clavier.isConfirmed() and clavier.getText().strip()):
         return
@@ -209,23 +209,23 @@ def page_chercher(section=''):
     import suggestions
     # Barre d'avancement (28/11 : « ce qui est grave c'est ne rien voir pendant ce temps »).
     import roue
-    barre = roue.Roue('Je cherche « %s »...' % texte)
+    barre = roue.Roue(coeur.L(32076) % texte)
     progres = barre.avancer
     try:
         donnees = coeur.charger()
         fiches = [f for f in tout_cherchable(progres) if quoi == 'tout' or f.sorte == ('movie' if quoi == 'films' else 'tvshow')]
-        progres(92, 'Je cherche les acteurs et les titres...')
+        progres(92, coeur.L(32077))
         t = time.time()
         choix = suggestions.proposer(texte, fiches, coeur.categories_perso(donnees))
         chrono('suggestions (dont acteurs)', t)
-        progres(100, 'Voilà !')
+        progres(100, coeur.L(32090))
     finally:
         barre.fermer()
     chrono('TOTAL avant la liste', debut)
     adresse = lien(action='resultats', q=texte, quoi=quoi)
     if choix:
-        lignes = ['Chercher « %s » tel quel' % texte] + [c[0] for c in choix]
-        n = xbmcgui.Dialog().select('« %s » : tu cherches...' % texte, lignes)
+        lignes = [coeur.L(32083) % texte] + [c[0] for c in choix]
+        n = xbmcgui.Dialog().select(coeur.L(32086) % texte, lignes)
         if n < 0:
             return
         if n > 0:
@@ -248,11 +248,11 @@ def page_personne(role, nom):
                             'sort': {'method': 'year', 'order': 'descending'}}) or {}).get('tvshows', [])
         if series and fiches:
             lister(fiches, donnees)
-            separateur('———  Séries  ———')
+            separateur(coeur.L(32091))
             fiches = []
         fiches += [recherche.Fiche(s, 'tvshow') for s in series]
     if not fiches and not films:
-        xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour %s' % nom)
+        xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32085) % nom)
     lister(fiches, donnees)
     fin()
 
@@ -272,11 +272,11 @@ def page_trier(phrase, quoi='tout'):
         phrase = (parametres.get('q') or [''])[0]
         quoi = (parametres.get('quoi') or [quoi])[0]
     if not phrase:
-        xbmcgui.Dialog().notification(coeur.NOM, 'Ouvre d\'abord une recherche, puis Options > Trier ce thème')
+        xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32127))
         return
     theme = recherche.cle_theme(phrase)
-    choix = xbmcgui.Dialog().select('Trier le thème « %s »' % theme,
-                                    ['Retirer des films de ce thème', 'Remonter des films en tête de ce thème'])
+    choix = xbmcgui.Dialog().select(coeur.L(32120) % theme,
+                                    [coeur.L(32123), coeur.L(32122)])
     if choix < 0:
         return
     sorte = ('exclus', 'remontes')[choix]
@@ -294,25 +294,25 @@ def page_trier(phrase, quoi='tout'):
         if f.element.get('year'):
             titre += ' (%s)' % f.element['year']
         if f.sorte == 'tvshow':
-            titre += '   [série]'
+            titre += coeur.L(32115)
         item = xbmcgui.ListItem(label=titre, label2=f.raison(groupes))
         art = f.element.get('art') or {}
         item.setArt({'thumb': art.get('poster', ''), 'icon': art.get('poster', '')})
         lignes.append(item)
         if f.cle in deja:
             preselection.append(i)
-    titre = ('Coche les films à RETIRER de « %s »' if sorte == 'exclus' else 'Coche les films à REMONTER dans « %s »') % theme
+    titre = (coeur.L(32125) if sorte == 'exclus' else coeur.L(32124)) % theme
     coches = xbmcgui.Dialog().multiselect(titre, lignes, preselect=preselection, useDetails=True)
     if coches is None:
         return                                   # Annuler : rien ne change
     if not coches and preselection and not xbmcgui.Dialog().yesno(
-            coeur.NOM, 'Tu as tout décoché : remettre tous ces films comme avant ?'):
+            coeur.NOM, coeur.L(32126)):
         return
     tri[sorte] = [trouves[i][2].cle for i in coches]
     autre = 'remontes' if sorte == 'exclus' else 'exclus'
     tri[autre] = [c for c in tri.get(autre, []) if c not in tri[sorte]]   # un film n'est pas les deux à la fois
     coeur.sauver(donnees)
-    xbmcgui.Dialog().notification(coeur.NOM, 'Tri de « %s » enregistré' % theme)
+    xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32121) % theme)
     xbmc.executebuiltin('Container.Refresh')
 
 
@@ -347,25 +347,28 @@ def _page_resultats(phrase, quoi='tout', plus=False):
         if not surs and not moins_surs and not resume_seul:
             continue
         if len(sortes) > 1 and sorte == 'tvshow':
-            separateur('———  Séries  ———')
+            separateur(coeur.L(32091))
         rien = False
         lister(surs, donnees)
         if moins_surs:
-            separateur('———  Moins sûr (le thème n\'est qu\'évoqué)  ———')
+            separateur(coeur.L(32092))
             lister(moins_surs, donnees)
         if resume_seul and plus:
-            separateur('———  Seulement dans le résumé  ———')
+            separateur(coeur.L(32093))
             lister(resume_seul, donnees)
         elif resume_seul:
             n = len(resume_seul)
             xbmcplugin.addDirectoryItem(HANDLE, lien(action='resultats', q=phrase, quoi=quoi, plus='1'), xbmcgui.ListItem(
-                label='Voir aussi %d %s où le mot n\'est que dans le résumé' % (n, ('série' if sorte == 'tvshow' else 'film') + ('s' if n > 1 else ''))),
+                label=(coeur.L(32096) if sorte == 'tvshow' and n > 1
+                       else coeur.L(32097) if sorte == 'tvshow'
+                       else coeur.L(32094) if n > 1
+                       else coeur.L(32095)) % n),
                 isFolder=True)
     if rien:
-        xbmcgui.Dialog().notification(coeur.NOM, 'Rien trouvé pour « %s »' % phrase)
+        xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32084) % phrase)
     # « Trier ce thème » est dans le menu Options (Estuary Perso), demandé le 28/11 : plus en bas de liste.
     xbmcplugin.addDirectoryItem(HANDLE, lien(action='classique'),
-                                xbmcgui.ListItem(label='Recherche Kodi classique (titres seulement)'), isFolder=True)
+                                xbmcgui.ListItem(label=coeur.L(32075)), isFolder=True)
     fin()
 
 
@@ -377,7 +380,7 @@ def page_esprit(movieid):
     cible = next((f for f in fiches if f.sorte == 'movie' and f.id == movieid), None)
     proches = recherche.meme_esprit(cible, fiches) if cible else []
     if not proches:
-        xbmcgui.Dialog().notification(coeur.NOM, 'Pas assez d\'indices pour trouver des films proches')
+        xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32088))
     lister(proches, donnees)
     fin()
 
@@ -444,36 +447,36 @@ def page_organiser(deja_fini=False):
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     dialogue = xbmcgui.Dialog()
     if xbmc.getSkinDir() != coeur.SKIN_PERSO:
-        dialogue.ok(coeur.NOM, 'L\'organisation de l\'accueil ne marche qu\'avec l\'habillage « Estuary Perso ».')
+        dialogue.ok(coeur.NOM, coeur.L(32144))
         return
     ordre = coeur.ordre_accueil()
     depart = list(ordre)
     while True:
         options = ['%s. %s' % (i + 1, coeur.NOMS_LIGNES[c]) for i, c in enumerate(ordre)]
-        options += ['>> Enregistrer et recharger l\'accueil', '>> Remettre l\'ordre d\'origine', '>> Quitter sans rien changer',
-                    '>> Molette de la souris : %s' % ('INTELLIGENTE (cliquer pour revenir à la normale)'
-                                                     if coeur.molette_active() else 'normale (cliquer pour la rendre intelligente)')]
-        n = dialogue.select('Organiser mon accueil (choisis une ligne)', options)
+        options += [coeur.L(32131), coeur.L(32132), coeur.L(32133),
+                    coeur.L(32134) % (coeur.L(32135)
+                                                     if coeur.molette_active() else coeur.L(32136))]
+        n = dialogue.select(coeur.L(32130), options)
         if n < 0 or n == len(ordre) + 2:
             return
         if n == len(ordre) + 3:
             allumer = not coeur.molette_active()
             coeur.regler_molette(allumer)
-            dialogue.notification(coeur.NOM, 'Molette intelligente allumée' if allumer else 'Molette normale')
+            dialogue.notification(coeur.NOM, coeur.L(32137) if allumer else coeur.L(32138))
             continue
         if n == len(ordre):
             break
         if n == len(ordre) + 1:
             ordre = list(coeur.ACCUEIL_ORIGINE)
             continue
-        action = dialogue.select(coeur.NOMS_LIGNES[ordre[n]], ['Monter', 'Descendre',
-                                 'Remplacer par une autre ligne', 'Vider cet emplacement'])
+        action = dialogue.select(coeur.NOMS_LIGNES[ordre[n]], [coeur.L(32139), coeur.L(32140),
+                                 coeur.L(32141), coeur.L(32142)])
         if action == 0 and n > 0:
             ordre[n - 1], ordre[n] = ordre[n], ordre[n - 1]
         elif action == 1 and n < len(ordre) - 1:
             ordre[n + 1], ordre[n] = ordre[n], ordre[n + 1]
         elif action == 2:
-            k = dialogue.select('Mettre quelle ligne ici ?', [nom for _, nom in coeur.LIGNES])
+            k = dialogue.select(coeur.L(32143), [nom for _, nom in coeur.LIGNES])
             if k >= 0:
                 ordre[n] = coeur.LIGNES[k][0]
         elif action == 3:
@@ -495,29 +498,30 @@ def page_series():
     while True:
         r = suite.reglages()
         ffmpeg = scan.trouver_ffmpeg(r.get('ffmpeg', ''))
-        options = ['Enchaîner l\'épisode suivant (et la saison suivante) : %s' % ('OUI' if r['enchainer'] else 'non'),
-                   'Minuterie de sommeil : %s' % noms.get(r['minuterie'], 'Jamais'),
-                   'Scan du son (trouve intro et générique) : %s — %s'
+        options = [coeur.L(32160) % ('OUI' if r['enchainer'] else 'non'),
+                   coeur.L(32161) % noms.get(r['minuterie'], coeur.L(32162)),
+                   coeur.L(32169)
                    % ('OUI' if r.get('scan', True) else 'non', scan.texte_etat()),
-                   'Où est ffmpeg : %s' % (ffmpeg or 'introuvable (cliquer pour le montrer)'),
-                   'Réglage par série (si le scan se trompe ou ne trouve rien)...',
-                   'Sans scan ni réglage : la fenêtre s\'ouvre %d s avant la fin' % r['avance'],
-                   '>> Fermer']
-        n = dialogue.select('Séries', options)
-        if n < 0 or n == 6:
+                   coeur.L(32170) % (ffmpeg or coeur.L(32171)),
+                   coeur.L(32173),
+                   coeur.L(32174) % (r.get('partage') or coeur.L(32175)),
+                   coeur.L(32181) % r['avance'],
+                   coeur.L(32182)]
+        n = dialogue.select(coeur.L(32021), options)
+        if n < 0 or n == 7:
             return
         if n == 0:
             suite.ecrire_reglages(enchainer=not r['enchainer'])
         elif n == 1:
             cles = [c for c, _ in suite.MINUTERIES]
-            k = dialogue.select('Arrêter la série...', [nom for _, nom in suite.MINUTERIES],
+            k = dialogue.select(coeur.L(32185), [nom for _, nom in suite.MINUTERIES],
                                 preselect=cles.index(r['minuterie']) if r['minuterie'] in cles else 0)
             if k >= 0:
                 suite.ecrire_reglages(minuterie=cles[k])
         elif n == 2:
             suite.ecrire_reglages(scan=not r.get('scan', True))
         elif n == 3:
-            choix = dialogue.browse(1, 'Montre-moi ffmpeg.exe (dans le dossier bin)', 'files', '.exe')
+            choix = dialogue.browse(1, coeur.L(32172), 'files', '.exe')
             if choix:
                 import generique
                 raison = generique.ffmpeg_sait_faire(choix)
@@ -525,12 +529,25 @@ def page_series():
                     dialogue.ok(coeur.NOM, raison)
                 else:
                     suite.ecrire_reglages(ffmpeg=choix)
-                    dialogue.notification(coeur.NOM, 'ffmpeg trouvé : le scan démarre quand rien ne joue')
+                    dialogue.notification(coeur.NOM, coeur.L(32281))
         elif n == 4:
             reglage_par_serie(dialogue)
         elif n == 5:
-            k = dialogue.select('Ouvrir la fenêtre combien de secondes avant la fin ?',
-                                ['%d secondes' % a for a in suite.AVANCES],
+            geste = dialogue.select(coeur.L(32176),
+                                    [coeur.L(32177),
+                                     coeur.L(32178)])
+            if geste == 1:
+                suite.ecrire_reglages(partage='')
+            elif geste == 0:
+                chemin = dialogue.browse(0, coeur.L(32179), 'files',
+                                         defaultt=r.get('partage') or '')
+                if chemin:
+                    suite.ecrire_reglages(partage=chemin)
+                    if scan.recevoir(chemin):
+                        dialogue.notification(coeur.NOM, coeur.L(32180))
+        elif n == 6:
+            k = dialogue.select(coeur.L(32183),
+                                [coeur.L(32184) % a for a in suite.AVANCES],
                                 preselect=suite.AVANCES.index(r['avance']) if r['avance'] in suite.AVANCES else 0)
             if k >= 0:
                 suite.ecrire_reglages(avance=suite.AVANCES[k])
@@ -545,7 +562,7 @@ def reglage_par_serie(dialogue):
                     key=lambda x: x.get('title', '').lower())
     if not series:
         return
-    k = dialogue.select('Quelle série ?', [x.get('title', '') for x in series])
+    k = dialogue.select(coeur.L(32186), [x.get('title', '') for x in series])
     if k < 0:
         return
     serie = series[k]
@@ -553,7 +570,7 @@ def reglage_par_serie(dialogue):
     eps = (coeur.rpc('VideoLibrary.GetEpisodes', {'tvshowid': serie['tvshowid'], 'properties': ['file']})
            or {}).get('episodes', [])
     fichiers = [e['file'] for e in eps if e.get('file')]
-    noms_intro = {'passer': 'toujours la passer', None: 'me demander (à chaque nouvelle saison)'}
+    noms_intro = {'passer': coeur.L(32188), None: coeur.L(32189)}
     while True:
         r = suite.reglages()
         trouves = sum(1 for f in fichiers if scan.resultat(f).get('fin') is not None)
@@ -564,19 +581,19 @@ def reglage_par_serie(dialogue):
                          if k.startswith(cle + ':s') and v == 'regarder')
         texte_intro = noms_intro.get(choix_intro)
         if choix_intro != 'passer' and gardees:
-            texte_intro = 'gardée pour la saison %s, sinon me demander' % ', '.join(str(x) for x in gardees)
-        options = ['Intro : %s  (trouvée par le scan dans %d/%d épisodes)'
+            texte_intro = coeur.L(32190) % ', '.join(str(x) for x in gardees)
+        options = [coeur.L(32187)
                    % (texte_intro, intros, len(fichiers)),
-                   'Générique de fin : %s' % ('%d s avant la fin, toujours' % actuel if actuel else
-                                              'le scan (trouvé dans %d/%d épisodes)' % (trouves, len(fichiers))),
-                   'Réécouter cette série (effacer son scan)',
-                   '>> Retour']
+                   coeur.L(32192) % (coeur.L(32193) % actuel if actuel else
+                                              coeur.L(32194) % (trouves, len(fichiers))),
+                   coeur.L(32197),
+                   coeur.L(32199)]
         n = dialogue.select(serie.get('title', ''), options)
         if n < 0 or n == 3:
             return
         if n == 0:
             cles = ['passer', None]
-            m = dialogue.select('L\'intro de %s' % serie.get('title', ''), [noms_intro[c] for c in cles],
+            m = dialogue.select(coeur.L(32191) % serie.get('title', ''), [noms_intro[c] for c in cles],
                                 preselect=0 if choix_intro == 'passer' else 1)
             if m >= 0:
                 # « me demander » efface aussi les saisons gardées : on repart de zéro pour cette série
@@ -587,9 +604,9 @@ def reglage_par_serie(dialogue):
                 suite.ecrire_reglages(intro_series=tout)
         elif n == 1:
             secondes = [20, 30, 40, 60, 90, 120, 180]
-            m = dialogue.select('Le générique de fin de %s' % serie.get('title', ''),
-                                ['Le scan du son (sinon le réglage général)'] +
-                                ['%d s avant la fin, toujours' % x for x in secondes],
+            m = dialogue.select(coeur.L(32195) % serie.get('title', ''),
+                                [coeur.L(32196)] +
+                                [coeur.L(32193) % x for x in secondes],
                                 preselect=secondes.index(actuel) + 1 if actuel in secondes else 0)
             if m >= 0:
                 tout = dict(r.get('avance_series') or {})
@@ -600,7 +617,7 @@ def reglage_par_serie(dialogue):
                 suite.ecrire_reglages(avance_series=tout)
         elif n == 2:
             scan.oublier_serie(fichiers)
-            dialogue.notification(coeur.NOM, '%s sera réécoutée au prochain scan' % serie.get('title', ''))
+            dialogue.notification(coeur.NOM, coeur.L(32198) % serie.get('title', ''))
 
 
 def page_scenes_cachees():
@@ -613,8 +630,8 @@ def page_scenes_cachees():
         if not v:
             continue
         combien = len(v['scenes'])
-        ligne_film(film, donnees, libelle='%s   —   %d scène%s cachée%s'
-                   % (coeur.etiquette(film, donnees), combien, 's' if combien > 1 else '', 's' if combien > 1 else ''))
+        ligne_film(film, donnees, libelle=(coeur.L(32246) if combien > 1 else coeur.L(32247))
+                   % (coeur.etiquette(film, donnees), combien))
     fin()
 
 
@@ -631,7 +648,7 @@ def page_univers():
     donnees = coeur.charger()
     crees = univers.creer_automatiques(bibliotheque, donnees)
     if crees:
-        dialogue.ok(coeur.NOM, 'Univers créés depuis ta vidéothèque :\n' + '\n'.join(crees))
+        dialogue.ok(coeur.NOM, coeur.L(32244) + '\n' + '\n'.join(crees))
     while True:
         donnees = coeur.charger()
         r = suite.reglages(donnees)
@@ -639,15 +656,15 @@ def page_univers():
         proposes = univers.propositions(bibliotheque, donnees)
         import scan
         avec_scenes = sum(1 for v in scan.resultats().values() if v.get('film') and v.get('scenes'))
-        options = ['À la fin d\'un film, proposer le suivant de sa saga ou de son univers : %s'
+        options = [coeur.L(32230)
                    % ('OUI' if r.get('films', True) else 'non'),
-                   'Scènes cachées (bouton « Passer le générique ») : %s — %d films repérés'
+                   coeur.L(32231)
                    % ('OUI' if r.get('scenes', True) else 'non', avec_scenes),
-                   'Voir les films à scènes cachées']
-        options += ['%s  —  %d films' % (u.get('nom', cle), len(u.get('films') or [])) for cle, u in existants]
-        options += ['+ Créer : %s  (%d films trouvés chez toi)' % (nom, len(ids)) for _, nom, ids in proposes]
-        options += ['>> Fermer']
-        n = dialogue.select('Films qui se suivent', options)
+                   coeur.L(32232)]
+        options += [coeur.L(32233) % (u.get('nom', cle), len(u.get('films') or [])) for cle, u in existants]
+        options += [coeur.L(32234) % (nom, len(ids)) for _, nom, ids in proposes]
+        options += [coeur.L(32182)]
+        n = dialogue.select(coeur.L(32242), options)
         if n < 0 or n == len(options) - 1:
             return
         if n == 0:
@@ -676,14 +693,14 @@ def retoucher_univers(dialogue, cle, noms, bibliotheque):
         if not u:
             return
         ids = list(u.get('films') or [])
-        options = ['%2d. %s' % (k + 1, noms.get(i, 'film retiré de la vidéothèque (%s)' % i))
+        options = ['%2d. %s' % (k + 1, noms.get(i, coeur.L(32243) % i))
                    for k, i in enumerate(ids)]
-        options += ['+ Ajouter un film...', '- Supprimer cet univers', '>> Retour']
+        options += [coeur.L(32235), coeur.L(32236), coeur.L(32199)]
         n = dialogue.select(u.get('nom', cle), options)
         if n < 0 or n == len(ids) + 2:
             return
         if n == len(ids):
-            clavier = xbmc.Keyboard('', 'Le titre (ou un bout) du film à ajouter')
+            clavier = xbmc.Keyboard('', coeur.L(32237))
             clavier.doModal()
             if not clavier.isConfirmed() or not clavier.getText().strip():
                 continue
@@ -691,14 +708,14 @@ def retoucher_univers(dialogue, cle, noms, bibliotheque):
             trouves = [f for f in bibliotheque
                        if bout in univers.norm(f.get('title', '')) and int(f['movieid']) not in ids]
             if not trouves:
-                dialogue.notification(coeur.NOM, 'Aucun film de la vidéothèque ne porte ce nom')
+                dialogue.notification(coeur.NOM, coeur.L(32238))
                 continue
-            k = dialogue.select('Ajouter lequel ? (il ira en dernier, à déplacer ensuite)',
+            k = dialogue.select(coeur.L(32239),
                                 [noms[int(f['movieid'])] for f in trouves])
             if k >= 0:
                 ids.append(int(trouves[k]['movieid']))
         elif n == len(ids) + 1:
-            if dialogue.yesno(coeur.NOM, 'Supprimer « %s » ? (les films restent dans la vidéothèque)' % u.get('nom', cle)):
+            if dialogue.yesno(coeur.NOM, coeur.L(32240) % u.get('nom', cle)):
                 tout = dict(donnees.get('univers') or {})
                 tout.pop(cle, None)
                 donnees['univers'] = tout
@@ -706,7 +723,7 @@ def retoucher_univers(dialogue, cle, noms, bibliotheque):
                 return
             continue
         else:
-            geste = dialogue.select(noms.get(ids[n], str(ids[n])), ['Monter', 'Descendre', 'Retirer de cet univers'])
+            geste = dialogue.select(noms.get(ids[n], str(ids[n])), [coeur.L(32139), coeur.L(32140), coeur.L(32241)])
             if geste == 0 and n > 0:
                 ids[n - 1], ids[n] = ids[n], ids[n - 1]
             elif geste == 1 and n < len(ids) - 1:
@@ -763,7 +780,7 @@ def page_encours(movieid):
         coeur.rpc('Player.Open', {'item': {'movieid': movieid}, 'options': {'resume': False}})
     elif choix == 'retirer':
         if coeur.marquer_fini(movieid):
-            xbmcgui.Dialog().notification(coeur.NOM, 'Retiré des films en cours')
+            xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32063))
 
 
 def page_nettoyer():
@@ -772,18 +789,18 @@ def page_nettoyer():
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
     films = coeur.films_en_cours()
     if not films:
-        xbmcgui.Dialog().notification(coeur.NOM, 'Aucun film en cours')
+        xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32067))
         return
     lignes = []
     for f in films:
         r = f.get('resume') or {}
-        lignes.append('%s (%s)  -  arrêté à %s min' % (f.get('title', ''), f.get('year', ''),
+        lignes.append(coeur.L(32291) % (f.get('title', ''), f.get('year', ''),
                                                      int((r.get('position') or 0) // 60)))
-    coches = xbmcgui.Dialog().multiselect('Retirer des films en cours (marquer comme vus)', lignes)
+    coches = xbmcgui.Dialog().multiselect(coeur.L(32064), lignes)
     if not coches:
         return
     retires = sum(1 for i in coches if coeur.marquer_fini(films[i]['movieid']))
-    xbmcgui.Dialog().notification(coeur.NOM, '%s film(s) retiré(s) des films en cours' % retires)
+    xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32065) % retires)
 
 
 def page_fiche(movieid):

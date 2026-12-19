@@ -19,6 +19,12 @@ import xbmcgui
 import xbmcvfs
 
 ADDON = xbmcaddon.Addon()
+
+
+def L(num):
+    """Texte traduit (resources/language/.../strings.po). Le français est la langue d'origine."""
+    return ADDON.getLocalizedString(num)
+
 ADDON_ID = ADDON.getAddonInfo('id')
 NOM = ADDON.getAddonInfo('name')
 DOSSIER = xbmcvfs.translatePath(ADDON.getAddonInfo('profile'))
@@ -36,11 +42,11 @@ FORMAT_DATE = '%Y-%m-%d %H:%M'
 # (generer_accueil.py) : si on en change un, on change l'autre.
 SKIN_PERSO = 'skin.estuary.perso'
 NB_EMPLACEMENTS = 10
-LIGNES = [('categories', 'Catégories'), ('encours', 'Films en cours'),
-          ('recents', 'Films ajoutés récemment'), ('nonvus', 'Films non vus'),
-          ('aleatoire', 'Films aléatoires'), ('historique', 'Historique'),
-          ('notes', 'Mes mieux notés'), ('genres', 'Genres'), ('sagas', 'Sagas'),
-          ('vide', '(emplacement vide)')]
+LIGNES = [('categories', L(32018)), ('encours', L(32010)),
+          ('recents', L(32011)), ('nonvus', L(32012)),
+          ('aleatoire', L(32013)), ('historique', L(32015)),
+          ('notes', L(32014)), ('genres', L(32016)), ('sagas', L(32017)),
+          ('vide', L(32019))]
 NOMS_LIGNES = dict(LIGNES)
 ACCUEIL_ORIGINE = ['categories', 'encours', 'recents', 'nonvus', 'aleatoire',
                    'historique', 'genres', 'sagas', 'vide', 'vide']
@@ -63,17 +69,17 @@ def ecrire_accueil(ordre):
 # ------------------------------------------------- ligne Catégories et menu de gauche dans l'ordre choisi (28/11)
 # Cases à nous dans la ligne Catégories (avant : ajoutées par l'habillage, toujours en tête)
 CASES_MES_FILMS = [
-    ('mf_historique', 'Historique', 'plugin://plugin.video.mesfilms/?action=historique', 'mesfilms/historique.png'),
+    ('mf_historique', L(32015), 'plugin://plugin.video.mesfilms/?action=historique', 'mesfilms/historique.png'),
     ('mf_mesfilms', 'Mes Films', 'plugin://plugin.video.mesfilms/', 'mesfilms/mesfilms.png'),
-    ('mf_organiser', 'Organiser l\'accueil', 'plugin://plugin.video.mesfilms/?action=organiser', 'mesfilms/organiser.png'),
+    ('mf_organiser', L(32033), 'plugin://plugin.video.mesfilms/?action=organiser', 'mesfilms/organiser.png'),
 ]
 # Menu de gauche d'Estuary : identifiants et noms (ordre d'origine ; patch_menu.py le mesure dans l'habillage)
-MENU = [('movies', 'Films'), ('tvshows', 'Séries'), ('music', 'Musique'), ('disc', 'Disque'),
-        ('musicvideos', 'Clips'), ('livetv', 'TV'), ('radio', 'Radio'), ('games', 'Jeux'),
-        ('addons', 'Extensions'), ('pictures', 'Images'), ('video', 'Vidéos'), ('favorites', 'Favoris'),
-        ('weather', 'Météo'),
+MENU = [('movies', L(32020)), ('tvshows', L(32021)), ('music', L(32022)), ('disc', L(32024)),
+        ('musicvideos', L(32023)), ('livetv', 'TV'), ('radio', L(32026)), ('games', L(32027)),
+        ('addons', L(32028)), ('pictures', L(32029)), ('video', L(32030)), ('favorites', L(32031)),
+        ('weather', L(32032)),
         # 28/11 22h41 : les nôtres, absents d'origine, à ajouter depuis le tableau (+ Ajouter)
-        ('mf_historique', 'Historique'), ('mf_mesfilms', 'Mes Films'), ('mf_organiser', 'Organiser l\'accueil')]
+        ('mf_historique', L(32015)), ('mf_mesfilms', 'Mes Films'), ('mf_organiser', L(32033))]
 MENU_ORIGINE = 13
 NOMS_MENU = dict(MENU)
 
@@ -139,7 +145,7 @@ def rpc(methode, params=None):
     if methode.endswith('.SetMovieDetails'):
         liste_recherche_perimee()           # note, categorie, fini... : la liste de recherche est a refaire
     if 'error' in reponse:
-        journal('Kodi refuse %s : %s' % (methode, reponse['error']))
+        journal(L(32290) % (methode, reponse['error']))
         return None
     return reponse.get('result')
 
@@ -397,7 +403,7 @@ def etiquette(film, donnees):
     if vus == 1:
         extras.append('vu')
     elif vus > 1:
-        extras.append('vu %sx' % vus)
+        extras.append(L(32057) % vus)
     if commentaire(donnees, film.get('movieid')):
         extras.append('commentaire')
     return titre + ('   [' + ' - '.join(extras) + ']' if extras else '')
@@ -412,7 +418,7 @@ def ouvrir_fiche(movieid):
     while True:
         film = un_film(movieid)
         if not film:
-            dialogue.notification(NOM, 'Film introuvable dans la bibliothèque')
+            dialogue.notification(NOM, L(32066))
             return change
         film['movieid'] = int(movieid)
         donnees = charger()
@@ -422,16 +428,16 @@ def ouvrir_fiche(movieid):
         nb_vus = len(visionnages(donnees, movieid))
 
         choix = [
-            ('lire', 'Lire le film'),
-            ('note', 'Ma note : %s' % ('%s/10' % film['userrating'] if film.get('userrating') else 'aucune')),
-            ('texte', 'Mon commentaire : %s' % (texte[:50] + ('...' if len(texte) > 50 else '') if texte else 'aucun')),
+            ('lire', L(32040)),
+            ('note', L(32041) % ('%s/10' % film['userrating'] if film.get('userrating') else 'aucune')),
+            ('texte', L(32044) % (texte[:50] + ('...' if len(texte) > 50 else '') if texte else 'aucun')),
         ]
         if texte:
-            choix.append(('relire', 'Relire mon commentaire en entier'))
+            choix.append(('relire', L(32046)))
         choix += [
-            ('esprit', 'Dans le même esprit...'),
-            ('cats', 'Mes catégories : %s' % (', '.join(cats) if cats else 'aucune')),
-            ('vus', 'Mes visionnages (%s)' % nb_vus),
+            ('esprit', L(32087)),
+            ('cats', L(32047) % (', '.join(cats) if cats else 'aucune')),
+            ('vus', L(32052) % nb_vus),
             ('fermer', 'Fermer'),
         ]
         titre = film.get('title', '')
@@ -448,13 +454,13 @@ def ouvrir_fiche(movieid):
 
         if action == 'note':
             actuelle = int(film.get('userrating') or 0)
-            options = ['Aucune note'] + ['%s/10' % n for n in range(1, 11)]
-            n = dialogue.select('Ma note pour %s' % film.get('title', ''), options, preselect=actuelle)
+            options = [L(32043)] + ['%s/10' % n for n in range(1, 11)]
+            n = dialogue.select(L(32042) % film.get('title', ''), options, preselect=actuelle)
             if n >= 0 and n != actuelle:
                 change = ecrire_note(movieid, n) or change
 
         elif action == 'texte':
-            clavier = xbmc.Keyboard(texte, 'Mon commentaire (laisser vide pour effacer)')
+            clavier = xbmc.Keyboard(texte, L(32045))
             clavier.doModal()
             if clavier.isConfirmed():
                 ecrire_commentaire(movieid, clavier.getText(), film)
@@ -483,14 +489,14 @@ def choisir_categories(film):
     for c in actuelles:
         if c not in existantes:
             existantes.append(c)
-    options = ['+ Créer une nouvelle catégorie'] + existantes
+    options = [L(32049)] + existantes
     deja = [i + 1 for i, c in enumerate(existantes) if c in actuelles]
-    choisis = dialogue.multiselect('Catégories de %s' % film.get('title', ''), options, preselect=deja)
+    choisis = dialogue.multiselect(L(32048) % film.get('title', ''), options, preselect=deja)
     if choisis is None:
         return False
     nouvelles = [existantes[i - 1] for i in choisis if i > 0]
     if 0 in choisis:
-        clavier = xbmc.Keyboard('', 'Nom de la nouvelle catégorie')
+        clavier = xbmc.Keyboard('', L(32050))
         clavier.doModal()
         if clavier.isConfirmed():
             nom = clavier.getText().strip()
@@ -505,16 +511,16 @@ def montrer_visionnages(film, donnees):
     lignes = []
     for v in sorted(visionnages(donnees, film['movieid']), key=lambda v: v.get('debut', ''), reverse=True):
         if v.get('a_la_main'):
-            etat = 'retiré des films en cours (marqué vu à la main)'
+            etat = L(32062)
         elif v.get('termine'):
-            etat = 'vu en entier'
+            etat = L(32058)
         else:
-            etat = 'arrêté après %s min' % v.get('minutes', 0)
+            etat = L(32060) % v.get('minutes', 0)
         lignes.append('%s  -  %s' % (date_lisible(v.get('debut')), etat))
     if not lignes:
-        lignes.append('Aucun visionnage noté par Mes Films pour l\'instant.')
+        lignes.append(L(32054))
     if film.get('playcount'):
         lignes.append('')
-        lignes.append('Selon Kodi : vu %s fois, dernière fois le %s' % (
+        lignes.append(L(32056) % (
             film['playcount'], date_lisible(film.get('lastplayed'))))
-    xbmcgui.Dialog().textviewer('Mes visionnages : %s' % film.get('title', ''), '\n'.join(lignes))
+    xbmcgui.Dialog().textviewer(L(32053) % film.get('title', ''), '\n'.join(lignes))

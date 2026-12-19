@@ -12,6 +12,7 @@ mots-cles du site de films) : tout ce que cherchait deja la recherche de la 0.1,
 import math
 
 from coeur import plat
+import coeur
 from themes import THEMES, FAMILLES, ANGLAIS
 
 
@@ -141,18 +142,18 @@ class Fiche(object):
             resume += [m for m in a['resume'] if m not in resume]
         morceaux = []
         if cles:
-            morceaux.append('%d mot%s-clé%s sur le thème' % (cles, 's' if cles > 1 else '', 's' if cles > 1 else ''))
+            morceaux.append((coeur.L(32098) if cles > 1 else coeur.L(32099)) % cles)
         if titre:
-            morceaux.append('dans le titre')
+            morceaux.append(coeur.L(32100))
         if comm:
-            morceaux.append('dans ton commentaire')
+            morceaux.append(coeur.L(32101))
         if real:
-            morceaux.append('réalisateur')
+            morceaux.append(coeur.L(32298))
         if resume:
-            dans = 'résumé : « %s »' % ', '.join(resume[:3])
-            morceaux.append(dans if morceaux else 'seulement dans le ' + dans)
+            dans = coeur.L(32103) % ', '.join(resume[:3])
+            morceaux.append(dans if morceaux else coeur.L(32102) + dans)
         if genre and not morceaux:
-            morceaux.append('seulement par son genre')
+            morceaux.append(coeur.L(32104))
         return ' - '.join(morceaux)
 
 

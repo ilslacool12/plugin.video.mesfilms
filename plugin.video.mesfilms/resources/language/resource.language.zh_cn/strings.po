@@ -1,0 +1,1049 @@
+# Mes Films — généré par generer_po.py (ne pas éditer à la main)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh\n"
+
+msgctxt "#32001"
+msgid "All my movies"
+msgstr "我的全部电影"
+
+msgctxt "#32002"
+msgid "History (what I've watched)"
+msgstr "历史记录（我看过的）"
+
+msgctxt "#32003"
+msgid "My categories"
+msgstr "我的分类"
+
+msgctxt "#32004"
+msgid "My ratings and comments"
+msgstr "我的评分和评论"
+
+msgctxt "#32005"
+msgid "Search by keyword"
+msgstr "按关键词搜索"
+
+msgctxt "#32006"
+msgid "Organise my home screen"
+msgstr "整理我的主屏幕"
+
+msgctxt "#32007"
+msgid "TV shows: next episode and sleep timer"
+msgstr "剧集：下一集和睡眠定时器"
+
+msgctxt "#32008"
+msgid "Movies that follow on: sagas and universes"
+msgstr "连续观看的电影：系列和宇宙"
+
+msgctxt "#32009"
+msgid "Drag tester (mouse)"
+msgstr "拖动测试（鼠标）"
+
+msgctxt "#32010"
+msgid "Movies in progress"
+msgstr "观看中的电影"
+
+msgctxt "#32011"
+msgid "Recently added movies"
+msgstr "最近添加的电影"
+
+msgctxt "#32012"
+msgid "Unwatched movies"
+msgstr "未看过的电影"
+
+msgctxt "#32013"
+msgid "Random movies"
+msgstr "随机电影"
+
+msgctxt "#32014"
+msgid "My top rated"
+msgstr "我评分最高的"
+
+msgctxt "#32015"
+msgid "History"
+msgstr "历史记录"
+
+msgctxt "#32016"
+msgid "Genres"
+msgstr "类型"
+
+msgctxt "#32017"
+msgid "Sagas"
+msgstr "系列"
+
+msgctxt "#32018"
+msgid "Categories"
+msgstr "分类"
+
+msgctxt "#32019"
+msgid "(empty slot)"
+msgstr "（空位）"
+
+msgctxt "#32020"
+msgid "Movies"
+msgstr "电影"
+
+msgctxt "#32021"
+msgid "TV shows"
+msgstr "剧集"
+
+msgctxt "#32022"
+msgid "Music"
+msgstr "音乐"
+
+msgctxt "#32023"
+msgid "Music videos"
+msgstr "音乐视频"
+
+msgctxt "#32024"
+msgid "Disc"
+msgstr "光盘"
+
+msgctxt "#32025"
+msgid "Live TV"
+msgstr "直播电视"
+
+msgctxt "#32026"
+msgid "Radio"
+msgstr "广播"
+
+msgctxt "#32027"
+msgid "Games"
+msgstr "游戏"
+
+msgctxt "#32028"
+msgid "Add-ons"
+msgstr "插件"
+
+msgctxt "#32029"
+msgid "Pictures"
+msgstr "图片"
+
+msgctxt "#32030"
+msgid "Videos"
+msgstr "视频"
+
+msgctxt "#32031"
+msgid "Favourites"
+msgstr "收藏夹"
+
+msgctxt "#32032"
+msgid "Weather"
+msgstr "天气"
+
+msgctxt "#32033"
+msgid "Home screen organiser"
+msgstr "整理主屏幕"
+
+msgctxt "#32040"
+msgid "Play the movie"
+msgstr "播放电影"
+
+msgctxt "#32041"
+msgid "My rating: %s"
+msgstr "我的评分：%s"
+
+msgctxt "#32042"
+msgid "My rating for %s"
+msgstr "我给%s的评分"
+
+msgctxt "#32043"
+msgid "No rating"
+msgstr "没有评分"
+
+msgctxt "#32044"
+msgid "My comment: %s"
+msgstr "我的评论：%s"
+
+msgctxt "#32045"
+msgid "My comment (leave empty to erase)"
+msgstr "我的评论（留空即删除）"
+
+msgctxt "#32046"
+msgid "Read my whole comment"
+msgstr "查看我的完整评论"
+
+msgctxt "#32047"
+msgid "My categories: %s"
+msgstr "我的分类：%s"
+
+msgctxt "#32048"
+msgid "Categories for %s"
+msgstr "%s的分类"
+
+msgctxt "#32049"
+msgid "+ Create a new category"
+msgstr "+ 新建分类"
+
+msgctxt "#32050"
+msgid "Name of the new category"
+msgstr "新分类的名称"
+
+msgctxt "#32051"
+msgid "No categories yet: open a movie's details to create one"
+msgstr "暂无分类：打开电影详情来创建"
+
+msgctxt "#32052"
+msgid "My viewings (%s)"
+msgstr "我的观看记录（%s）"
+
+msgctxt "#32053"
+msgid "My viewings: %s"
+msgstr "我的观看记录：%s"
+
+msgctxt "#32054"
+msgid "Nothing recorded by Mes Films yet."
+msgstr "“我的电影”尚未记录任何观看。"
+
+msgctxt "#32055"
+msgid "Watched before Mes Films (last date known to Kodi)"
+msgstr "在“我的电影”之前看过（Kodi 记录的最后日期）"
+
+msgctxt "#32056"
+msgid "According to Kodi: watched %s times, last on %s"
+msgstr "根据 Kodi：看过%s次，最后一次在%s"
+
+msgctxt "#32057"
+msgid "watched %sx"
+msgstr "看过%s次"
+
+msgctxt "#32058"
+msgid "watched to the end"
+msgstr "看完整部"
+
+msgctxt "#32059"
+msgid "stopped at %s min"
+msgstr "停在%s分钟"
+
+msgctxt "#32060"
+msgid "stopped after %s min"
+msgstr "%s分钟后停止"
+
+msgctxt "#32061"
+msgid "removed by hand"
+msgstr "手动移除"
+
+msgctxt "#32062"
+msgid "removed from movies in progress (marked watched by hand)"
+msgstr "从观看中移除（手动标记为已看）"
+
+msgctxt "#32063"
+msgid "Removed from movies in progress"
+msgstr "已从观看中移除"
+
+msgctxt "#32064"
+msgid "Remove movies in progress (mark as watched)"
+msgstr "移除观看中的电影（标记为已看）"
+
+msgctxt "#32065"
+msgid "%s movies removed from movies in progress"
+msgstr "已移除%s部观看中的电影"
+
+msgctxt "#32066"
+msgid "Movie not found in the library"
+msgstr "在媒体库中找不到该电影"
+
+msgctxt "#32067"
+msgid "No movie in progress"
+msgstr "没有观看中的电影"
+
+msgctxt "#32068"
+msgid "Resuming at %s min in %s s"
+msgstr "%s秒后从第%s分钟继续"
+
+msgctxt "#32069"
+msgid "Stopped at %s min: your choice"
+msgstr "停在第%s分钟：由你选择"
+
+msgctxt "#32070"
+msgid "Search"
+msgstr "搜索"
+
+msgctxt "#32071"
+msgid "Search for a MOVIE"
+msgstr "搜索电影"
+
+msgctxt "#32072"
+msgid "Search for a TV SHOW"
+msgstr "搜索剧集"
+
+msgctxt "#32073"
+msgid "Search for a theme, a title... (e.g. fire, shark, heist)"
+msgstr "搜索主题或片名…（例如：火、鲨鱼、抢劫）"
+
+msgctxt "#32074"
+msgid ": a theme, a title... (e.g. fire, shark, heist)"
+msgstr "：主题或片名…（例如：火、鲨鱼、抢劫）"
+
+msgctxt "#32075"
+msgid "Classic Kodi search (titles only)"
+msgstr "Kodi 经典搜索（仅片名）"
+
+msgctxt "#32076"
+msgid "Searching for \"%s\"..."
+msgstr "正在搜索“%s”…"
+
+msgctxt "#32077"
+msgid "Searching actors and titles..."
+msgstr "正在搜索演员和片名…"
+
+msgctxt "#32078"
+msgid "Reading your Kodi library..."
+msgstr "正在读取你的 Kodi 媒体库…"
+
+msgctxt "#32079"
+msgid "Preparing %d movies and shows..."
+msgstr "正在准备%d部电影和剧集…"
+
+msgctxt "#32080"
+msgid "Preparing your movies: %d / %d"
+msgstr "正在准备你的电影：%d / %d"
+
+msgctxt "#32081"
+msgid "Saving the list for next time..."
+msgstr "正在保存列表供下次使用…"
+
+msgctxt "#32082"
+msgid "Re-reading your movie list..."
+msgstr "正在重新读取你的电影列表…"
+
+msgctxt "#32083"
+msgid "Search \"%s\" as it is"
+msgstr "按原样搜索“%s”"
+
+msgctxt "#32084"
+msgid "Nothing found for \"%s\""
+msgstr "未找到“%s”的结果"
+
+msgctxt "#32085"
+msgid "Nothing found for %s"
+msgstr "未找到%s的结果"
+
+msgctxt "#32086"
+msgid "\"%s\": you are looking for..."
+msgstr "“%s”：你在找…"
+
+msgctxt "#32087"
+msgid "In the same spirit..."
+msgstr "同类作品…"
+
+msgctxt "#32088"
+msgid "Not enough clues to find similar movies"
+msgstr "线索不足，无法找到类似电影"
+
+msgctxt "#32089"
+msgid "Everything is already there"
+msgstr "全部都在这里了"
+
+msgctxt "#32090"
+msgid "Done!"
+msgstr "完成！"
+
+msgctxt "#32091"
+msgid "———  TV shows  ———"
+msgstr "——— 剧集 ———"
+
+msgctxt "#32092"
+msgid "———  Less sure (the theme is only hinted)  ———"
+msgstr "——— 不太确定（主题仅被提及）———"
+
+msgctxt "#32093"
+msgid "———  Only in the plot  ———"
+msgstr "——— 仅出现在剧情简介中 ———"
+
+msgctxt "#32094"
+msgid "See also %d movies where the word is only in the plot"
+msgstr "另有%d部电影该词只出现在简介中"
+
+msgctxt "#32095"
+msgid "See also %d movie where the word is only in the plot"
+msgstr "另有%d部电影该词只出现在简介中"
+
+msgctxt "#32096"
+msgid "See also %d TV shows where the word is only in the plot"
+msgstr "另有%d部剧集该词只出现在简介中"
+
+msgctxt "#32097"
+msgid "See also %d TV show where the word is only in the plot"
+msgstr "另有%d部剧集该词只出现在简介中"
+
+msgctxt "#32098"
+msgid "%d theme keywords"
+msgstr "%d个主题关键词"
+
+msgctxt "#32099"
+msgid "%d theme keyword"
+msgstr "%d个主题关键词"
+
+msgctxt "#32100"
+msgid "in the title"
+msgstr "在片名中"
+
+msgctxt "#32101"
+msgid "in your comment"
+msgstr "在你的评论中"
+
+msgctxt "#32102"
+msgid "only in the "
+msgstr "仅在"
+
+msgctxt "#32103"
+msgid "plot: \"%s\""
+msgstr "剧情简介：“%s”"
+
+msgctxt "#32104"
+msgid "only by its genre"
+msgstr "仅凭类型"
+
+msgctxt "#32105"
+msgid "%s   (theme)"
+msgstr "%s（主题）"
+
+msgctxt "#32106"
+msgid "%s   (your category)"
+msgstr "%s（你的分类）"
+
+msgctxt "#32107"
+msgid "%s   (word, %d movies)"
+msgstr "%s（词语，%d部电影）"
+
+msgctxt "#32108"
+msgid "%s   (word, %d movie)"
+msgstr "%s（词语，%d部电影）"
+
+msgctxt "#32109"
+msgid "%s   (actor, %d movies)"
+msgstr "%s（演员，%d部电影）"
+
+msgctxt "#32110"
+msgid "%s   (actor, %d movie)"
+msgstr "%s（演员，%d部电影）"
+
+msgctxt "#32111"
+msgid "%s   (director, %d movies)"
+msgstr "%s（导演，%d部电影）"
+
+msgctxt "#32112"
+msgid "%s   (director, %d movie)"
+msgstr "%s（导演，%d部电影）"
+
+msgctxt "#32113"
+msgid "TV show"
+msgstr "剧集"
+
+msgctxt "#32114"
+msgid "title"
+msgstr "片名"
+
+msgctxt "#32115"
+msgid "   [TV show]"
+msgstr "［剧集］"
+
+msgctxt "#32120"
+msgid "Sort the theme \"%s\""
+msgstr "整理主题“%s”"
+
+msgctxt "#32121"
+msgid "Sort for \"%s\" saved"
+msgstr "“%s”的排序已保存"
+
+msgctxt "#32122"
+msgid "Move movies to the top of this theme"
+msgstr "将电影移到该主题顶部"
+
+msgctxt "#32123"
+msgid "Remove movies from this theme"
+msgstr "从该主题移除电影"
+
+msgctxt "#32124"
+msgid "Tick the movies to MOVE UP in \"%s\""
+msgstr "勾选要在“%s”中置顶的电影"
+
+msgctxt "#32125"
+msgid "Tick the movies to REMOVE from \"%s\""
+msgstr "勾选要从“%s”移除的电影"
+
+msgctxt "#32126"
+msgid "You unticked everything: restore all these movies?"
+msgstr "全部取消勾选：恢复这些电影吗？"
+
+msgctxt "#32127"
+msgid "Open a search first, then Options > Sort this theme"
+msgstr "请先打开搜索，再选 选项 > 整理该主题"
+
+msgctxt "#32130"
+msgid "Organise my home screen (pick a row)"
+msgstr "整理主屏幕（选择一行）"
+
+msgctxt "#32131"
+msgid ">> Save and reload the home screen"
+msgstr ">> 保存并重新加载主屏幕"
+
+msgctxt "#32132"
+msgid ">> Restore the original order"
+msgstr ">> 恢复原始顺序"
+
+msgctxt "#32133"
+msgid ">> Quit without changing anything"
+msgstr ">> 退出且不作更改"
+
+msgctxt "#32134"
+msgid ">> Mouse wheel: %s"
+msgstr ">> 鼠标滚轮：%s"
+
+msgctxt "#32135"
+msgid "SMART (click to go back to normal)"
+msgstr "智能（点击恢复普通）"
+
+msgctxt "#32136"
+msgid "normal (click to make it smart)"
+msgstr "普通（点击开启智能）"
+
+msgctxt "#32137"
+msgid "Smart wheel on"
+msgstr "智能滚轮已开启"
+
+msgctxt "#32138"
+msgid "Normal wheel"
+msgstr "普通滚轮"
+
+msgctxt "#32139"
+msgid "Move up"
+msgstr "上移"
+
+msgctxt "#32140"
+msgid "Move down"
+msgstr "下移"
+
+msgctxt "#32141"
+msgid "Replace with another row"
+msgstr "替换为其他行"
+
+msgctxt "#32142"
+msgid "Empty this slot"
+msgstr "清空此位置"
+
+msgctxt "#32143"
+msgid "Which row goes here?"
+msgstr "这里放哪一行？"
+
+msgctxt "#32144"
+msgid "Home screen organising only works with the \"Estuary Perso\" skin."
+msgstr "只有使用“Estuary Perso”皮肤才能整理主屏幕。"
+
+msgctxt "#32145"
+msgid "\"Movies\" stays: it carries all your rows"
+msgstr "“电影”保留：它承载你的所有行"
+
+msgctxt "#32146"
+msgid "It is full (%d at most)"
+msgstr "已满（最多%d个）"
+
+msgctxt "#32147"
+msgid "Add what?"
+msgstr "添加什么？"
+
+msgctxt "#32148"
+msgid "Rows"
+msgstr "行"
+
+msgctxt "#32149"
+msgid "Left menu"
+msgstr "左侧菜单"
+
+msgctxt "#32150"
+msgid "Done"
+msgstr "完成"
+
+msgctxt "#32151"
+msgid "Cancel"
+msgstr "取消"
+
+msgctxt "#32152"
+msgid "+ Add"
+msgstr "+ 添加"
+
+msgctxt "#32153"
+msgid "Settings"
+msgstr "设置"
+
+msgctxt "#32160"
+msgid "Chain the next episode (and next season): %s"
+msgstr "自动连播下一集（及下一季）：%s"
+
+msgctxt "#32161"
+msgid "Sleep timer: %s"
+msgstr "睡眠定时器：%s"
+
+msgctxt "#32162"
+msgid "Never"
+msgstr "从不"
+
+msgctxt "#32163"
+msgid "After 1 episode"
+msgstr "1集后"
+
+msgctxt "#32164"
+msgid "After 2 episodes"
+msgstr "2集后"
+
+msgctxt "#32165"
+msgid "After 3 episodes"
+msgstr "3集后"
+
+msgctxt "#32166"
+msgid "After 30 minutes"
+msgstr "30分钟后"
+
+msgctxt "#32167"
+msgid "After 1 hour"
+msgstr "1小时后"
+
+msgctxt "#32168"
+msgid "After 2 hours"
+msgstr "2小时后"
+
+msgctxt "#32169"
+msgid "Sound scan (finds intro and credits): %s — %s"
+msgstr "声音扫描（查找片头和片尾）：%s — %s"
+
+msgctxt "#32170"
+msgid "Where is ffmpeg: %s"
+msgstr "ffmpeg 在哪里：%s"
+
+msgctxt "#32171"
+msgid "not found (click to point at it)"
+msgstr "未找到（点击指定）"
+
+msgctxt "#32172"
+msgid "Show me ffmpeg.exe (in the bin folder)"
+msgstr "请指定 ffmpeg.exe（在 bin 文件夹中）"
+
+msgctxt "#32173"
+msgid "Per-show setting (if the scan is wrong or finds nothing)..."
+msgstr "按剧集设置（扫描出错或无结果时）…"
+
+msgctxt "#32174"
+msgid "Shared folder PC <-> Raspberry (scan results): %s"
+msgstr "PC 与树莓派共享文件夹(扫描结果)：%s"
+
+msgctxt "#32175"
+msgid "not set"
+msgstr "未设置"
+
+msgctxt "#32176"
+msgid "Shared folder PC <-> Raspberry"
+msgstr "PC 与树莓派共享文件夹"
+
+msgctxt "#32177"
+msgid "Pick the folder (the same one seen from PC and Pi)"
+msgstr "选择文件夹（PC 和 Pi 看到同一个）"
+
+msgctxt "#32178"
+msgid "Stop using a shared folder"
+msgstr "不再使用共享文件夹"
+
+msgctxt "#32179"
+msgid "The shared folder on the NAS"
+msgstr "NAS 上的共享文件夹"
+
+msgctxt "#32180"
+msgid "Results received from the shared folder"
+msgstr "已从共享文件夹接收结果"
+
+msgctxt "#32181"
+msgid "Without scan or setting: the window opens %d s before the end"
+msgstr "无扫描或设置时：窗口在结束前%d秒打开"
+
+msgctxt "#32182"
+msgid ">> Close"
+msgstr ">> 关闭"
+
+msgctxt "#32183"
+msgid "Open the window how many seconds before the end?"
+msgstr "结束前多少秒打开窗口？"
+
+msgctxt "#32184"
+msgid "%d seconds"
+msgstr "%d秒"
+
+msgctxt "#32185"
+msgid "Stop the show..."
+msgstr "停止播放剧集…"
+
+msgctxt "#32186"
+msgid "Which TV show?"
+msgstr "哪部剧集？"
+
+msgctxt "#32187"
+msgid "Intro: %s  (found by the scan in %d/%d episodes)"
+msgstr "片头：%s（扫描在%d/%d集中找到）"
+
+msgctxt "#32188"
+msgid "always skip it"
+msgstr "总是跳过"
+
+msgctxt "#32189"
+msgid "ask me (at every new season)"
+msgstr "询问我（每个新季）"
+
+msgctxt "#32190"
+msgid "kept for season %s, otherwise ask me"
+msgstr "第%s季保留，其余询问"
+
+msgctxt "#32191"
+msgid "The intro of %s"
+msgstr "%s的片头"
+
+msgctxt "#32192"
+msgid "End credits: %s"
+msgstr "片尾字幕：%s"
+
+msgctxt "#32193"
+msgid "%d s before the end, always"
+msgstr "总是在结束前%d秒"
+
+msgctxt "#32194"
+msgid "the scan (found in %d/%d episodes)"
+msgstr "扫描（在%d/%d集中找到）"
+
+msgctxt "#32195"
+msgid "The end credits of %s"
+msgstr "%s的片尾字幕"
+
+msgctxt "#32196"
+msgid "The sound scan (otherwise the general setting)"
+msgstr "声音扫描（否则用通用设置）"
+
+msgctxt "#32197"
+msgid "Re-listen to this show (erase its scan)"
+msgstr "重新扫描该剧（清除其扫描结果）"
+
+msgctxt "#32198"
+msgid "%s will be re-listened at the next scan"
+msgstr "%s将在下次扫描时重新分析"
+
+msgctxt "#32199"
+msgid ">> Back"
+msgstr ">> 返回"
+
+msgctxt "#32200"
+msgid "Next episode"
+msgstr "下一集"
+
+msgctxt "#32201"
+msgid "Watch now"
+msgstr "立即观看"
+
+msgctxt "#32202"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "#32203"
+msgid "Good night"
+msgstr "晚安"
+
+msgctxt "#32204"
+msgid "One more episode"
+msgstr "再看一集"
+
+msgctxt "#32205"
+msgid "Sleep timer: last episode before stopping"
+msgstr "定时器：停止前的最后一集"
+
+msgctxt "#32206"
+msgid "Sleep timer reached (%s): the show stops after this episode."
+msgstr "已到定时（%s）：本集后停止播放。"
+
+msgctxt "#32207"
+msgid "after 1 episode"
+msgstr "1集后"
+
+msgctxt "#32208"
+msgid "after 2 episodes"
+msgstr "2集后"
+
+msgctxt "#32209"
+msgid "after 3 episodes"
+msgstr "3集后"
+
+msgctxt "#32210"
+msgid "after 30 min"
+msgstr "30分钟后"
+
+msgctxt "#32211"
+msgid "after 1 h"
+msgstr "1小时后"
+
+msgctxt "#32212"
+msgid "after 2 h"
+msgstr "2小时后"
+
+msgctxt "#32213"
+msgid "Season %d finished · season %d begins"
+msgstr "第%d季结束 · 第%d季开始"
+
+msgctxt "#32214"
+msgid "Intro of %s"
+msgstr "%s的片头"
+
+msgctxt "#32215"
+msgid "Skip the intro"
+msgstr "跳过片头"
+
+msgctxt "#32216"
+msgid "Always skip it for %s"
+msgstr "在%s中总是跳过"
+
+msgctxt "#32217"
+msgid "Keep the intro for season %d"
+msgstr "第%d季保留片头"
+
+msgctxt "#32218"
+msgid "Intro skipped"
+msgstr "已跳过片头"
+
+msgctxt "#32219"
+msgid "Go back (%d)"
+msgstr "返回（%d）"
+
+msgctxt "#32220"
+msgid "End credits"
+msgstr "片尾字幕"
+
+msgctxt "#32221"
+msgid "Hidden scene in %d min %02d s"
+msgstr "隐藏片段将在%d分%02d秒后出现"
+
+msgctxt "#32222"
+msgid "OK = skip the credits"
+msgstr "OK = 跳过字幕"
+
+msgctxt "#32223"
+msgid "Skip the credits"
+msgstr "跳过字幕"
+
+msgctxt "#32224"
+msgid "Stay"
+msgstr "留下"
+
+msgctxt "#32230"
+msgid "At the end of a movie, offer the next one of its saga or universe: %s"
+msgstr "电影结束时推荐同系列或同宇宙的下一部：%s"
+
+msgctxt "#32231"
+msgid "Hidden scenes (\"Skip the credits\" button): %s — %d movies spotted"
+msgstr "隐藏片段（“跳过字幕”按钮）：%s — 已发现%d部电影"
+
+msgctxt "#32232"
+msgid "See the movies with hidden scenes"
+msgstr "查看有隐藏片段的电影"
+
+msgctxt "#32233"
+msgid "%s  —  %d movies"
+msgstr "%s — %d部电影"
+
+msgctxt "#32234"
+msgid "+ Create: %s  (%d movies found in your library)"
+msgstr "+ 创建：%s（在你的库中找到%d部）"
+
+msgctxt "#32235"
+msgid "+ Add a movie..."
+msgstr "+ 添加电影…"
+
+msgctxt "#32236"
+msgid "- Delete this universe"
+msgstr "- 删除该宇宙"
+
+msgctxt "#32237"
+msgid "The title (or part of it) of the movie to add"
+msgstr "要添加的电影片名（或一部分）"
+
+msgctxt "#32238"
+msgid "No movie in the library has this name"
+msgstr "媒体库中没有这个名字的电影"
+
+msgctxt "#32239"
+msgid "Add which one? (it goes last, move it afterwards)"
+msgstr "添加哪一部？（会放在最后，之后可移动）"
+
+msgctxt "#32240"
+msgid "Delete \"%s\"? (the movies stay in the library)"
+msgstr "删除“%s”？（电影仍保留在媒体库中）"
+
+msgctxt "#32241"
+msgid "Remove from this universe"
+msgstr "从该宇宙移除"
+
+msgctxt "#32242"
+msgid "Movies that follow on"
+msgstr "连续观看的电影"
+
+msgctxt "#32243"
+msgid "movie removed from the library (%s)"
+msgstr "已从媒体库移除的电影（%s）"
+
+msgctxt "#32244"
+msgid "Universes created from your library:"
+msgstr "已根据你的媒体库创建宇宙："
+
+msgctxt "#32245"
+msgid "%s (%d movies)"
+msgstr "%s（%d部电影）"
+
+msgctxt "#32246"
+msgid "%s   —   %d hidden scenes"
+msgstr "%s —— %d个隐藏片段"
+
+msgctxt "#32247"
+msgid "%s   —   %d hidden scene"
+msgstr "%s —— %d个隐藏片段"
+
+msgctxt "#32248"
+msgid "Saga"
+msgstr "系列"
+
+msgctxt "#32249"
+msgid "Marvel universe (MCU)"
+msgstr "漫威宇宙（MCU）"
+
+msgctxt "#32250"
+msgid "Conjuring universe"
+msgstr "招魂宇宙"
+
+msgctxt "#32251"
+msgid "X-Men universe"
+msgstr "X战警宇宙"
+
+msgctxt "#32252"
+msgid "Godzilla and Kong universe"
+msgstr "哥斯拉与金刚宇宙"
+
+msgctxt "#32253"
+msgid "Harry Potter universe"
+msgstr "哈利·波特宇宙"
+
+msgctxt "#32254"
+msgid "Middle-earth (Lord of the Rings + Hobbit)"
+msgstr "中土世界（魔戒+霍比特人）"
+
+msgctxt "#32255"
+msgid "Alien and Predator universe"
+msgstr "异形与铁血战士宇宙"
+
+msgctxt "#32256"
+msgid "Fast and Furious (+ Hobbs and Shaw)"
+msgstr "速度与激情（+霍布斯与肖）"
+
+msgctxt "#32257"
+msgid "Rocky and Creed"
+msgstr "洛奇与奎迪"
+
+msgctxt "#32258"
+msgid "DC universe (2013-2023 movies)"
+msgstr "DC宇宙（2013-2023电影）"
+
+msgctxt "#32259"
+msgid "Unbreakable, Split, Glass"
+msgstr "不死劫、分裂、玻璃先生"
+
+msgctxt "#32260"
+msgid "Star Wars (release order)"
+msgstr "星球大战（上映顺序）"
+
+msgctxt "#32261"
+msgid "Shrek and Puss in Boots"
+msgstr "怪物史瑞克与穿靴子的猫"
+
+msgctxt "#32262"
+msgid "Despicable Me + Minions"
+msgstr "神偷奶爸+小黄人"
+
+msgctxt "#32270"
+msgid "not started yet"
+msgstr "尚未开始"
+
+msgctxt "#32271"
+msgid "finished: %d episodes and movies analysed"
+msgstr "完成：已分析%d个剧集和电影"
+
+msgctxt "#32272"
+msgid "%d / %d files (%d %%)"
+msgstr "%d / %d个文件（%d%%）"
+
+msgctxt "#32273"
+msgid " · ~%d h %02d left · done around %s (if nothing plays)"
+msgstr " · 剩余约%d小时%02d分 · 预计%s完成（若无播放）"
+
+msgctxt "#32274"
+msgid "waiting: "
+msgstr "等待中："
+
+msgctxt "#32275"
+msgid "waiting: ffmpeg not found on this PC (see \"Where is ffmpeg\")"
+msgstr "等待中：此电脑未找到 ffmpeg（见“ffmpeg 在哪里”）"
+
+msgctxt "#32276"
+msgid "stopped: the PC cannot read the files (%s)"
+msgstr "已停止：电脑无法读取文件（%s）"
+
+msgctxt "#32277"
+msgid "a path ffmpeg cannot read"
+msgstr "ffmpeg 无法读取的路径"
+
+msgctxt "#32278"
+msgid "results received from the PC on "
+msgstr "已于以下时间收到电脑结果："
+
+msgctxt "#32279"
+msgid "ffmpeg not found at this place: %s"
+msgstr "在该位置未找到 ffmpeg：%s"
+
+msgctxt "#32280"
+msgid "this ffmpeg cannot make sound fingerprints (the \"full\" build is needed)"
+msgstr "此 ffmpeg 无法生成声音指纹（需要“full”版本）"
+
+msgctxt "#32281"
+msgid "ffmpeg found: the scan starts when nothing plays"
+msgstr "已找到 ffmpeg：无播放时开始扫描"
+
+msgctxt "#32290"
+msgid "Kodi refuses %s: %s"
+msgstr "Kodi 拒绝 %s：%s"
+
+msgctxt "#32291"
+msgid "%s (%s)  -  stopped at %s min"
+msgstr "%s（%s）- 停在%s分钟"
+
+msgctxt "#32292"
+msgid "Universe"
+msgstr "宇宙"
+
+msgctxt "#32293"
+msgid "Resume"
+msgstr "继续播放"
+
+msgctxt "#32294"
+msgid "Start over"
+msgstr "重新开始"
+
+msgctxt "#32295"
+msgid "Remove (watched)"
+msgstr "移除（已看）"
+
+msgctxt "#32296"
+msgid "Tidy my home screen"
+msgstr "整理我的主屏幕"
+
+msgctxt "#32297"
+msgid "Remove"
+msgstr "移除"
+
+msgctxt "#32298"
+msgid "director"
+msgstr "导演"
+
+msgctxt "#32299"
+msgid "title"
+msgstr "片名"

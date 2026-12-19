@@ -16,6 +16,8 @@ import threading
 import time
 from urllib.parse import unquote
 
+import xbmcvfs
+
 import coeur
 import generique
 
@@ -99,6 +101,60 @@ def chemin_lisible(fichier, windows=None):
     return fichier
 
 
+# ------------------------------------------------------------------ le partage PC <-> Raspberry Pi
+# (19/12/2026, 20h55 : « il faudrait aussi que ce soit compatible rpi ».) Le Pi ne scanne pas :
+# le PC publie generiques.json dans un dossier partage du NAS, le Pi le recoit. Les chemins des
+# episodes (smb://...) sont les memes vus des deux machines, donc les resultats marchent tels quels.
+NOM_PARTAGE = 'mesfilms_generiques.json'
+
+
+def _mtime_distant(url):
+    try:
+        if not xbmcvfs.exists(url):
+            return 0
+        return int(xbmcvfs.Stat(url).st_mtime())
+    except Exception:
+        return 0
+
+
+def _mtime_local():
+    try:
+        return int(os.path.getmtime(FICHIER))
+    except OSError:
+        return 0
+
+
+def publier(partage):
+    """PC : pose la derniere version des resultats dans le dossier partage. Rend True si copie."""
+    if not partage or not os.path.exists(FICHIER):
+        return False
+    url = partage.rstrip('/\\') + '/' + NOM_PARTAGE
+    if xbmcvfs.copy(FICHIER, url):
+        return True
+    coeur.journal('partage : copie vers %s refusee' % url)
+    return False
+
+
+def recevoir(partage):
+    """Pi (ou PC eteint longtemps) : prend la version du dossier partage si elle est plus recente.
+    Rend True si on a recu du neuf."""
+    if not partage:
+        return False
+    url = partage.rstrip('/\\') + '/' + NOM_PARTAGE
+    distant = _mtime_distant(url)
+    if distant <= _mtime_local() + 2:      # 2 s de marge : les horloges NAS/PC different un peu
+        return False
+    os.makedirs(os.path.dirname(FICHIER), exist_ok=True)
+    if not xbmcvfs.copy(url, FICHIER):
+        coeur.journal('partage : copie depuis %s refusee' % url)
+        return False
+    e = etat()
+    e['message'] = coeur.L(32278) + time.strftime('%d/%m à %H:%M')
+    _ecrire(ETAT, e)
+    coeur.journal('partage : resultats recus (%d fiches)' % len(resultats()))
+    return True
+
+
 def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
     """Analyse la lumiere d'UN film et note le resultat (generique + scenes cachees).
     Tourne aussi PENDANT la lecture (question 29 : 3) : l'analyse est legere (image minuscule)."""
@@ -107,7 +163,7 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
     if not ffmpeg:
         return
     if not chemin:
-        entree['erreur'] = 'chemin que ffmpeg ne sait pas lire'
+        entree['erreur'] = coeur.L(32277)
     else:
         try:
             valeurs, debut, duree = generique.lumiere(ffmpeg, chemin, arret=arret)
@@ -167,13 +223,13 @@ def texte_etat(e=None):
         return e['message']
     total, fait = e.get('total', 0), e.get('fait', 0)
     if not total:
-        return 'pas encore commencé'
+        return coeur.L(32270)
     if fait >= total:
-        return 'terminé : %d épisodes et films analysés' % total
-    texte = '%d / %d fichiers (%d %%)' % (fait, total, 100 * fait // total)
+        return coeur.L(32271) % total
+    texte = coeur.L(32272) % (fait, total, 100 * fait // total)
     if e.get('par_episode'):
         reste = (total - fait) * e['par_episode']
-        texte += ' · reste ~%d h %02d · fini vers %s (si rien ne joue)' % (reste // 3600, reste % 3600 // 60,
+        texte += coeur.L(32273) % (reste // 3600, reste % 3600 // 60,
                                                                           heure(time.time() + reste))
     return texte
 
@@ -182,10 +238,11 @@ def texte_etat(e=None):
 class Scan(threading.Thread):
     """Écoute les saisons une par une. occupe() -> True quand une vidéo joue ; fini() -> Kodi se ferme."""
 
-    def __init__(self, occupe, fini, reglage_ffmpeg, rpc=None, attendre=None):
+    def __init__(self, occupe, fini, reglage_ffmpeg, rpc=None, attendre=None, reglage_partage=None):
         super().__init__(daemon=True)
         self.occupe, self.fini = occupe, fini
         self.reglage_ffmpeg = reglage_ffmpeg
+        self.reglage_partage = reglage_partage or (lambda: '')
         self.rpc = rpc
         self.attendre = attendre or time.sleep
 
@@ -204,11 +261,11 @@ class Scan(threading.Thread):
     def tourner(self):
         ffmpeg = trouver_ffmpeg(self.reglage_ffmpeg())
         if not ffmpeg:
-            self.message('en attente : ffmpeg introuvable sur ce PC (voir « Où est ffmpeg »)')
+            self.message(coeur.L(32275))
             return
         raison = generique.ffmpeg_sait_faire(ffmpeg)
         if raison:
-            self.message('en attente : ' + raison)
+            self.message(coeur.L(32274) + raison)
             return
         toutes = saisons(self.rpc)
         films = films_de(self.rpc)
@@ -229,7 +286,7 @@ class Scan(threading.Thread):
                 ep = generique.Episode(f, chemin_lisible(f))
                 debut = time.time()
                 if not ep.fichier:
-                    ep.erreur = 'chemin que ffmpeg ne sait pas lire'
+                    ep.erreur = coeur.L(32277)
                 else:
                     try:
                         ep.ecouter(ffmpeg, arret=lambda: self.occupe() or self.fini())
@@ -240,7 +297,7 @@ class Scan(threading.Thread):
                 if ep.erreur:
                     rates_de_suite += 1
                     if rates_de_suite >= ESSAIS_RATES_MAX and not reussis:
-                        self.message('arrêté : le PC n\'arrive pas à lire les fichiers (%s)' % ep.erreur)
+                        self.message(coeur.L(32276) % ep.erreur)
                         return
                 else:
                     rates_de_suite = 0
@@ -253,6 +310,7 @@ class Scan(threading.Thread):
             e['fait'] = e.get('fait', 0) + len(fichiers)
             e.pop('message', None)
             _ecrire(ETAT, e)
+            publier(self.reglage_partage())
             trouves = sum(1 for ep in episodes if (donnees.get(ep.cle) or {}).get('fin') is not None)
             coeur.journal('scan : %s -> generique trouve %d/%d (%s)' % (nom, trouves, len(fichiers), texte_etat(e)))
         # puis les FILMS (generique + scenes cachees), un par un, la nuit (question 29 : 3)
@@ -271,5 +329,8 @@ class Scan(threading.Thread):
             duree = time.time() - debut
             e['par_episode'] = round(duree if not e.get('par_episode') else 0.8 * e['par_episode'] + 0.2 * duree, 1)
             _ecrire(ETAT, e)
+            if e['fait'] % 50 == 0:
+                publier(self.reglage_partage())
         e['fait'] = e['total']
         _ecrire(ETAT, e)
+        publier(self.reglage_partage())

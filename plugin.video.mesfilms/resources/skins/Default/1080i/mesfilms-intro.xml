@@ -78,7 +78,7 @@
 				<left>0</left><top>0</top><width>6</width><height>110</height>
 				<texture colordiffuse="FF12A0C7">blanc.png</texture>
 			</control>
-			<control type="label">
+			<control type="label" id="42">
 				<left>30</left><top>0</top><width>200</width><height>110</height>
 				<font>font27</font><textcolor>FFE8E8E8</textcolor><aligny>center</aligny>
 				<label>Intro passée</label>

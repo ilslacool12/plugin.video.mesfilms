@@ -15,14 +15,19 @@ CLICS = {31: 'une_fois', 32: 'toujours', 33: 'saison', 41: 'revenir'}
 
 class Fenetre(xbmcgui.WindowXMLDialog):
     def onInit(self):
+        for cid, num in [(31, 32215), (42, 32218)]:
+            try:
+                self.getControl(cid).setLabel(coeur.L(num))
+            except Exception:
+                pass
         self.clic = None
 
     def demander(self, serie, saison):
         self.mode = 'demande'
         self.setProperty('mf_mode', 'demande')
-        self.setProperty('mf_entete', 'Intro de %s' % serie)
-        self.setProperty('mf_bouton2', 'Toujours la passer pour %s' % serie)
-        self.setProperty('mf_bouton3', 'Garder l\'intro pour la saison %d' % saison)
+        self.setProperty('mf_entete', coeur.L(32214) % serie)
+        self.setProperty('mf_bouton2', coeur.L(32216) % serie)
+        self.setProperty('mf_bouton3', coeur.L(32217) % saison)
 
     def passee(self, secondes):
         self.mode = 'passee'
@@ -34,7 +39,7 @@ class Fenetre(xbmcgui.WindowXMLDialog):
             pass
 
     def compter(self, secondes):
-        self.setProperty('mf_revenir', 'Revenir (%d)' % secondes)
+        self.setProperty('mf_revenir', coeur.L(32219) % secondes)
 
     def reste(self, pourcent):
         try:

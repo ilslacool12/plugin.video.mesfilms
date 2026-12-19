@@ -32,6 +32,18 @@ AIDE = ['Les lignes de l\'accueil, de haut en bas. Glisse une carte, ou OK / hau
 
 class Tableau(xbmcgui.WindowXMLDialog):
     def onInit(self):
+        # les textes figés de la fenêtre, dans la langue de Kodi (19/12/2026)
+        for cid, num in [(305, 32296), (310, 32148), (311, 32018), (312, 32149),
+                         (300, 32150), (301, 32151), (302, 32152), (303, 32153)]:
+            try:
+                self.getControl(cid).setLabel(coeur.L(num))
+            except Exception:
+                pass
+        for cid in range(201, 215):
+            try:
+                self.getControl(cid).setLabel(coeur.L(32297))
+            except Exception:
+                pass
         tout = coeur.ordre_accueil()
         self.listes = [[c for c in tout if c != 'vide'],
                        coeur.ordre_cases(),
@@ -159,7 +171,7 @@ class Tableau(xbmcgui.WindowXMLDialog):
             # Interface > Habillage > Configurer (Estuary Perso 1.4.2, demande du 28/11 22h45).
             # « Films » reste : c'est la page qui porte toutes les lignes de l'accueil.
             if self.lignes[i] == 'movies':
-                xbmcgui.Dialog().notification(coeur.NOM, '« Films » reste : il porte toutes tes lignes')
+                xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32145))
                 return
             coeur.journal('tableau : retirer %s' % self.lignes[i])
             self.lignes.pop(i)
@@ -174,13 +186,13 @@ class Tableau(xbmcgui.WindowXMLDialog):
             else:
                 possibles, maxi = [c for c, nom in coeur.MENU], NB
             if len(self.lignes) >= maxi:
-                xbmcgui.Dialog().notification(coeur.NOM, 'C\'est plein (%d au maximum)' % maxi)
+                xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32146) % maxi)
                 return
             absentes = [c for c in possibles if c not in self.lignes]
             if not absentes:
-                xbmcgui.Dialog().notification(coeur.NOM, 'Tout est déjà là')
+                xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32089))
                 return
-            k = xbmcgui.Dialog().select('Ajouter quoi ?', [self.nom(c) for c in absentes])
+            k = xbmcgui.Dialog().select(coeur.L(32147), [self.nom(c) for c in absentes])
             if k >= 0:
                 self.lignes.append(absentes[k])
                 coeur.journal('tableau : ajouter %s' % absentes[k])

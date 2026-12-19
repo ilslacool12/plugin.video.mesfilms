@@ -94,20 +94,20 @@ _MOCHE = [
 ]
 
 CATALOGUE = [
-    ('mcu', 'Univers Marvel (MCU)', _MCU),
-    ('conjuring', 'Univers Conjuring', _CONJURING),
-    ('xmen', 'Univers X-Men', _XMEN),
-    ('monsterverse', 'Univers Godzilla et Kong', _MONSTERVERSE),
-    ('wizarding', 'Univers Harry Potter', _WIZARDING),
-    ('terre-milieu', 'Terre du Milieu (Seigneur des anneaux + Hobbit)', _TERRE_MILIEU),
-    ('alien-predator', 'Univers Alien et Predator', _ALIEN_PREDATOR),
-    ('fast', 'Fast and Furious (+ Hobbs et Shaw)', _FAST),
-    ('rocky', 'Rocky et Creed', _ROCKY),
-    ('dc', 'Univers DC (films 2013-2023)', _DC),
-    ('incassable', 'Incassable, Split, Glass', _INCASSABLE),
-    ('star-wars', 'Star Wars (ordre de sortie)', _STAR_WARS),
-    ('shrek', 'Shrek et le Chat Potté', _SHREK),
-    ('moche', 'Moi moche et méchant + Minions', _MOCHE),
+    ('mcu', coeur.L(32249), _MCU),
+    ('conjuring', coeur.L(32250), _CONJURING),
+    ('xmen', coeur.L(32251), _XMEN),
+    ('monsterverse', coeur.L(32252), _MONSTERVERSE),
+    ('wizarding', coeur.L(32253), _WIZARDING),
+    ('terre-milieu', coeur.L(32254), _TERRE_MILIEU),
+    ('alien-predator', coeur.L(32255), _ALIEN_PREDATOR),
+    ('fast', coeur.L(32256), _FAST),
+    ('rocky', coeur.L(32257), _ROCKY),
+    ('dc', coeur.L(32258), _DC),
+    ('incassable', coeur.L(32259), _INCASSABLE),
+    ('star-wars', coeur.L(32260), _STAR_WARS),
+    ('shrek', coeur.L(32261), _SHREK),
+    ('moche', coeur.L(32262), _MOCHE),
 ]
 AUTOMATIQUES = ('mcu', 'conjuring')   # réponse 1 du 19/12 : ces deux-là se créent tout seuls
 MINIMUM = 3                           # on ne propose un univers que s'il y a au moins 3 films
@@ -177,7 +177,7 @@ def creer_automatiques(films, donnees):
     for cle, nom, ids in propositions(films, donnees):
         if cle in AUTOMATIQUES:
             univers[cle] = {'nom': nom, 'films': ids}
-            crees.append('%s (%d films)' % (nom, len(ids)))
+            crees.append(coeur.L(32245) % (nom, len(ids)))
     if crees:
         donnees['univers'] = univers
         coeur.sauver(donnees)
@@ -196,7 +196,7 @@ def film_suivant(movieid, donnees, rpc=None):
             d = (rpc('VideoLibrary.GetMovieDetails', {'movieid': suivant, 'properties': ['title']}) or {})
             titre = (d.get('moviedetails') or {}).get('title', '')
             if titre:
-                return suivant, titre, u.get('nom', 'Univers')
+                return suivant, titre, u.get('nom', coeur.L(32292))
     d = (rpc('VideoLibrary.GetMovieDetails', {'movieid': movieid,
                                               'properties': ['setid', 'set', 'premiered']}) or {})
     d = d.get('moviedetails') or {}
@@ -208,5 +208,5 @@ def film_suivant(movieid, donnees, rpc=None):
     ids = [int(f['movieid']) for f in meme_saga]
     if movieid in ids and ids.index(movieid) + 1 < len(ids):
         f = meme_saga[ids.index(movieid) + 1]
-        return int(f['movieid']), f.get('title', ''), d.get('set') or 'Saga'
+        return int(f['movieid']), f.get('title', ''), d.get('set') or coeur.L(32248)
     return None

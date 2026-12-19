@@ -22,6 +22,11 @@ SECONDES = 5
 
 class Amorce(xbmcgui.WindowXMLDialog):
     def onInit(self):
+        for cid, num in [(21, 32293), (22, 32294), (23, 32295)]:
+            try:
+                self.getControl(cid).setLabel(coeur.L(num))
+            except Exception:
+                pass
         self.choix = None
         self.touche = False
         f = self.film
@@ -39,7 +44,7 @@ class Amorce(xbmcgui.WindowXMLDialog):
             if self.touche or self.choix:
                 return
             self.setProperty('mf_n', str(n))
-            self.getControl(13).setLabel('Reprise à %s min dans %s s' % (self.minutes, n))
+            self.getControl(13).setLabel(coeur.L(32068) % (self.minutes, n))
             if moniteur.waitForAbort(1):
                 return
         if not self.touche and not self.choix:
@@ -50,7 +55,7 @@ class Amorce(xbmcgui.WindowXMLDialog):
         if not self.touche:
             self.touche = True
             self.setProperty('mf_n', '')
-            self.getControl(13).setLabel('Arrêté à %s min : à toi de choisir' % self.minutes)
+            self.getControl(13).setLabel(coeur.L(32069) % self.minutes)
 
     def onAction(self, action):
         if action.getId() == ACTION_MOUSE_MOVE:
