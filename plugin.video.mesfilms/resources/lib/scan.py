@@ -99,6 +99,38 @@ def chemin_lisible(fichier, windows=None):
     return fichier
 
 
+def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
+    """Analyse la lumiere d'UN film et note le resultat (generique + scenes cachees).
+    Tourne aussi PENDANT la lecture (question 29 : 3) : l'analyse est legere (image minuscule)."""
+    chemin = chemin_lisible(fichier_kodi)
+    entree = {'intro': None, 'fin': None, 'scenes': [], 'film': True, 'version': generique.VERSION}
+    if not ffmpeg:
+        return
+    if not chemin:
+        entree['erreur'] = 'chemin que ffmpeg ne sait pas lire'
+    else:
+        try:
+            valeurs, debut, duree = generique.lumiere(ffmpeg, chemin, arret=arret)
+            entree.update(generique.analyser_film(valeurs, debut))
+            entree['duree'] = round(duree, 1)
+            coeur.journal('scan film : %s -> generique %s, %d scene(s) cachee(s)'
+                          % (fichier_kodi.rsplit('/', 1)[-1], entree['fin'], len(entree['scenes'])))
+        except InterruptedError:
+            return
+        except OSError as e:
+            entree['erreur'] = str(e)
+    donnees = dict(resultats())
+    donnees[fichier_kodi] = entree
+    _ecrire(FICHIER, donnees)
+
+
+def films_de(rpc=None):
+    rpc = rpc or coeur.rpc
+    res = rpc('VideoLibrary.GetMovies', {'properties': ['title', 'file'],
+                                         'sort': {'method': 'title'}}) or {}
+    return [f['file'] for f in res.get('movies', []) if f.get('file')]
+
+
 # ------------------------------------------------------------------ la liste des saisons
 def saisons(rpc=None):
     """Toutes les saisons de la bibliothèque : [(nom, [(fichier, titre), ...]), ...] dans l'ordre."""
@@ -137,8 +169,8 @@ def texte_etat(e=None):
     if not total:
         return 'pas encore commencé'
     if fait >= total:
-        return 'terminé : %d épisodes écoutés' % total
-    texte = '%d / %d épisodes (%d %%)' % (fait, total, 100 * fait // total)
+        return 'terminé : %d épisodes et films analysés' % total
+    texte = '%d / %d fichiers (%d %%)' % (fait, total, 100 * fait // total)
     if e.get('par_episode'):
         reste = (total - fait) * e['par_episode']
         texte += ' · reste ~%d h %02d · fini vers %s (si rien ne joue)' % (reste // 3600, reste % 3600 // 60,
@@ -179,9 +211,11 @@ class Scan(threading.Thread):
             self.message('en attente : ' + raison)
             return
         toutes = saisons(self.rpc)
-        total = sum(len(f) for _, f in toutes)
+        films = films_de(self.rpc)
+        total = sum(len(f) for _, f in toutes) + len(films)
         restantes = a_faire(toutes)
-        fait = total - sum(len(f) for _, f in restantes)
+        fait = total - sum(len(f) for _, f in restantes) - sum(
+            1 for f in films if (resultats().get(f) or {}).get('version') != generique.VERSION)
         e = {'total': total, 'fait': fait, 'par_episode': etat().get('par_episode', 0)}
         _ecrire(ETAT, e)
         rates_de_suite = reussis = 0
@@ -221,5 +255,21 @@ class Scan(threading.Thread):
             _ecrire(ETAT, e)
             trouves = sum(1 for ep in episodes if (donnees.get(ep.cle) or {}).get('fin') is not None)
             coeur.journal('scan : %s -> generique trouve %d/%d (%s)' % (nom, trouves, len(fichiers), texte_etat(e)))
+        # puis les FILMS (generique + scenes cachees), un par un, la nuit (question 29 : 3)
+        for f in films:
+            if (resultats().get(f) or {}).get('version') == generique.VERSION:
+                continue
+            while self.occupe() and not self.fini():
+                self.attendre(5)
+            if self.fini():
+                return
+            debut = time.time()
+            analyser_un_film(ffmpeg, f, arret=lambda: self.occupe() or self.fini())
+            if (resultats().get(f) or {}).get('version') != generique.VERSION:
+                return                      # interrompu par une video : on reprendra la
+            e['fait'] = e.get('fait', 0) + 1
+            duree = time.time() - debut
+            e['par_episode'] = round(duree if not e.get('par_episode') else 0.8 * e['par_episode'] + 0.2 * duree, 1)
+            _ecrire(ETAT, e)
         e['fait'] = e['total']
         _ecrire(ETAT, e)

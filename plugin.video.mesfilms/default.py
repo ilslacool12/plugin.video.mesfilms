@@ -603,6 +603,21 @@ def reglage_par_serie(dialogue):
             dialogue.notification(coeur.NOM, '%s sera réécoutée au prochain scan' % serie.get('title', ''))
 
 
+def page_scenes_cachees():
+    """Le répertoire des films à scènes cachées, rempli par le scan (question 29 : 3)."""
+    import scan
+    reperes = {f: v for f, v in scan.resultats().items() if v.get('film') and v.get('scenes')}
+    donnees = coeur.charger()
+    for film in coeur.tous_les_films():
+        v = reperes.get(film.get('file', ''))
+        if not v:
+            continue
+        combien = len(v['scenes'])
+        ligne_film(film, donnees, libelle='%s   —   %d scène%s cachée%s'
+                   % (coeur.etiquette(film, donnees), combien, 's' if combien > 1 else '', 's' if combien > 1 else ''))
+    fin()
+
+
 def page_univers():
     """Le film suivant pour les films (19/12/2026, question 28 : 1) : marche/arrêt, les Univers
     créés (MCU, Conjuring... un film peut être dans plusieurs), et les propositions du catalogue."""
@@ -622,8 +637,13 @@ def page_univers():
         r = suite.reglages(donnees)
         existants = sorted((donnees.get('univers') or {}).items(), key=lambda x: x[1].get('nom', ''))
         proposes = univers.propositions(bibliotheque, donnees)
+        import scan
+        avec_scenes = sum(1 for v in scan.resultats().values() if v.get('film') and v.get('scenes'))
         options = ['À la fin d\'un film, proposer le suivant de sa saga ou de son univers : %s'
-                   % ('OUI' if r.get('films', True) else 'non')]
+                   % ('OUI' if r.get('films', True) else 'non'),
+                   'Scènes cachées (bouton « Passer le générique ») : %s — %d films repérés'
+                   % ('OUI' if r.get('scenes', True) else 'non', avec_scenes),
+                   'Voir les films à scènes cachées']
         options += ['%s  —  %d films' % (u.get('nom', cle), len(u.get('films') or [])) for cle, u in existants]
         options += ['+ Créer : %s  (%d films trouvés chez toi)' % (nom, len(ids)) for _, nom, ids in proposes]
         options += ['>> Fermer']
@@ -632,10 +652,15 @@ def page_univers():
             return
         if n == 0:
             suite.ecrire_reglages(films=not r.get('films', True))
-        elif n <= len(existants):
-            retoucher_univers(dialogue, existants[n - 1][0], noms, bibliotheque)
+        elif n == 1:
+            suite.ecrire_reglages(scenes=not r.get('scenes', True))
+        elif n == 2:
+            xbmc.executebuiltin('ActivateWindow(Videos,%s,return)' % lien(action='scenes_cachees'))
+            return
+        elif n <= len(existants) + 2:
+            retoucher_univers(dialogue, existants[n - 3][0], noms, bibliotheque)
         else:
-            cle, nom, ids = proposes[n - 1 - len(existants)]
+            cle, nom, ids = proposes[n - 3 - len(existants)]
             tout = dict(donnees.get('univers') or {})
             tout[cle] = {'nom': nom, 'films': ids}
             donnees['univers'] = tout
@@ -790,6 +815,7 @@ PAGES = {
     'reglages_accueil': lambda p: page_organiser(),
     'series': lambda p: page_series(),
     'univers': lambda p: page_univers(),
+    'scenes_cachees': lambda p: page_scenes_cachees(),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),
 }

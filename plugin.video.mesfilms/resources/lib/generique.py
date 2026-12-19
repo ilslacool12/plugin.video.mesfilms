@@ -32,6 +32,85 @@ CORRECTION_FIN_INTRO = 1.0
 FIN_MIN = 10
 VERSION = 1                  # change si la façon de calculer change : tout sera rescanné
 
+# --- les FILMS : générique et scènes cachées par la LUMIÈRE (19/12/2026, question 29 : 3).
+# Un film est seul, rien à comparer au son. Mais son générique est SOMBRE (texte sur fond noir)
+# et une scène cachée est une île CLAIRE au milieu. On regarde la luminosité moyenne des
+# 12 dernières minutes, en tout petit (160x90, 2 images/s). MESURÉ au labo le 19/12 : générique
+# et scène trouvés à la seconde près sur un faux film, logo du studio ignoré.
+FENETRE_FILM = 720           # on regarde les 12 dernières minutes
+SOMBRE = 48                  # luminosité moyenne (0-255) en dessous de laquelle l'image est « sombre »
+FILM_CLAIR = 240             # une plage claire plus longue que ça = le film lui-même, pas une scène
+SCENE_MIN = 10               # une scène cachée dure au moins 10 s (le logo de fin, plus court, est ignoré)
+GENERIQUE_MIN = 20           # une plage sombre plus courte n'est pas un générique
+
+
+def duree_du_fichier(ffmpeg, fichier):
+    """La durée du fichier, lue dans ce que ffmpeg dit du fichier (sans rien décoder)."""
+    sortie = subprocess.run([ffmpeg, '-hide_banner', '-nostdin', '-i', fichier],
+                            capture_output=True, timeout=60, **_sans_fenetre())
+    return duree_de(sortie.stderr.decode('utf-8', 'replace'))
+
+
+def lumiere(ffmpeg, fichier, arret=None):
+    """La luminosité moyenne des 12 dernières minutes, 2 mesures par seconde.
+    Rend (valeurs, début de la fenêtre en s, durée du fichier). Mesure k à début + k * 0,5 s."""
+    duree = duree_du_fichier(ffmpeg, fichier)
+    if not duree:
+        raise OSError('durée illisible')
+    debut = max(0.0, duree - FENETRE_FILM)
+    cmd = [ffmpeg, '-hide_banner', '-nostdin', '-ss', '%.2f' % debut, '-i', fichier,
+           '-map', '0:v:0', '-an', '-sn',
+           '-vf', 'fps=2,scale=160:90,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-',
+           '-f', 'null', '-']
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **_sans_fenetre())
+    while True:
+        try:
+            sortie, erreur = proc.communicate(timeout=1)
+            break
+        except subprocess.TimeoutExpired:
+            if arret and arret():
+                proc.kill()
+                proc.communicate()
+                raise InterruptedError
+    valeurs = []
+    for ligne in (sortie + erreur).decode('utf-8', 'replace').splitlines():
+        if 'lavfi.signalstats.YAVG=' in ligne:
+            try:
+                valeurs.append(float(ligne.rsplit('=', 1)[1]))
+            except ValueError:
+                pass
+    if proc.returncode != 0 and not valeurs:
+        texte = erreur.decode('utf-8', 'replace').strip().splitlines()
+        raise OSError(texte[-1] if texte else 'ffmpeg a échoué')
+    return valeurs, debut, duree
+
+
+def analyser_film(valeurs, debut, pas=0.5):
+    """Découpe la lumière en plages et remonte depuis la fin du film :
+    rend {'fin': début du générique ou None, 'scenes': [[a, b], ...]}."""
+    if not valeurs:
+        return {'fin': None, 'scenes': []}
+    plages = []
+    d, etat = 0, valeurs[0] < SOMBRE
+    for k, y in enumerate(valeurs[1:], 1):
+        s = y < SOMBRE
+        if s != etat:
+            plages.append((d, k, etat))
+            d, etat = k, s
+    plages.append((d, len(valeurs), etat))
+    chaine = []
+    for a, b, sombre in reversed(plages):
+        if not sombre and (b - a) * pas > FILM_CLAIR:
+            break                                  # ça, c'est le film lui-même
+        chaine.insert(0, (a, b, sombre))
+    generiques = [p for p in chaine if p[2] and (p[1] - p[0]) * pas >= GENERIQUE_MIN]
+    if not generiques:
+        return {'fin': None, 'scenes': []}
+    scenes = [[round(debut + a * pas, 1), round(debut + b * pas, 1)]
+              for a, b, sombre in chaine if not sombre and (b - a) * pas >= SCENE_MIN
+              and a > generiques[0][0]]
+    return {'fin': round(debut + generiques[0][0] * pas, 1), 'scenes': scenes}
+
 
 class PasDeFfmpeg(Exception):
     pass

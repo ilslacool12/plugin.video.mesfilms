@@ -30,11 +30,11 @@ def film_en_cours():
     if not video:
         return None
     reponse = coeur.rpc('Player.GetItem', {'playerid': video[0]['playerid'],
-                                           'properties': ['title', 'year']})
+                                           'properties': ['title', 'year', 'file']})
     item = (reponse or {}).get('item') or {}
     if item.get('type') != 'movie' or not item.get('id'):
         return None
-    return int(item['id']), item.get('title', ''), item.get('year', 0)
+    return int(item['id']), item.get('title', ''), item.get('year', 0), item.get('file', '')
 
 
 def episode_en_cours(lecteur):
@@ -199,12 +199,33 @@ class Series(object):
 class Films(object):
     """Branche films.SuiteFilms (le film suivant, sagas et univers) sur la vraie fenetre."""
 
-    def __init__(self):
+    def __init__(self, lecteur):
         import films
+        self.lecteur = lecteur
         self.suite = films.SuiteFilms()
         self.fenetre = None
+        self.scene = None          # la fenetre « Passer le generique »
+        self.encours = None        # (movieid, fichier) du film en lecture
+
+    def demarre(self, movieid, fichier):
+        """Un film demarre : on le suit pour ses scenes cachees, et si le PC ne l'a pas encore
+        analyse, on l'analyse TOUT DE SUITE en fond (question 29 : 3) - le film dure plus d'une
+        heure, l'analyse une minute : le bouton sera pret bien avant le generique."""
+        self.encours = (int(movieid), fichier)
+        if not sys.platform.startswith('win'):
+            return
+        import scan
+        import suite
+        r = suite.reglages()
+        if not r.get('scenes', True) or scan.resultat(fichier):
+            return
+        import threading
+        threading.Thread(target=scan.analyser_un_film, daemon=True,
+                         args=(scan.trouver_ffmpeg(r.get('ffmpeg', '')), fichier)).start()
 
     def fin(self, movieid, au_bout):
+        self.encours = None
+        self.fermer_scene()
         if not au_bout:
             self.fermer()
             self.suite.fenetre = None
@@ -216,6 +237,7 @@ class Films(object):
             coeur.journal('films : erreur %s' % erreur)
 
     def seconde(self):
+        self.pendant()
         if not self.suite.fenetre:
             return
         try:
@@ -228,6 +250,25 @@ class Films(object):
             self.executer(self.suite.seconde())
         except Exception as erreur:
             coeur.journal('films : erreur %s' % erreur)
+
+    def pendant(self):
+        """Pendant la lecture d'un film : la fenetre « Passer le generique » (scenes cachees)."""
+        try:
+            if self.scene and self.scene.clic:
+                clic, self.scene.clic = self.scene.clic, None
+                self.executer(self.suite.sauter_scene() if clic == 'passer_generique' else self.suite.rester())
+                return
+            f = None
+            if self.encours and self.lecteur.isPlayingVideo():
+                import scan
+                res = scan.resultat(self.encours[1])
+                if res.get('scenes'):
+                    f = {'id': self.encours[0], 'temps': self.lecteur.getTime(),
+                         'generique': res.get('fin'), 'scenes': res['scenes']}
+            import suite
+            self.executer(self.suite.pendant(f, suite.reglages()))
+        except Exception as erreur:  # le service ne doit jamais tomber
+            coeur.journal('films : erreur scene %s' % erreur)
 
     def executer(self, ordres):
         import films
@@ -245,6 +286,17 @@ class Films(object):
                 self.fermer()
             elif ordre[0] == 'lancer_film':
                 coeur.rpc('Player.Open', {'item': {'movieid': ordre[1]}})
+            elif ordre[0] == 'ouvrir_scene':
+                import fenetre_suite
+                self.fermer_scene()
+                self.scene = fenetre_suite.nouvelle()
+                self.scene.show()
+                self.scene.clic = None
+                self.scene.remplir('scene', ordre[1], 'jamais', False)
+            elif ordre[0] == 'fermer_scene':
+                self.fermer_scene()
+            elif ordre[0] == 'sauter_film':
+                self.lecteur.seekTime(float(ordre[1]))
 
     def fermer(self):
         if self.fenetre:
@@ -253,6 +305,14 @@ class Films(object):
             except Exception:
                 pass
             self.fenetre = None
+
+    def fermer_scene(self):
+        if self.scene:
+            try:
+                self.scene.close()
+            except Exception:
+                pass
+            self.scene = None
 
 
 class Moniteur(xbmc.Monitor):
@@ -321,7 +381,7 @@ class Lecteur(xbmc.Player):
         super().__init__()
         self.encours = None
         self.series = Series(self)
-        self.films = Films()
+        self.films = Films(self)
 
     def onAVStarted(self):
         self.films.fin(0, au_bout=False)   # une lecture demarre : la fenetre « film suivant » se ferme
@@ -333,8 +393,9 @@ class Lecteur(xbmc.Player):
             self.terminer(au_bout=False)  # un film en remplace un autre sans arret
             trouve = film_en_cours()
             if trouve:
-                movieid, titre, annee = trouve
-                self.encours = {'movieid': movieid, 'titre': titre, 'annee': annee,
+                movieid, titre, annee, fichier = trouve
+                self.films.demarre(movieid, fichier)
+                self.encours = {'movieid': movieid, 'titre': titre, 'annee': annee, 'fichier': fichier,
                                 'debut': time.strftime(coeur.FORMAT_DATE),
                                 'position': 0.0, 'duree': 0.0}
                 coeur.journal('debut de %s' % titre)
