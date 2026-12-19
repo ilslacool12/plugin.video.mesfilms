@@ -484,20 +484,26 @@ def page_organiser(deja_fini=False):
 
 
 def page_series():
-    """Réglages des séries (19/12/2026) : enchaîner l'épisode suivant, minuterie de sommeil, avance."""
+    """Réglages des séries (19/12/2026) : épisode suivant, minuterie, scan du son, réglage par série."""
     if HANDLE >= 0:
         xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    import scan
     import suite
     dialogue = xbmcgui.Dialog()
     noms = dict(suite.MINUTERIES)
     while True:
         r = suite.reglages()
+        ffmpeg = scan.trouver_ffmpeg(r.get('ffmpeg', ''))
         options = ['Enchaîner l\'épisode suivant (et la saison suivante) : %s' % ('OUI' if r['enchainer'] else 'non'),
                    'Minuterie de sommeil : %s' % noms.get(r['minuterie'], 'Jamais'),
-                   'La fenêtre s\'ouvre %d s avant la fin (si le fichier n\'a pas de chapitre « générique »)' % r['avance'],
+                   'Scan du son (trouve intro et générique) : %s — %s'
+                   % ('OUI' if r.get('scan', True) else 'non', scan.texte_etat()),
+                   'Où est ffmpeg : %s' % (ffmpeg or 'introuvable (cliquer pour le montrer)'),
+                   'Réglage par série (si le scan se trompe ou ne trouve rien)...',
+                   'Sans scan ni réglage : la fenêtre s\'ouvre %d s avant la fin' % r['avance'],
                    '>> Fermer']
         n = dialogue.select('Séries', options)
-        if n < 0 or n == 3:
+        if n < 0 or n == 6:
             return
         if n == 0:
             suite.ecrire_reglages(enchainer=not r['enchainer'])
@@ -508,11 +514,64 @@ def page_series():
             if k >= 0:
                 suite.ecrire_reglages(minuterie=cles[k])
         elif n == 2:
+            suite.ecrire_reglages(scan=not r.get('scan', True))
+        elif n == 3:
+            choix = dialogue.browse(1, 'Montre-moi ffmpeg.exe (dans le dossier bin)', 'files', '.exe')
+            if choix:
+                import generique
+                raison = generique.ffmpeg_sait_faire(choix)
+                if raison:
+                    dialogue.ok(coeur.NOM, raison)
+                else:
+                    suite.ecrire_reglages(ffmpeg=choix)
+                    dialogue.notification(coeur.NOM, 'ffmpeg trouvé : le scan démarre quand rien ne joue')
+        elif n == 4:
+            reglage_par_serie(dialogue)
+        elif n == 5:
             k = dialogue.select('Ouvrir la fenêtre combien de secondes avant la fin ?',
                                 ['%d secondes' % a for a in suite.AVANCES],
                                 preselect=suite.AVANCES.index(r['avance']) if r['avance'] in suite.AVANCES else 0)
             if k >= 0:
                 suite.ecrire_reglages(avance=suite.AVANCES[k])
+
+
+def reglage_par_serie(dialogue):
+    """Pour une série : garder le scan, imposer N secondes avant la fin, ou la faire réécouter."""
+    import scan
+    import suite
+    series = sorted((coeur.rpc('VideoLibrary.GetTVShows', {'properties': ['title']}) or {}).get('tvshows', []),
+                    key=lambda x: x.get('title', '').lower())
+    if not series:
+        return
+    k = dialogue.select('Quelle série ?', [x.get('title', '') for x in series])
+    if k < 0:
+        return
+    serie = series[k]
+    eps = (coeur.rpc('VideoLibrary.GetEpisodes', {'tvshowid': serie['tvshowid'], 'properties': ['file']})
+           or {}).get('episodes', [])
+    fichiers = [e['file'] for e in eps if e.get('file')]
+    trouves = sum(1 for f in fichiers if scan.resultat(f).get('fin') is not None)
+    intros = sum(1 for f in fichiers if scan.resultat(f).get('intro'))
+    r = suite.reglages()
+    actuel = (r.get('avance_series') or {}).get(str(serie['tvshowid']))
+    secondes = [20, 30, 40, 60, 90, 120, 180]
+    options = ['Automatique : le scan (générique trouvé %d/%d, intro %d/%d)%s'
+               % (trouves, len(fichiers), intros, len(fichiers), '' if actuel else '  <- actuel')]
+    options += ['%d s avant la fin, toujours%s' % (x, '  <- actuel' if actuel == x else '') for x in secondes]
+    options += ['Réécouter cette série (effacer son scan)']
+    n = dialogue.select(serie.get('title', ''), options)
+    if n < 0:
+        return
+    par_serie = dict(r.get('avance_series') or {})
+    if n == 0:
+        par_serie.pop(str(serie['tvshowid']), None)
+    elif n <= len(secondes):
+        par_serie[str(serie['tvshowid'])] = secondes[n - 1]
+    else:
+        scan.oublier_serie(fichiers)
+        dialogue.notification(coeur.NOM, '%s sera réécoutée au prochain scan' % serie.get('title', ''))
+        return
+    suite.ecrire_reglages(avance_series=par_serie)
 
 
 def page_categories_accueil():

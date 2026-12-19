@@ -8,10 +8,8 @@ Décidé avec jeje le 19/12/2026 (question 22 : 1 ; question 23 : « si 1 h arri
   - minuterie (Réglages) : arrêter après 1, 2, 3 épisodes, ou 30 min, 1 h, 2 h ; quand elle est
     atteinte, l'épisode en cours se termine, puis plus rien : fenêtre « Bonne nuit » (Encore un épisode).
 
-Où commence le générique ? Kodi ne le sait pas en général. Deux façons, dans cet ordre :
-  1. le fichier a des chapitres et celui en cours s'appelle générique / credits / end... (Kodi donne
-     le nom du chapitre en cours : Player.ChapterName, vérifié dans la doc de Kodi le 19/12) ;
-  2. sinon : X secondes avant la fin (Réglages, 40 s d'origine).
+Où commence le générique ? Voir debut_generique : chapitre nommé, réglage par série, scan du son
+(scan.py / generique.py, question 24), sinon X secondes avant la fin (40 s d'origine).
 La fenêtre ne s'ouvre jamais avant la moitié de l'épisode (un chapitre « fin » mal nommé).
 
 La logique (Suite) ne parle pas à Kodi directement : on lui donne de quoi lire l'épisode en cours,
@@ -27,7 +25,8 @@ MINUTERIES = [('jamais', 'Jamais'), ('e1', 'Après 1 épisode'), ('e2', 'Après 
               ('e3', 'Après 3 épisodes'), ('m30', 'Après 30 minutes'), ('m60', 'Après 1 heure'),
               ('m120', 'Après 2 heures')]
 AVANCES = [20, 30, 40, 60, 90, 120]
-REGLAGES_ORIGINE = {'enchainer': True, 'minuterie': 'jamais', 'avance': 40}
+REGLAGES_ORIGINE = {'enchainer': True, 'minuterie': 'jamais', 'avance': 40,
+                    'scan': True, 'ffmpeg': '', 'avance_series': {}, 'passer_intro': True}
 CHAPITRE_GENERIQUE = re.compile(r'\b(g[ée]n[ée]rique|cr[ée]dits?|end|ending|fin|outro)\b', re.I)
 
 
@@ -104,13 +103,26 @@ class Suite(object):
             return self.session['vus'] >= int(m[1:])
         return self.maintenant() - self.session['debut'] >= int(m[1:]) * 60
 
+    def debut_generique(self, ep, r):
+        """À quelle seconde commence le générique de cet épisode ? Dans cet ordre :
+        1. un chapitre du fichier nommé générique / credits / end / fin (rend 'chapitre') ;
+        2. un réglage pour CETTE série (Séries > Réglage par série) : il remplace le scan ;
+        3. le scan du son (generiques.json) ;
+        4. le réglage général (40 s avant la fin d'origine)."""
+        par_serie = (r.get('avance_series') or {}).get(str(ep.get('serie')))
+        if par_serie:
+            return ep['total'] - int(par_serie)
+        if ep.get('fin_scan'):
+            return ep['fin_scan']
+        return ep['total'] - r['avance']
+
     def generique(self, ep, r):
         """Est-on dans le générique de fin ?"""
         if not ep['total'] or ep['temps'] < ep['total'] / 2:
             return False
         if ep.get('nb_chapitres', 0) > 1 and CHAPITRE_GENERIQUE.search(ep.get('chapitre') or ''):
             return True
-        return ep['total'] - ep['temps'] <= r['avance']
+        return ep['temps'] >= self.debut_generique(ep, r)
 
     def dernier_annonce(self, r):
         """Le prochain épisode sera-t-il le dernier de la soirée ? (minuterie en épisodes seulement :

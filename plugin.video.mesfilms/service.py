@@ -43,7 +43,7 @@ def episode_en_cours(lecteur):
     if not video:
         return None
     reponse = coeur.rpc('Player.GetItem', {'playerid': video[0]['playerid'],
-                                           'properties': ['tvshowid', 'season', 'episode', 'showtitle']})
+                                           'properties': ['tvshowid', 'season', 'episode', 'showtitle', 'file']})
     item = (reponse or {}).get('item') or {}
     if item.get('type') != 'episode' or not item.get('id') or int(item.get('tvshowid') or -1) < 0:
         return None
@@ -55,7 +55,10 @@ def episode_en_cours(lecteur):
         nb = int(xbmc.getInfoLabel('Player.ChapterCount') or 0)
     except ValueError:
         nb = 0
+    import scan
+    trouve = scan.resultat(item.get('file', ''))
     return {'id': int(item['id']), 'serie': int(item['tvshowid']), 'saison': int(item.get('season') or 0),
+            'fin_scan': trouve.get('fin'), 'intro': trouve.get('intro'),
             'episode': int(item.get('episode') or 0), 'titre_serie': item.get('showtitle', ''),
             'temps': temps, 'total': total, 'nb_chapitres': nb,
             'chapitre': xbmc.getInfoLabel('Player.ChapterName') if nb > 1 else ''}
@@ -148,6 +151,33 @@ class Moniteur(xbmc.Monitor):
             coeur.liste_recherche_perimee()
 
 
+class Scanneur(object):
+    """Lance le scan du son des séries (scan.py) quand rien ne joue, et le relance après une pause.
+    Une fois tout écouté, on regarde toutes les heures s'il y a de nouveaux épisodes."""
+
+    def __init__(self, lecteur, moniteur):
+        self.lecteur, self.moniteur = lecteur, moniteur
+        self.fil = None
+        self.prochain = time.time() + 60      # laisser Kodi démarrer tranquillement
+
+    def tour(self):
+        if self.fil and self.fil.is_alive():
+            return
+        if time.time() < self.prochain or self.lecteur.isPlaying():
+            return
+        import suite
+        r = suite.reglages()
+        if not r.get('scan', True):
+            return
+        import scan
+        self.fil = scan.Scan(occupe=self.lecteur.isPlaying, fini=self.moniteur.abortRequested,
+                             reglage_ffmpeg=lambda: suite.reglages().get('ffmpeg', ''))
+        self.fil.start()
+        self.prochain = time.time() + 600     # s'il s'arrête (vidéo, erreur), on réessaie dans 10 min
+        if scan.etat().get('fait') == scan.etat().get('total'):
+            self.prochain = time.time() + 3600
+
+
 def refaire_liste_recherche(lecteur):
     """Refait la liste de recherche si elle manque, mais jamais pendant un film (pas de saccade)."""
     import index_recherche
@@ -234,6 +264,7 @@ def garder_molette_avec_son_habillage():
 if __name__ == '__main__':
     moniteur = Moniteur()
     lecteur = Lecteur()
+    scanneur = Scanneur(lecteur, moniteur)
     tour = 0
     while not moniteur.abortRequested():
         lecteur.series.seconde()          # les séries : chaque seconde (décompte de la fenêtre)
@@ -241,6 +272,8 @@ if __name__ == '__main__':
             lecteur.suivre()
             garder_molette_avec_son_habillage()
             refaire_liste_recherche(lecteur)
+            if sys.platform.startswith('win'):   # le scan lit le NAS par le chemin Windows : PC seulement
+                scanneur.tour()
         tour += 1
         if moniteur.waitForAbort(1):
             break
