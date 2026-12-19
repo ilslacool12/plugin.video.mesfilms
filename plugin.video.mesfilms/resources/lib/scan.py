@@ -84,11 +84,17 @@ def trouver_ffmpeg(reglage=''):
     return ''
 
 
-def chemin_lisible(fichier, windows=None):
+def chemin_lisible(fichier, windows=None, correspondance=None):
     """Le chemin Kodi d'un épisode, en chemin que ffmpeg sait ouvrir.
-    smb://titan/Multimedia/x.mkv -> \\\\titan\\Multimedia\\x.mkv (Windows) ; un chemin local reste tel quel.
-    Rend '' si ffmpeg ne peut pas le lire (nfs://, upnp://, smb sur le Raspberry Pi...)."""
+    1. la CORRESPONDANCE de la machine d'abord (19/12/2026, 21h25 : « les autres n'utiliseront
+       peut-être qu'un RPi ») : (préfixe Kodi, préfixe machine), par ex.
+       smb://titan/Multimedia -> /mnt/titan ; réglée dans Mes Films > Séries ;
+    2. sinon Windows sait lire smb:// en \\\\serveur\\... ;
+    3. un chemin local reste tel quel ; nfs://, upnp:// etc. rendent \'\' (illisible).
+    """
     windows = sys.platform.startswith('win') if windows is None else windows
+    if correspondance and correspondance[0] and correspondance[1] and fichier.startswith(correspondance[0]):
+        return unquote(fichier.replace(correspondance[0], correspondance[1], 1))
     if fichier.startswith('smb://'):
         if not windows:
             return ''
@@ -99,6 +105,12 @@ def chemin_lisible(fichier, windows=None):
     if '://' in fichier:
         return ''
     return fichier
+
+
+def correspondance_reglee():
+    import suite
+    r = suite.reglages()
+    return (r.get('chemin_kodi', ''), r.get('chemin_machine', ''))
 
 
 # ------------------------------------------------------------------ le partage PC <-> Raspberry Pi
@@ -145,9 +157,30 @@ def recevoir(partage):
     if distant <= _mtime_local() + 2:      # 2 s de marge : les horloges NAS/PC different un peu
         return False
     os.makedirs(os.path.dirname(FICHIER), exist_ok=True)
-    if not xbmcvfs.copy(url, FICHIER):
+    temporaire = FICHIER + '.recu'
+    if not xbmcvfs.copy(url, temporaire):
         coeur.journal('partage : copie depuis %s refusee' % url)
         return False
+    # FUSION (21h25) : ce que l'autre machine a trouve s'AJOUTE au travail local, sans l'ecraser
+    # (deux machines peuvent scanner chacune une partie de la videotheque).
+    donnees = dict(resultats())
+    try:
+        with open(temporaire, 'r', encoding='utf-8') as f:
+            recus = json.load(f)
+    except (OSError, ValueError):
+        recus = {}
+    try:
+        os.remove(temporaire)
+    except OSError:
+        pass
+    neufs = 0
+    for cle, valeur in recus.items():
+        if (donnees.get(cle) or {}).get('version') != generique.VERSION:
+            donnees[cle] = valeur
+            neufs += 1
+    if not neufs:
+        return False
+    _ecrire(FICHIER, donnees)
     e = etat()
     e['message'] = coeur.L(32278) + time.strftime('%d/%m à %H:%M')
     _ecrire(ETAT, e)
@@ -158,7 +191,7 @@ def recevoir(partage):
 def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
     """Analyse la lumiere d'UN film et note le resultat (generique + scenes cachees).
     Tourne aussi PENDANT la lecture (question 29 : 3) : l'analyse est legere (image minuscule)."""
-    chemin = chemin_lisible(fichier_kodi)
+    chemin = chemin_lisible(fichier_kodi, correspondance=correspondance_reglee())
     entree = {'intro': None, 'fin': None, 'scenes': [], 'film': True, 'version': generique.VERSION}
     if not ffmpeg:
         return
@@ -219,14 +252,15 @@ def heure(t):
 def texte_etat(e=None):
     """Une ligne en clair pour le menu Séries."""
     e = etat() if e is None else e
-    if e.get('message'):
-        return e['message']
     total, fait = e.get('total', 0), e.get('fait', 0)
+    if e.get('message') and not total:
+        return e['message']
     if not total:
         return coeur.L(32270)
+    prefixe = (e['message'] + ' — ') if e.get('message') else ''
     if fait >= total:
-        return coeur.L(32271) % total
-    texte = coeur.L(32272) % (fait, total, 100 * fait // total)
+        return prefixe + coeur.L(32271) % total
+    texte = prefixe + coeur.L(32272) % (fait, total, 100 * fait // total)
     if e.get('par_episode'):
         reste = (total - fait) * e['par_episode']
         texte += coeur.L(32273) % (reste // 3600, reste % 3600 // 60,
@@ -263,17 +297,20 @@ class Scan(threading.Thread):
         if not ffmpeg:
             self.message(coeur.L(32275))
             return
-        raison = generique.ffmpeg_sait_faire(ffmpeg)
-        if raison:
-            self.message(coeur.L(32274) + raison)
-            return
-        toutes = saisons(self.rpc)
+        # chromaprint ne sert qu'au SON des series ; la LUMIERE des films marche avec tout ffmpeg
+        # (un Raspberry Pi seul, sans la version « full », a quand meme films et scenes cachees)
+        sans_son = generique.ffmpeg_sait_faire(ffmpeg)
+        if sans_son:
+            self.message(coeur.L(32274) + sans_son)
+        toutes = [] if sans_son else saisons(self.rpc)
         films = films_de(self.rpc)
         total = sum(len(f) for _, f in toutes) + len(films)
         restantes = a_faire(toutes)
         fait = total - sum(len(f) for _, f in restantes) - sum(
             1 for f in films if (resultats().get(f) or {}).get('version') != generique.VERSION)
         e = {'total': total, 'fait': fait, 'par_episode': etat().get('par_episode', 0)}
+        if sans_son:
+            e['message'] = coeur.L(32274) + sans_son
         _ecrire(ETAT, e)
         rates_de_suite = reussis = 0
         for nom, fichiers in restantes:
@@ -283,7 +320,7 @@ class Scan(threading.Thread):
                     self.attendre(5)
                 if self.fini():
                     return
-                ep = generique.Episode(f, chemin_lisible(f))
+                ep = generique.Episode(f, chemin_lisible(f, correspondance=correspondance_reglee()))
                 debut = time.time()
                 if not ep.fichier:
                     ep.erreur = coeur.L(32277)

@@ -1047,3 +1047,15 @@ msgstr "Regisseur"
 msgctxt "#32299"
 msgid "title"
 msgstr "Titel"
+
+msgctxt "#32300"
+msgid "Path translation for this machine (smb://... -> local folder): %s"
+msgstr "Pfad-Übersetzung dieser Maschine (smb://... -> lokaler Ordner): %s"
+
+msgctxt "#32301"
+msgid "Start of the Kodi path (e.g. smb://server/Videos) — empty = none"
+msgstr "Anfang des Kodi-Pfads (z. B. smb://server/Videos) — leer = keine"
+
+msgctxt "#32302"
+msgid "What it becomes on this machine (e.g. /mnt/server/Videos)"
+msgstr "Was daraus auf dieser Maschine wird (z. B. /mnt/server/Videos)"

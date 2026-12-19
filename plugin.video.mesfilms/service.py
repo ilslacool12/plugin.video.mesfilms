@@ -334,12 +334,11 @@ class Moniteur(xbmc.Monitor):
 
 
 class Scanneur(object):
-    """Sur le PC : lance le scan (scan.py) quand rien ne joue, et publie les résultats dans le
-    dossier partagé. Sur le Raspberry Pi (pas de scan) : reçoit ces résultats toutes les heures."""
+    """Toute machine (PC ou Raspberry Pi) : reçoit d'abord le travail de l'autre machine via le
+    dossier partagé, puis scanne elle-même si son réglage « scan » est allumé et que ffmpeg marche."""
 
-    def __init__(self, lecteur, moniteur, plateforme=None):
+    def __init__(self, lecteur, moniteur):
         self.lecteur, self.moniteur = lecteur, moniteur
-        self.windows = (plateforme or sys.platform).startswith('win')
         self.fil = None
         self.prochain = time.time() + 60      # laisser Kodi démarrer tranquillement
 
@@ -349,19 +348,19 @@ class Scanneur(object):
         import scan
         import suite
         r = suite.reglages()
-        if not self.windows:                  # Raspberry Pi : on reçoit, on ne scanne pas
-            self.prochain = time.time() + 3600
-            try:
-                if scan.recevoir(r.get('partage', '')):
-                    coeur.prevenir_accueil()
-            except Exception as erreur:       # le service ne doit jamais tomber
-                coeur.journal('partage : erreur %s' % erreur)
-            return
         if self.fil and self.fil.is_alive():
             return
+        try:
+            if scan.recevoir(r.get('partage', '')):   # le travail de l'autre machine s'ajoute au notre
+                coeur.prevenir_accueil()
+        except Exception as erreur:           # le service ne doit jamais tomber
+            coeur.journal('partage : erreur %s' % erreur)
         if not r.get('scan', True):
+            self.prochain = time.time() + 3600
             return
-        scan.recevoir(r.get('partage', ''))   # si l'autre machine a scanné plus récent, on le prend
+        # 21h25 : « les autres n'utiliseront peut-etre qu'un RPi » - toute machine avec un ffmpeg
+        # qui marche peut scanner, Windows n'est plus un privilege. Sans ffmpeg (ou sans la
+        # correspondance de chemin), le scan s'arrete tout seul avec un message clair.
         self.fil = scan.Scan(occupe=self.lecteur.isPlaying, fini=self.moniteur.abortRequested,
                              reglage_ffmpeg=lambda: suite.reglages().get('ffmpeg', ''),
                              reglage_partage=lambda: suite.reglages().get('partage', ''))

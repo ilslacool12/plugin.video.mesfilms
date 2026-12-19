@@ -505,10 +505,11 @@ def page_series():
                    coeur.L(32170) % (ffmpeg or coeur.L(32171)),
                    coeur.L(32173),
                    coeur.L(32174) % (r.get('partage') or coeur.L(32175)),
+                   coeur.L(32300) % ((r.get('chemin_kodi') and '%s -> %s' % (r['chemin_kodi'], r['chemin_machine'])) or coeur.L(32175)),
                    coeur.L(32181) % r['avance'],
                    coeur.L(32182)]
         n = dialogue.select(coeur.L(32021), options)
-        if n < 0 or n == 7:
+        if n < 0 or n == 8:
             return
         if n == 0:
             suite.ecrire_reglages(enchainer=not r['enchainer'])
@@ -546,6 +547,19 @@ def page_series():
                     if scan.recevoir(chemin):
                         dialogue.notification(coeur.NOM, coeur.L(32180))
         elif n == 6:
+            clavier = xbmc.Keyboard(r.get('chemin_kodi', ''), coeur.L(32301))
+            clavier.doModal()
+            if not clavier.isConfirmed():
+                continue
+            debut_kodi = clavier.getText().strip()
+            if not debut_kodi:
+                suite.ecrire_reglages(chemin_kodi='', chemin_machine='')
+                continue
+            clavier = xbmc.Keyboard(r.get('chemin_machine', ''), coeur.L(32302))
+            clavier.doModal()
+            if clavier.isConfirmed() and clavier.getText().strip():
+                suite.ecrire_reglages(chemin_kodi=debut_kodi, chemin_machine=clavier.getText().strip())
+        elif n == 7:
             k = dialogue.select(coeur.L(32183),
                                 [coeur.L(32184) % a for a in suite.AVANCES],
                                 preselect=suite.AVANCES.index(r['avance']) if r['avance'] in suite.AVANCES else 0)

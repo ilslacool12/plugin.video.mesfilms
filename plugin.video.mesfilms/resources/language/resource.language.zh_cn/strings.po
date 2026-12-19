@@ -1047,3 +1047,15 @@ msgstr "导演"
 msgctxt "#32299"
 msgid "title"
 msgstr "片名"
+
+msgctxt "#32300"
+msgid "Path translation for this machine (smb://... -> local folder): %s"
+msgstr "本机路径映射（smb://… -> 本地文件夹）：%s"
+
+msgctxt "#32301"
+msgid "Start of the Kodi path (e.g. smb://server/Videos) — empty = none"
+msgstr "Kodi 路径开头（如 smb://服务器/视频）— 留空=无"
+
+msgctxt "#32302"
+msgid "What it becomes on this machine (e.g. /mnt/server/Videos)"
+msgstr "在本机变成什么（如 /mnt/服务器/视频）"
