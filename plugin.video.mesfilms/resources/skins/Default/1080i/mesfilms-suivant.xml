@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mes Films : la fenêtre « Épisode suivant » pendant le générique de fin (19/12/2026).
+     En bas à droite, la série continue de passer derrière.
+     Propriété mf_genre : « suivant » (décompte) ou « nuit » (minuterie atteinte).
+     Propriété mf_roue : 0, 5, 10 ... 100 = remplissage de l'anneau (images roue_N.png). -->
+<window>
+	<defaultcontrol always="true">21</defaultcontrol>
+	<animation type="WindowOpen" reversible="false">
+		<effect type="slide" start="0,60" end="0,0" time="350" tween="cubic" easing="out"/>
+		<effect type="fade" start="0" end="100" time="300"/>
+	</animation>
+	<animation type="WindowClose" reversible="false">
+		<effect type="fade" start="100" end="0" time="250"/>
+	</animation>
+	<controls>
+		<control type="group">
+			<left>1100</left><top>700</top>
+			<!-- le cadre -->
+			<control type="image">
+				<left>0</left><top>0</top><width>780</width><height>330</height>
+				<texture colordiffuse="E6101418">blanc.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left><top>0</top><width>6</width><height>330</height>
+				<texture colordiffuse="FF12A0C7">blanc.png</texture>
+			</control>
+			<!-- l'anneau qui se remplit (mode suivant) -->
+			<control type="image">
+				<left>30</left><top>30</top><width>120</width><height>120</height>
+				<texture>$INFO[Window.Property(mf_roue),roue_,.png]</texture>
+				<visible>String.IsEqual(Window.Property(mf_genre),suivant)</visible>
+			</control>
+			<control type="label">
+				<left>30</left><top>30</top><width>120</width><height>120</height>
+				<font>font45_title</font><textcolor>FFFFFFFF</textcolor>
+				<align>center</align><aligny>center</aligny>
+				<label>$INFO[Window.Property(mf_reste)]</label>
+				<visible>String.IsEqual(Window.Property(mf_genre),suivant)</visible>
+			</control>
+			<!-- « Zzz » (mode nuit) ; pas de symbole spécial : ils sortaient en carrés le 28/11 -->
+			<control type="label">
+				<left>30</left><top>30</top><width>120</width><height>120</height>
+				<font>font45_title</font><textcolor>FFF0D27A</textcolor>
+				<align>center</align><aligny>center</aligny>
+				<label>Zzz</label>
+				<visible>String.IsEqual(Window.Property(mf_genre),nuit)</visible>
+			</control>
+			<!-- les textes -->
+			<control type="label" id="10">
+				<left>175</left><top>28</top><width>580</width><height>40</height>
+				<font>font25_narrow</font><textcolor>FF12A0C7</textcolor>
+				<label>$INFO[Window.Property(mf_entete)]</label>
+			</control>
+			<control type="label" id="11">
+				<left>175</left><top>68</top><width>580</width><height>50</height>
+				<font>font30_title</font><textcolor>FFFFFFFF</textcolor><scroll>true</scroll>
+				<label>$INFO[Window.Property(mf_titre)]</label>
+			</control>
+			<control type="label" id="12">
+				<left>175</left><top>116</top><width>580</width><height>40</height>
+				<font>font25_narrow</font><textcolor>FFBBBBBB</textcolor>
+				<label>$INFO[Window.Property(mf_serie)]</label>
+			</control>
+			<control type="label" id="13">
+				<left>30</left><top>165</top><width>725</width><height>40</height>
+				<font>font25_narrow</font><textcolor>FFF0D27A</textcolor>
+				<label>$INFO[Window.Property(mf_minuterie)]</label>
+			</control>
+			<!-- les boutons -->
+			<control type="grouplist" id="20">
+				<left>30</left><top>225</top><width>725</width><height>76</height>
+				<orientation>horizontal</orientation><itemgap>20</itemgap>
+				<onup>noop</onup><ondown>noop</ondown>
+				<control type="button" id="21">
+					<width>340</width><height>76</height>
+					<font>font25_narrow</font><textcolor>FFDDDDDD</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+					<align>center</align><aligny>center</aligny>
+					<texturefocus colordiffuse="FF12A0C7">bouton_focus.png</texturefocus>
+					<texturenofocus>bouton.png</texturenofocus>
+					<label>$INFO[Window.Property(mf_bouton1)]</label>
+				</control>
+				<control type="button" id="22">
+					<width>340</width><height>76</height>
+					<font>font25_narrow</font><textcolor>FFDDDDDD</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+					<align>center</align><aligny>center</aligny>
+					<texturefocus colordiffuse="FF12A0C7">bouton_focus.png</texturefocus>
+					<texturenofocus>bouton.png</texturenofocus>
+					<label>$INFO[Window.Property(mf_bouton2)]</label>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

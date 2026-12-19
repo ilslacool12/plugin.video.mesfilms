@@ -16,6 +16,7 @@ import xbmcvfs
 sys.path.insert(0, os.path.join(
     xbmcvfs.translatePath(xbmcaddon.Addon().getAddonInfo('path')), 'resources', 'lib'))
 import coeur  # noqa: E402
+import suite  # noqa: E402
 
 SEUIL_FIN = 0.90       # vu a 90 % = vu en entier (le generique de fin ne compte pas)
 MINIMUM_SECONDES = 60  # en dessous, on considere que c'etait un clic par erreur
@@ -33,6 +34,100 @@ def film_en_cours():
     if item.get('type') != 'movie' or not item.get('id'):
         return None
     return int(item['id']), item.get('title', ''), item.get('year', 0)
+
+
+def episode_en_cours(lecteur):
+    """L'épisode de série lu en ce moment, avec où on en est. None si ce n'est pas un épisode."""
+    lecteurs = coeur.rpc('Player.GetActivePlayers') or []
+    video = [l for l in lecteurs if l.get('type') == 'video']
+    if not video:
+        return None
+    reponse = coeur.rpc('Player.GetItem', {'playerid': video[0]['playerid'],
+                                           'properties': ['tvshowid', 'season', 'episode', 'showtitle']})
+    item = (reponse or {}).get('item') or {}
+    if item.get('type') != 'episode' or not item.get('id') or int(item.get('tvshowid') or -1) < 0:
+        return None
+    try:
+        temps, total = lecteur.getTime(), lecteur.getTotalTime()
+    except Exception:
+        return None
+    try:
+        nb = int(xbmc.getInfoLabel('Player.ChapterCount') or 0)
+    except ValueError:
+        nb = 0
+    return {'id': int(item['id']), 'serie': int(item['tvshowid']), 'saison': int(item.get('season') or 0),
+            'episode': int(item.get('episode') or 0), 'titre_serie': item.get('showtitle', ''),
+            'temps': temps, 'total': total, 'nb_chapitres': nb,
+            'chapitre': xbmc.getInfoLabel('Player.ChapterName') if nb > 1 else ''}
+
+
+class Series(object):
+    """Branche suite.Suite (qui décide) sur le vrai lecteur et la vraie fenêtre."""
+
+    def __init__(self, lecteur):
+        self.lecteur = lecteur
+        self.suite = suite.Suite()
+        self.fenetre = None
+        self.ep = None
+
+    def debut(self):
+        self.ep = episode_en_cours(self.lecteur)
+        ordres = self.suite.debut_lecture(self.ep)
+        self.fermer()
+        self.executer(ordres)
+
+    def fin(self, au_bout):
+        if self.ep is None and not self.suite.fenetre:
+            return
+        self.ep = None
+        self.executer(self.suite.fin_lecture(au_bout))
+
+    def seconde(self):
+        if self.ep is None:
+            return
+        try:
+            r = suite.reglages()
+            if self.fenetre and self.fenetre.clic:
+                clic, self.fenetre.clic = self.fenetre.clic, None
+                ordres = {'maintenant': self.suite.regarder_maintenant, 'arreter': self.suite.arreter,
+                          'encore': self.suite.encore_un,
+                          'bonne_nuit': lambda: [('fermer',)]}[clic]()
+                self.executer(ordres, r)
+                return
+            ep = episode_en_cours(self.lecteur)
+            if ep:
+                self.ep = ep
+            self.executer(self.suite.seconde(ep, r, suite.episode_suivant), r)
+        except Exception as erreur:  # le service ne doit jamais tomber
+            coeur.journal('series : erreur %s' % erreur)
+
+    def executer(self, ordres, r=None):
+        for ordre in ordres:
+            if ordre[0] == 'ouvrir':
+                import fenetre_suite
+                self.fermer()
+                self.fenetre = fenetre_suite.nouvelle()
+                self.fenetre.show()
+                self.fenetre.clic = None
+                r = r or suite.reglages()
+                self.fenetre.remplir(ordre[1], ordre[2], r['minuterie'], self.suite.dernier_annonce(r))
+            elif ordre[0] == 'compte' and self.fenetre:
+                self.fenetre.compter(ordre[1], suite.DECOMPTE)
+            elif ordre[0] == 'fermer':
+                self.fermer()
+            elif ordre[0] == 'lancer':
+                coeur.rpc('Player.Open', {'item': {'episodeid': ordre[1]}})
+            elif ordre[0] == 'stop':
+                self.ep = None
+                self.lecteur.stop()
+
+    def fermer(self):
+        if self.fenetre:
+            try:
+                self.fenetre.close()
+            except Exception:
+                pass
+            self.fenetre = None
 
 
 class Moniteur(xbmc.Monitor):
@@ -70,8 +165,13 @@ class Lecteur(xbmc.Player):
     def __init__(self):
         super().__init__()
         self.encours = None
+        self.series = Series(self)
 
     def onAVStarted(self):
+        try:
+            self.series.debut()
+        except Exception as erreur:
+            coeur.journal('series : erreur au debut %s' % erreur)
         try:
             self.terminer(au_bout=False)  # un film en remplace un autre sans arret
             trouve = film_en_cours()
@@ -86,9 +186,11 @@ class Lecteur(xbmc.Player):
 
     def onPlayBackEnded(self):
         self.terminer(au_bout=True)
+        self.series.fin(au_bout=True)
 
     def onPlayBackStopped(self):
         self.terminer(au_bout=False)
+        self.series.fin(au_bout=False)
 
     def suivre(self):
         """Appele toutes les 5 secondes : retient jusqu'ou on est arrive."""
@@ -132,10 +234,14 @@ def garder_molette_avec_son_habillage():
 if __name__ == '__main__':
     moniteur = Moniteur()
     lecteur = Lecteur()
+    tour = 0
     while not moniteur.abortRequested():
-        lecteur.suivre()
-        garder_molette_avec_son_habillage()
-        refaire_liste_recherche(lecteur)
-        if moniteur.waitForAbort(5):
+        lecteur.series.seconde()          # les séries : chaque seconde (décompte de la fenêtre)
+        if tour % 5 == 0:                 # le reste : toutes les 5 secondes, comme avant
+            lecteur.suivre()
+            garder_molette_avec_son_habillage()
+            refaire_liste_recherche(lecteur)
+        tour += 1
+        if moniteur.waitForAbort(1):
             break
     lecteur.terminer(au_bout=False)  # Kodi se ferme pendant un film

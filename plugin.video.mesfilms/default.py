@@ -71,6 +71,7 @@ def accueil():
     dossier('Mes notes et commentaires', action='notes')
     dossier('Rechercher par mot clé', action='recherche')
     dossier('Organiser mon accueil', action='organiser')
+    dossier('Séries : épisode suivant et minuterie', action='series')
     dossier('Testeur du glisser (souris)', action='testeur_glisser')
     fin(contenu=None)
 
@@ -482,6 +483,38 @@ def page_organiser(deja_fini=False):
     xbmc.executebuiltin('ReloadSkin()')
 
 
+def page_series():
+    """Réglages des séries (19/12/2026) : enchaîner l'épisode suivant, minuterie de sommeil, avance."""
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    import suite
+    dialogue = xbmcgui.Dialog()
+    noms = dict(suite.MINUTERIES)
+    while True:
+        r = suite.reglages()
+        options = ['Enchaîner l\'épisode suivant (et la saison suivante) : %s' % ('OUI' if r['enchainer'] else 'non'),
+                   'Minuterie de sommeil : %s' % noms.get(r['minuterie'], 'Jamais'),
+                   'La fenêtre s\'ouvre %d s avant la fin (si le fichier n\'a pas de chapitre « générique »)' % r['avance'],
+                   '>> Fermer']
+        n = dialogue.select('Séries', options)
+        if n < 0 or n == 3:
+            return
+        if n == 0:
+            suite.ecrire_reglages(enchainer=not r['enchainer'])
+        elif n == 1:
+            cles = [c for c, _ in suite.MINUTERIES]
+            k = dialogue.select('Arrêter la série...', [nom for _, nom in suite.MINUTERIES],
+                                preselect=cles.index(r['minuterie']) if r['minuterie'] in cles else 0)
+            if k >= 0:
+                suite.ecrire_reglages(minuterie=cles[k])
+        elif n == 2:
+            k = dialogue.select('Ouvrir la fenêtre combien de secondes avant la fin ?',
+                                ['%d secondes' % a for a in suite.AVANCES],
+                                preselect=suite.AVANCES.index(r['avance']) if r['avance'] in suite.AVANCES else 0)
+            if k >= 0:
+                suite.ecrire_reglages(avance=suite.AVANCES[k])
+
+
 def page_categories_accueil():
     """Contenu de la ligne Catégories de l'accueil, dans l'ordre choisi dans le tableau (28/11)."""
     toutes = coeur.toutes_les_cases()
@@ -573,6 +606,7 @@ PAGES = {
     'organiser': lambda p: page_ranger(),
     'categories_accueil': lambda p: page_categories_accueil(),
     'reglages_accueil': lambda p: page_organiser(),
+    'series': lambda p: page_series(),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),
 }
