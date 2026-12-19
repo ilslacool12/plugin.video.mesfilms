@@ -242,9 +242,12 @@ class Scanneur(object):
 
 
 def refaire_liste_recherche(lecteur):
-    """Refait la liste de recherche si elle manque, mais jamais pendant un film (pas de saccade)."""
+    """Refait la liste de recherche si elle manque, mais jamais pendant un film (pas de saccade),
+    ni pendant que Kodi met a jour sa videotheque (19/12/2026, MESURE dans le kodi.log de jeje :
+    chaque film ajoute perimait la liste, qui etait refaite en boucle toutes les 10 s pendant tout
+    le scan de Kodi ; on attend la fin du scan - onScanFinished previent deja)."""
     import index_recherche
-    if index_recherche.existe() or lecteur.isPlaying():
+    if index_recherche.existe() or lecteur.isPlaying() or xbmc.getCondVisibility('Library.IsScanningVideo'):
         return
     try:
         debut = time.time()
