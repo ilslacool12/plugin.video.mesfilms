@@ -325,6 +325,8 @@ def garder_molette_avec_son_habillage():
 
 
 if __name__ == '__main__':
+    if coeur.mettre_a_jour_molette():
+        coeur.journal('molette : fichier de touches mis a jour (haut/bas)')
     moniteur = Moniteur()
     lecteur = Lecteur()
     scanneur = Scanneur(lecteur, moniteur)

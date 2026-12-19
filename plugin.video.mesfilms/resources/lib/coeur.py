@@ -310,14 +310,14 @@ def films_en_cours(films=None):
 # ---- Molette de la souris sur l'accueil (question 10, 28/11/2026)
 FICHIER_MOLETTE = 'special://profile/keymaps/mesfilms_molette.xml'
 TOUCHES_MOLETTE = """<?xml version="1.0" encoding="UTF-8"?>
-<!-- Ecrit par Mes Films : sur l'accueil seulement, la molette pousse a droite / a gauche.
-     L'habillage Estuary Perso decide ensuite : defiler la ligne, changer de ligne, monter la page.
+<!-- Ecrit par Mes Films : sur l'accueil seulement, la molette fait Haut / Bas (19/12/2026, question 27 : 1).
+     Avant, elle faisait Gauche / Droite et le clavier ne passait plus du menu de gauche aux lignes.
      Pour revenir a la molette d'origine : Mes Films > Organiser mon accueil > Molette. -->
 <keymap>
   <home>
     <mouse>
-      <wheelup>Left</wheelup>
-      <wheeldown>Right</wheeldown>
+      <wheelup>Up</wheelup>
+      <wheeldown>Down</wheeldown>
     </mouse>
   </home>
 </keymap>
@@ -340,6 +340,19 @@ def regler_molette(allumer):
             os.remove(chemin)
         xbmc.executebuiltin('Skin.Reset(mf_molette)')
     xbmc.executebuiltin('Action(reloadkeymaps)')
+
+
+def mettre_a_jour_molette():
+    """Molette allumée avec un ancien fichier de touches (Gauche/Droite, avant le 19/12/2026) :
+    on le réécrit. Rend True si on l'a changé."""
+    chemin = xbmcvfs.translatePath(FICHIER_MOLETTE)
+    if not molette_active() or not os.path.exists(chemin):
+        return False
+    with open(chemin, 'r', encoding='utf-8') as f:
+        if f.read() == TOUCHES_MOLETTE:
+            return False
+    regler_molette(True)
+    return True
 
 
 def ajouter_visionnage(entree):
