@@ -536,7 +536,8 @@ def page_series():
 
 
 def reglage_par_serie(dialogue):
-    """Pour une série : garder le scan, imposer N secondes avant la fin, ou la faire réécouter."""
+    """Pour une série : son intro (passer / regarder / demander) et son générique de fin
+    (le scan, ou N secondes avant la fin), ou la faire réécouter."""
     import scan
     import suite
     series = sorted((coeur.rpc('VideoLibrary.GetTVShows', {'properties': ['title']}) or {}).get('tvshows', []),
@@ -547,31 +548,58 @@ def reglage_par_serie(dialogue):
     if k < 0:
         return
     serie = series[k]
+    cle = str(serie['tvshowid'])
     eps = (coeur.rpc('VideoLibrary.GetEpisodes', {'tvshowid': serie['tvshowid'], 'properties': ['file']})
            or {}).get('episodes', [])
     fichiers = [e['file'] for e in eps if e.get('file')]
-    trouves = sum(1 for f in fichiers if scan.resultat(f).get('fin') is not None)
-    intros = sum(1 for f in fichiers if scan.resultat(f).get('intro'))
-    r = suite.reglages()
-    actuel = (r.get('avance_series') or {}).get(str(serie['tvshowid']))
-    secondes = [20, 30, 40, 60, 90, 120, 180]
-    options = ['Automatique : le scan (générique trouvé %d/%d, intro %d/%d)%s'
-               % (trouves, len(fichiers), intros, len(fichiers), '' if actuel else '  <- actuel')]
-    options += ['%d s avant la fin, toujours%s' % (x, '  <- actuel' if actuel == x else '') for x in secondes]
-    options += ['Réécouter cette série (effacer son scan)']
-    n = dialogue.select(serie.get('title', ''), options)
-    if n < 0:
-        return
-    par_serie = dict(r.get('avance_series') or {})
-    if n == 0:
-        par_serie.pop(str(serie['tvshowid']), None)
-    elif n <= len(secondes):
-        par_serie[str(serie['tvshowid'])] = secondes[n - 1]
-    else:
-        scan.oublier_serie(fichiers)
-        dialogue.notification(coeur.NOM, '%s sera réécoutée au prochain scan' % serie.get('title', ''))
-        return
-    suite.ecrire_reglages(avance_series=par_serie)
+    noms_intro = {'passer': 'toujours la passer', None: 'me demander (à chaque nouvelle saison)'}
+    while True:
+        r = suite.reglages()
+        trouves = sum(1 for f in fichiers if scan.resultat(f).get('fin') is not None)
+        intros = sum(1 for f in fichiers if scan.resultat(f).get('intro'))
+        actuel = (r.get('avance_series') or {}).get(cle)
+        choix_intro = (r.get('intro_series') or {}).get(cle)
+        gardees = sorted(int(k.split(':s')[1]) for k, v in (r.get('intro_series') or {}).items()
+                         if k.startswith(cle + ':s') and v == 'regarder')
+        texte_intro = noms_intro.get(choix_intro)
+        if choix_intro != 'passer' and gardees:
+            texte_intro = 'gardée pour la saison %s, sinon me demander' % ', '.join(str(x) for x in gardees)
+        options = ['Intro : %s  (trouvée par le scan dans %d/%d épisodes)'
+                   % (texte_intro, intros, len(fichiers)),
+                   'Générique de fin : %s' % ('%d s avant la fin, toujours' % actuel if actuel else
+                                              'le scan (trouvé dans %d/%d épisodes)' % (trouves, len(fichiers))),
+                   'Réécouter cette série (effacer son scan)',
+                   '>> Retour']
+        n = dialogue.select(serie.get('title', ''), options)
+        if n < 0 or n == 3:
+            return
+        if n == 0:
+            cles = ['passer', None]
+            m = dialogue.select('L\'intro de %s' % serie.get('title', ''), [noms_intro[c] for c in cles],
+                                preselect=0 if choix_intro == 'passer' else 1)
+            if m >= 0:
+                # « me demander » efface aussi les saisons gardées : on repart de zéro pour cette série
+                tout = {k: v for k, v in (r.get('intro_series') or {}).items()
+                        if k != cle and not k.startswith(cle + ':s')}
+                if cles[m]:
+                    tout[cle] = cles[m]
+                suite.ecrire_reglages(intro_series=tout)
+        elif n == 1:
+            secondes = [20, 30, 40, 60, 90, 120, 180]
+            m = dialogue.select('Le générique de fin de %s' % serie.get('title', ''),
+                                ['Le scan du son (sinon le réglage général)'] +
+                                ['%d s avant la fin, toujours' % x for x in secondes],
+                                preselect=secondes.index(actuel) + 1 if actuel in secondes else 0)
+            if m >= 0:
+                tout = dict(r.get('avance_series') or {})
+                if m == 0:
+                    tout.pop(cle, None)
+                else:
+                    tout[cle] = secondes[m - 1]
+                suite.ecrire_reglages(avance_series=tout)
+        elif n == 2:
+            scan.oublier_serie(fichiers)
+            dialogue.notification(coeur.NOM, '%s sera réécoutée au prochain scan' % serie.get('title', ''))
 
 
 def page_categories_accueil():

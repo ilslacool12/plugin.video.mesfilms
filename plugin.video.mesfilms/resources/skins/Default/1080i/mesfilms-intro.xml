@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mes Films : l'intro des séries (19/12/2026, dessin validé avec la correction de 17h41).
+     mf_mode = « demande » : première intro d'une série (ou d'une nouvelle saison si on l'avait gardée)
+                [Passer l'intro] [Toujours la passer pour <série>] [Garder l'intro pour la saison N]
+     mf_mode = « passee »  : intro sautée toute seule ; [Revenir (5)] pendant 5 s.
+     mf_reste : 0 à 100, ce qui reste de l'intro (la barre). Pas de symbole spécial (carrés le 28/11). -->
+<window>
+	<defaultcontrol always="true">31</defaultcontrol>
+	<animation type="WindowOpen" reversible="false">
+		<effect type="slide" start="0,60" end="0,0" time="300" tween="cubic" easing="out"/>
+		<effect type="fade" start="0" end="100" time="250"/>
+	</animation>
+	<animation type="WindowClose" reversible="false">
+		<effect type="fade" start="100" end="0" time="200"/>
+	</animation>
+	<controls>
+		<!-- A : la demande -->
+		<control type="group">
+			<left>1300</left><top>640</top>
+			<visible>String.IsEqual(Window.Property(mf_mode),demande)</visible>
+			<control type="image">
+				<left>0</left><top>0</top><width>580</width><height>380</height>
+				<texture colordiffuse="E6101418">blanc.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left><top>0</top><width>6</width><height>380</height>
+				<texture colordiffuse="FF12A0C7">blanc.png</texture>
+			</control>
+			<control type="label">
+				<left>30</left><top>20</top><width>530</width><height>40</height>
+				<font>font25_narrow</font><textcolor>FF12A0C7</textcolor>
+				<label>$INFO[Window.Property(mf_entete)]</label>
+			</control>
+			<control type="progress" id="30">
+				<left>30</left><top>66</top><width>530</width><height>6</height>
+				<texturebg colordiffuse="FF2C3440">blanc.png</texturebg>
+				<midtexture colordiffuse="FF12A0C7">blanc.png</midtexture>
+			</control>
+			<control type="grouplist" id="35">
+				<left>30</left><top>94</top><width>530</width><height>270</height>
+				<orientation>vertical</orientation><itemgap>12</itemgap>
+				<onleft>noop</onleft><onright>noop</onright>
+				<control type="button" id="31">
+					<width>530</width><height>76</height>
+					<font>font25_narrow</font><textcolor>FFDDDDDD</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+					<textoffsetx>20</textoffsetx><aligny>center</aligny>
+					<texturefocus colordiffuse="FF12A0C7">bouton_focus.png</texturefocus>
+					<texturenofocus>bouton.png</texturenofocus>
+					<label>Passer l'intro</label>
+				</control>
+				<control type="button" id="32">
+					<width>530</width><height>76</height>
+					<font>font25_narrow</font><textcolor>FFDDDDDD</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+					<textoffsetx>20</textoffsetx><aligny>center</aligny>
+					<texturefocus colordiffuse="FF12A0C7">bouton_focus.png</texturefocus>
+					<texturenofocus>bouton.png</texturenofocus>
+					<label>$INFO[Window.Property(mf_bouton2)]</label>
+				</control>
+				<control type="button" id="33">
+					<width>530</width><height>76</height>
+					<font>font25_narrow</font><textcolor>FFDDDDDD</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+					<textoffsetx>20</textoffsetx><aligny>center</aligny>
+					<texturefocus colordiffuse="FF12A0C7">bouton_focus.png</texturefocus>
+					<texturenofocus>bouton.png</texturenofocus>
+					<label>$INFO[Window.Property(mf_bouton3)]</label>
+				</control>
+			</control>
+		</control>
+		<!-- B : intro passée -->
+		<control type="group">
+			<left>1430</left><top>900</top>
+			<visible>String.IsEqual(Window.Property(mf_mode),passee)</visible>
+			<control type="image">
+				<left>0</left><top>0</top><width>450</width><height>110</height>
+				<texture colordiffuse="E6101418">blanc.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left><top>0</top><width>6</width><height>110</height>
+				<texture colordiffuse="FF12A0C7">blanc.png</texture>
+			</control>
+			<control type="label">
+				<left>30</left><top>0</top><width>200</width><height>110</height>
+				<font>font27</font><textcolor>FFE8E8E8</textcolor><aligny>center</aligny>
+				<label>Intro passée</label>
+			</control>
+			<control type="button" id="41">
+				<left>220</left><top>20</top><width>210</width><height>70</height>
+				<font>font25_narrow</font><textcolor>FFDDDDDD</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+				<align>center</align><aligny>center</aligny>
+				<texturefocus colordiffuse="FF12A0C7">bouton_focus.png</texturefocus>
+				<texturenofocus>bouton.png</texturenofocus>
+				<label>$INFO[Window.Property(mf_revenir)]</label>
+			</control>
+		</control>
+	</controls>
+</window>

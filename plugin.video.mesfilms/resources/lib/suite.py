@@ -26,7 +26,22 @@ MINUTERIES = [('jamais', 'Jamais'), ('e1', 'Après 1 épisode'), ('e2', 'Après 
               ('m120', 'Après 2 heures')]
 AVANCES = [20, 30, 40, 60, 90, 120]
 REGLAGES_ORIGINE = {'enchainer': True, 'minuterie': 'jamais', 'avance': 40,
-                    'scan': True, 'ffmpeg': '', 'avance_series': {}, 'passer_intro': True}
+                    'scan': True, 'ffmpeg': '', 'avance_series': {}, 'intro_series': {}}
+# Intro, série par série (19/12/2026, 17h36) : « je n'ai pas envie de cliquer à chaque épisode (...)
+# pas pour toutes les séries, il y a des séries dont j'aime l'intro ». Choix retenu pour toutes les saisons :
+#   clé « 7 »    = 'passer'   -> sautée toute seule dans toute la série (avec « Revenir » 5 s) ;
+#   clé « 7:s2 » = 'regarder' -> gardée pour la saison 2 seulement (17h41 : « tu peux aimer l'intro sur
+#                  les 20 premiers épisodes puis en avoir marre ») : à la saison 3, on redemande ;
+#   rien         -> on demande, une fois, pendant l'intro.
+
+
+def choix_intro(r, serie, saison):
+    tout = r.get('intro_series') or {}
+    if tout.get(str(serie)) == 'passer':
+        return 'passer'
+    if tout.get('%s:s%d' % (serie, int(saison))) == 'regarder':
+        return 'regarder'
+    return None
 CHAPITRE_GENERIQUE = re.compile(r'\b(g[ée]n[ée]rique|cr[ée]dits?|end|ending|fin|outro)\b', re.I)
 
 
@@ -69,6 +84,8 @@ class Suite(object):
         self.traite = None         # épisode pour lequel la fenêtre a déjà été ouverte
         self.fenetre = None        # ('suivant'|'nuit', épisode suivant, heure de fin du décompte)
         self.attendu = None        # épisode qu'on vient de lancer nous-mêmes
+        self.intro_vue = None      # épisode dont l'intro est déjà réglée (sautée, regardée, répondue)
+        self.intro_ouverte = False # la demande « Passer l'intro ? » est à l'écran
 
     # ------------------------------------------------------------------ le lecteur
     def debut_lecture(self, ep):
@@ -91,6 +108,8 @@ class Suite(object):
         self.attendu = None
         self.traite = None
         self.fenetre = None
+        self.intro_vue = None
+        self.intro_ouverte = False
         return ordres
 
     def minuterie_atteinte(self, r):
@@ -145,6 +164,54 @@ class Suite(object):
         if not au_bout:
             self.session = None
         return [('fermer',)]
+
+    # ------------------------------------------------------------------ l'intro
+    def intro(self, ep, r):
+        """Pendant l'intro trouvée par le scan. Rend des ordres :
+        ('sauter', seconde, retour) = aller à la fin de l'intro, « Revenir » ramène à retour ;
+        ('demander_intro', infos)   = première fois pour cette série : on demande ;
+        ('fermer_intro',)           = l'intro est finie (ou on a sauté) : fermer la demande."""
+        zone = ep.get('intro')
+        if not zone or self.intro_vue == ep['id']:
+            return []
+        debut, fin = zone
+        if ep['temps'] < debut or ep['temps'] >= fin - 3:
+            if self.intro_ouverte and ep['temps'] >= fin - 3:
+                self.intro_ouverte = False
+                self.intro_vue = ep['id']
+                return [('fermer_intro',)]
+            return []
+        choix = choix_intro(r, ep['serie'], ep['saison'])
+        if choix == 'regarder':
+            self.intro_vue = ep['id']
+            return []
+        if choix == 'passer':
+            self.intro_vue = ep['id']
+            coeur.journal('series : intro passee (%s)' % ep.get('titre_serie', ''))
+            return [('sauter', fin, debut)]
+        if not self.intro_ouverte:
+            self.intro_ouverte = True
+            return [('demander_intro', {'serie': ep.get('titre_serie', ''), 'saison': int(ep['saison']),
+                                        'fin': fin, 'debut': debut})]
+        return []
+
+    def reponse_intro(self, ep, reponse):
+        """La réponse dans la fenêtre de l'intro : 'une_fois' (passer cette fois), 'toujours' (passer,
+        pour toute la série), 'saison' (la garder pour cette saison ; on redemandera à la suivante)."""
+        self.intro_ouverte = False
+        self.intro_vue = ep['id']
+        ordres = [('fermer_intro',)]
+        if reponse in ('toujours', 'saison'):
+            choix = dict(reglages().get('intro_series') or {})
+            if reponse == 'toujours':
+                choix[str(ep['serie'])] = 'passer'
+            else:
+                choix['%s:s%d' % (ep['serie'], int(ep['saison']))] = 'regarder'
+            ecrire_reglages(intro_series=choix)
+            coeur.journal('series : intro de %s -> %s' % (ep.get('titre_serie', ''), reponse))
+        if reponse in ('une_fois', 'toujours') and ep.get('intro'):
+            ordres.append(('sauter', ep['intro'][1], ep['intro'][0]))
+        return ordres
 
     # ------------------------------------------------------------------ chaque seconde
     def seconde(self, ep, r, suivant_de):

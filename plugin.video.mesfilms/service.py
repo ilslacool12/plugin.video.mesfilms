@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(
 import coeur  # noqa: E402
 import suite  # noqa: E402
 
+REVENIR = 5            # secondes pendant lesquelles « Revenir » reste après une intro sautée
 SEUIL_FIN = 0.90       # vu a 90 % = vu en entier (le generique de fin ne compte pas)
 MINIMUM_SECONDES = 60  # en dessous, on considere que c'etait un clic par erreur
 
@@ -72,14 +73,18 @@ class Series(object):
         self.suite = suite.Suite()
         self.fenetre = None
         self.ep = None
+        self.intro = None          # la fenêtre de l'intro (demande ou « Intro passée »)
+        self.revenir = None        # (heure de fin des 5 s, seconde où revenir)
 
     def debut(self):
+        self.fermer_intro()
         self.ep = episode_en_cours(self.lecteur)
         ordres = self.suite.debut_lecture(self.ep)
         self.fermer()
         self.executer(ordres)
 
     def fin(self, au_bout):
+        self.fermer_intro()
         if self.ep is None and not self.suite.fenetre:
             return
         self.ep = None
@@ -97,9 +102,18 @@ class Series(object):
                           'bonne_nuit': lambda: [('fermer',)]}[clic]()
                 self.executer(ordres, r)
                 return
+            if self.intro and self.intro.clic:
+                clic, self.intro.clic = self.intro.clic, None
+                self.clic_intro(clic)
+                return
+            self.compter_revenir()
             ep = episode_en_cours(self.lecteur)
             if ep:
                 self.ep = ep
+                self.executer(self.suite.intro(ep, r), r)
+                if self.intro and getattr(self.intro, 'mode', '') == 'demande' and ep.get('intro'):
+                    a, b = ep['intro']
+                    self.intro.reste(100.0 * (b - ep['temps']) / max(1.0, b - a))
             self.executer(self.suite.seconde(ep, r, suite.episode_suivant), r)
         except Exception as erreur:  # le service ne doit jamais tomber
             coeur.journal('series : erreur %s' % erreur)
@@ -120,9 +134,58 @@ class Series(object):
                 self.fermer()
             elif ordre[0] == 'lancer':
                 coeur.rpc('Player.Open', {'item': {'episodeid': ordre[1]}})
+            elif ordre[0] == 'demander_intro':
+                import fenetre_intro
+                self.fermer_intro()
+                self.intro = fenetre_intro.nouvelle()
+                self.intro.show()
+                self.intro.clic = None
+                self.intro.demander(ordre[1]['serie'], ordre[1]['saison'])
+            elif ordre[0] == 'fermer_intro':
+                self.fermer_intro()
+            elif ordre[0] == 'sauter':
+                import fenetre_intro
+                self.lecteur.seekTime(float(ordre[1]))
+                self.fermer_intro()
+                self.intro = fenetre_intro.nouvelle()
+                self.intro.show()
+                self.intro.clic = None
+                self.intro.passee(REVENIR)
+                self.revenir = (time.time() + REVENIR, float(ordre[2]))
             elif ordre[0] == 'stop':
                 self.ep = None
                 self.lecteur.stop()
+
+    def clic_intro(self, clic):
+        if clic == 'revenir' and self.revenir:
+            self.lecteur.seekTime(self.revenir[1])
+            coeur.journal('series : on revient au debut de l intro')
+            self.fermer_intro()
+        elif clic == 'fermer':
+            self.suite.intro_ouverte = False
+            self.suite.intro_vue = self.ep['id'] if self.ep else None
+            self.fermer_intro()
+        elif clic in ('une_fois', 'toujours', 'saison') and self.ep:
+            self.fermer_intro()
+            self.executer(self.suite.reponse_intro(self.ep, clic))
+
+    def compter_revenir(self):
+        if not self.revenir:
+            return
+        reste = int(round(self.revenir[0] - time.time()))
+        if reste <= 0:
+            self.fermer_intro()
+        elif self.intro:
+            self.intro.compter(reste)
+
+    def fermer_intro(self):
+        self.revenir = None
+        if self.intro:
+            try:
+                self.intro.close()
+            except Exception:
+                pass
+            self.intro = None
 
     def fermer(self):
         if self.fenetre:
