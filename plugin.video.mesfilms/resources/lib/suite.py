@@ -26,7 +26,8 @@ MINUTERIES = [('jamais', 'Jamais'), ('e1', 'Après 1 épisode'), ('e2', 'Après 
               ('m120', 'Après 2 heures')]
 AVANCES = [20, 30, 40, 60, 90, 120]
 REGLAGES_ORIGINE = {'enchainer': True, 'minuterie': 'jamais', 'avance': 40,
-                    'scan': True, 'ffmpeg': '', 'avance_series': {}, 'intro_series': {}}
+                    'scan': True, 'ffmpeg': '', 'avance_series': {}, 'intro_series': {},
+                    'films': True}
 # Intro, série par série (19/12/2026, 17h36) : « je n'ai pas envie de cliquer à chaque épisode (...)
 # pas pour toutes les séries, il y a des séries dont j'aime l'intro ». Choix retenu pour toutes les saisons :
 #   clé « 7 »    = 'passer'   -> sautée toute seule dans toute la série (avec « Revenir » 5 s) ;

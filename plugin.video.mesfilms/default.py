@@ -72,6 +72,7 @@ def accueil():
     dossier('Rechercher par mot clé', action='recherche')
     dossier('Organiser mon accueil', action='organiser')
     dossier('Séries : épisode suivant et minuterie', action='series')
+    dossier('Films qui se suivent : sagas et univers', action='univers')
     dossier('Testeur du glisser (souris)', action='testeur_glisser')
     fin(contenu=None)
 
@@ -602,6 +603,100 @@ def reglage_par_serie(dialogue):
             dialogue.notification(coeur.NOM, '%s sera réécoutée au prochain scan' % serie.get('title', ''))
 
 
+def page_univers():
+    """Le film suivant pour les films (19/12/2026, question 28 : 1) : marche/arrêt, les Univers
+    créés (MCU, Conjuring... un film peut être dans plusieurs), et les propositions du catalogue."""
+    if HANDLE >= 0:
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    import suite
+    import univers
+    dialogue = xbmcgui.Dialog()
+    bibliotheque = univers.tous_les_films()
+    noms = {int(f['movieid']): '%s (%s)' % (f.get('title', ''), univers.annee_de(f) or '?') for f in bibliotheque}
+    donnees = coeur.charger()
+    crees = univers.creer_automatiques(bibliotheque, donnees)
+    if crees:
+        dialogue.ok(coeur.NOM, 'Univers créés depuis ta vidéothèque :\n' + '\n'.join(crees))
+    while True:
+        donnees = coeur.charger()
+        r = suite.reglages(donnees)
+        existants = sorted((donnees.get('univers') or {}).items(), key=lambda x: x[1].get('nom', ''))
+        proposes = univers.propositions(bibliotheque, donnees)
+        options = ['À la fin d\'un film, proposer le suivant de sa saga ou de son univers : %s'
+                   % ('OUI' if r.get('films', True) else 'non')]
+        options += ['%s  —  %d films' % (u.get('nom', cle), len(u.get('films') or [])) for cle, u in existants]
+        options += ['+ Créer : %s  (%d films trouvés chez toi)' % (nom, len(ids)) for _, nom, ids in proposes]
+        options += ['>> Fermer']
+        n = dialogue.select('Films qui se suivent', options)
+        if n < 0 or n == len(options) - 1:
+            return
+        if n == 0:
+            suite.ecrire_reglages(films=not r.get('films', True))
+        elif n <= len(existants):
+            retoucher_univers(dialogue, existants[n - 1][0], noms, bibliotheque)
+        else:
+            cle, nom, ids = proposes[n - 1 - len(existants)]
+            tout = dict(donnees.get('univers') or {})
+            tout[cle] = {'nom': nom, 'films': ids}
+            donnees['univers'] = tout
+            coeur.sauver(donnees)
+
+
+def retoucher_univers(dialogue, cle, noms, bibliotheque):
+    """Un univers : monter / descendre / retirer un film, en ajouter un, ou supprimer l'univers."""
+    import univers
+    while True:
+        donnees = coeur.charger()
+        u = (donnees.get('univers') or {}).get(cle)
+        if not u:
+            return
+        ids = list(u.get('films') or [])
+        options = ['%2d. %s' % (k + 1, noms.get(i, 'film retiré de la vidéothèque (%s)' % i))
+                   for k, i in enumerate(ids)]
+        options += ['+ Ajouter un film...', '- Supprimer cet univers', '>> Retour']
+        n = dialogue.select(u.get('nom', cle), options)
+        if n < 0 or n == len(ids) + 2:
+            return
+        if n == len(ids):
+            clavier = xbmc.Keyboard('', 'Le titre (ou un bout) du film à ajouter')
+            clavier.doModal()
+            if not clavier.isConfirmed() or not clavier.getText().strip():
+                continue
+            bout = univers.norm(clavier.getText())
+            trouves = [f for f in bibliotheque
+                       if bout in univers.norm(f.get('title', '')) and int(f['movieid']) not in ids]
+            if not trouves:
+                dialogue.notification(coeur.NOM, 'Aucun film de la vidéothèque ne porte ce nom')
+                continue
+            k = dialogue.select('Ajouter lequel ? (il ira en dernier, à déplacer ensuite)',
+                                [noms[int(f['movieid'])] for f in trouves])
+            if k >= 0:
+                ids.append(int(trouves[k]['movieid']))
+        elif n == len(ids) + 1:
+            if dialogue.yesno(coeur.NOM, 'Supprimer « %s » ? (les films restent dans la vidéothèque)' % u.get('nom', cle)):
+                tout = dict(donnees.get('univers') or {})
+                tout.pop(cle, None)
+                donnees['univers'] = tout
+                coeur.sauver(donnees)
+                return
+            continue
+        else:
+            geste = dialogue.select(noms.get(ids[n], str(ids[n])), ['Monter', 'Descendre', 'Retirer de cet univers'])
+            if geste == 0 and n > 0:
+                ids[n - 1], ids[n] = ids[n], ids[n - 1]
+            elif geste == 1 and n < len(ids) - 1:
+                ids[n + 1], ids[n] = ids[n], ids[n + 1]
+            elif geste == 2:
+                ids.pop(n)
+            else:
+                continue
+        u['films'] = ids
+        tout = dict(donnees.get('univers') or {})
+        tout[cle] = u
+        donnees['univers'] = tout
+        coeur.sauver(donnees)
+
+
 def page_categories_accueil():
     """Contenu de la ligne Catégories de l'accueil, dans l'ordre choisi dans le tableau (28/11)."""
     toutes = coeur.toutes_les_cases()
@@ -694,6 +789,7 @@ PAGES = {
     'categories_accueil': lambda p: page_categories_accueil(),
     'reglages_accueil': lambda p: page_organiser(),
     'series': lambda p: page_series(),
+    'univers': lambda p: page_univers(),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),
 }

@@ -196,6 +196,65 @@ class Series(object):
             self.fenetre = None
 
 
+class Films(object):
+    """Branche films.SuiteFilms (le film suivant, sagas et univers) sur la vraie fenetre."""
+
+    def __init__(self):
+        import films
+        self.suite = films.SuiteFilms()
+        self.fenetre = None
+
+    def fin(self, movieid, au_bout):
+        if not au_bout:
+            self.fermer()
+            self.suite.fenetre = None
+            return
+        try:
+            import suite
+            self.executer(self.suite.fin_film(movieid, suite.reglages(), coeur.charger()))
+        except Exception as erreur:  # le service ne doit jamais tomber
+            coeur.journal('films : erreur %s' % erreur)
+
+    def seconde(self):
+        if not self.suite.fenetre:
+            return
+        try:
+            if self.fenetre and self.fenetre.clic:
+                clic, self.fenetre.clic = self.fenetre.clic, None
+                self.executer({'maintenant': self.suite.regarder_maintenant,
+                               'arreter': self.suite.arreter,
+                               'bonne_nuit': self.suite.arreter}.get(clic, self.suite.arreter)())
+                return
+            self.executer(self.suite.seconde())
+        except Exception as erreur:
+            coeur.journal('films : erreur %s' % erreur)
+
+    def executer(self, ordres):
+        import films
+        for ordre in ordres:
+            if ordre[0] == 'ouvrir':
+                import fenetre_suite
+                self.fermer()
+                self.fenetre = fenetre_suite.nouvelle()
+                self.fenetre.show()
+                self.fenetre.clic = None
+                self.fenetre.remplir('suivant', ordre[2], 'jamais', False)
+            elif ordre[0] == 'compte' and self.fenetre:
+                self.fenetre.compter(ordre[1], films.DECOMPTE)
+            elif ordre[0] == 'fermer':
+                self.fermer()
+            elif ordre[0] == 'lancer_film':
+                coeur.rpc('Player.Open', {'item': {'movieid': ordre[1]}})
+
+    def fermer(self):
+        if self.fenetre:
+            try:
+                self.fenetre.close()
+            except Exception:
+                pass
+            self.fenetre = None
+
+
 class Moniteur(xbmc.Monitor):
     def onScanFinished(self, library):
         if library == 'video':
@@ -262,8 +321,10 @@ class Lecteur(xbmc.Player):
         super().__init__()
         self.encours = None
         self.series = Series(self)
+        self.films = Films()
 
     def onAVStarted(self):
+        self.films.fin(0, au_bout=False)   # une lecture demarre : la fenetre « film suivant » se ferme
         try:
             self.series.debut()
         except Exception as erreur:
@@ -304,6 +365,8 @@ class Lecteur(xbmc.Player):
         e, self.encours = self.encours, None
         if not e:
             return
+        if au_bout:
+            self.films.fin(e['movieid'], au_bout=True)   # fin d'un film : proposer le suivant
         coeur.prevenir_accueil()  # le film a peut-etre change de ligne (en cours, vu...)
         try:
             proportion = e['position'] / e['duree'] if e['duree'] else 0.0
@@ -336,6 +399,7 @@ if __name__ == '__main__':
     tour = 0
     while not moniteur.abortRequested():
         lecteur.series.seconde()          # les séries : chaque seconde (décompte de la fenêtre)
+        lecteur.films.seconde()           # le film suivant : pareil
         if tour % 5 == 0:                 # le reste : toutes les 5 secondes, comme avant
             lecteur.suivre()
             garder_molette_avec_son_habillage()
