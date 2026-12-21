@@ -44,7 +44,11 @@ SOMBRE = 48                  # luminosité moyenne (0-255) en dessous de laquell
 SCENE_MAX = 180              # une plage claire plus longue que ça = le film lui-même, pas une scène
 SCENE_MIN = 10               # une scène cachée dure au moins 10 s (le logo de fin, plus court, est ignoré)
 GENERIQUE_MIN = 20           # une plage sombre plus courte n'est pas un générique
-VERSION_FILM = 2             # version de l'analyse des films (2 : fini de prendre un final sombre pour un générique)
+VERSION_FILM = 3             # version de l'analyse des films (3 : l'agitation de l'image distingue
+                             # une scène d'action sombre d'un générique qui défile)
+SECOUSSE = 10                # différence entre deux images (YDIF) au-dessus de laquelle ça coupe ou ça bouge fort
+AGITE_PAR_MIN = 6            # plus de secousses que ça par minute = le film, pas un générique (mesuré au labo :
+                             # générique qui défile 0/min, cartons 0/min, action sombre 19/min)
 
 
 def duree_du_fichier(ffmpeg, fichier):
@@ -63,7 +67,9 @@ def lumiere(ffmpeg, fichier, arret=None):
     debut = max(0.0, duree - FENETRE_FILM)
     cmd = [ffmpeg, '-hide_banner', '-nostdin', '-ss', '%.2f' % debut, '-i', fichier,
            '-map', '0:v:0', '-an', '-sn',
-           '-vf', 'fps=2,scale=160:90,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-',
+           '-vf', ('fps=2,scale=160:90,signalstats'
+                   ',metadata=print:key=lavfi.signalstats.YAVG:file=-'
+                   ',metadata=print:key=lavfi.signalstats.YDIF:file=-'),
            '-f', 'null', '-']
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **_sans_fenetre())
     while True:
@@ -75,48 +81,64 @@ def lumiere(ffmpeg, fichier, arret=None):
                 proc.kill()
                 proc.communicate()
                 raise InterruptedError
-    valeurs = []
+    valeurs, difs = [], []
     for ligne in (sortie + erreur).decode('utf-8', 'replace').splitlines():
-        if 'lavfi.signalstats.YAVG=' in ligne:
-            try:
-                valeurs.append(float(ligne.rsplit('=', 1)[1]))
-            except ValueError:
-                pass
+        for liste, cle in ((valeurs, 'lavfi.signalstats.YAVG='), (difs, 'lavfi.signalstats.YDIF=')):
+            if cle in ligne:
+                try:
+                    liste.append(float(ligne.rsplit('=', 1)[1]))
+                except ValueError:
+                    pass
     if proc.returncode != 0 and not valeurs:
         texte = erreur.decode('utf-8', 'replace').strip().splitlines()
         raise OSError(texte[-1] if texte else 'ffmpeg a échoué')
-    return valeurs, debut, duree
+    return valeurs, difs, debut, duree
 
 
-def analyser_film(valeurs, debut, pas=0.5):
+def analyser_film(valeurs, debut, pas=0.5, difs=None):
     """Découpe la lumière en plages et remonte depuis la fin du film :
     rend {'fin': début du générique ou None, 'scenes': [[a, b], ...]}.
-    Prudence avant tout : si on ne VOIT PAS le film lui-même dans la fenêtre (une plage claire
-    de plus de SCENE_MAX secondes), on avoue qu'on ne sait pas (fin: None) au lieu de prendre
-    un final sombre - Aliens, Rocky - pour un générique et d'ouvrir la fenêtre en plein film."""
+    Prudence avant tout : si on ne VOIT PAS le film lui-même dans la fenêtre, on avoue qu'on
+    ne sait pas (fin: None) au lieu d'ouvrir la fenêtre en plein film. Le film se reconnaît à
+    une plage claire de plus de SCENE_MAX secondes, ou - idée de jeje, 21/12 : « un générique,
+    c'est du texte qui défile » - à une plage sombre AGITÉE (coupes de plan, mouvements
+    brusques), car un générique défile doucement quand une scène d'action saute sans arrêt."""
     if not valeurs:
         return {'fin': None, 'scenes': []}
+    n = len(valeurs)
+    # l'agitation locale : combien de secousses (grosse différence entre deux images) dans les
+    # 30 s autour de chaque mesure - AGITE_PAR_MIN par minute, soit AGITE_PAR_MIN / 2 sur 30 s
+    secousses = [0] * (n + 1)
+    for k in range(n):
+        secousses[k + 1] = secousses[k] + (1 if difs is not None and k < len(difs)
+                                           and difs[k] > SECOUSSE else 0)
+    demi = int(15 / pas)
+
+    def agitee(k):
+        a, b = max(0, k - demi), min(n, k + demi)
+        return (secousses[b] - secousses[a]) >= AGITE_PAR_MIN / 2.0
+
     plages = []
-    d, etat = 0, valeurs[0] < SOMBRE
-    for k, y in enumerate(valeurs[1:], 1):
-        s = y < SOMBRE
-        if s != etat:
-            plages.append((d, k, etat))
-            d, etat = k, s
-    plages.append((d, len(valeurs), etat))
+    d, etat = 0, (valeurs[0] < SOMBRE, agitee(0))
+    for k in range(1, n):
+        e = (valeurs[k] < SOMBRE, agitee(k))
+        if e != etat:
+            plages.append((d, k) + etat)
+            d, etat = k, e
+    plages.append((d, n) + etat)
     chaine, film_vu = [], False
-    for a, b, sombre in reversed(plages):
-        if not sombre and (b - a) * pas > SCENE_MAX:
+    for a, b, sombre, agite in reversed(plages):
+        if (not sombre and (b - a) * pas > SCENE_MAX) or (sombre and agite and (b - a) * pas >= 15):
             film_vu = True                         # ça, c'est le film lui-même
             break
-        chaine.insert(0, (a, b, sombre))
+        chaine.insert(0, (a, b, sombre, agite))
     if not film_vu:
-        return {'fin': None, 'scenes': []}         # tout sombre ou trop haché : on ne sait pas
-    generiques = [p for p in chaine if p[2] and (p[1] - p[0]) * pas >= GENERIQUE_MIN]
+        return {'fin': None, 'scenes': []}         # tout sombre et calme, ou trop haché : on ne sait pas
+    generiques = [p for p in chaine if p[2] and not p[3] and (p[1] - p[0]) * pas >= GENERIQUE_MIN]
     if not generiques:
         return {'fin': None, 'scenes': []}
     scenes = [[round(debut + a * pas, 1), round(debut + b * pas, 1)]
-              for a, b, sombre in chaine if not sombre and (b - a) * pas >= SCENE_MIN
+              for a, b, sombre, agite in chaine if not sombre and (b - a) * pas >= SCENE_MIN
               and a > generiques[0][0]]
     return {'fin': round(debut + generiques[0][0] * pas, 1), 'scenes': scenes}
 

@@ -208,8 +208,8 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
         entree['erreur'] = coeur.L(32277)
     else:
         try:
-            valeurs, debut, duree = generique.lumiere(ffmpeg, chemin, arret=arret)
-            entree.update(generique.analyser_film(valeurs, debut))
+            valeurs, difs, debut, duree = generique.lumiere(ffmpeg, chemin, arret=arret)
+            entree.update(generique.analyser_film(valeurs, debut, difs=difs))
             entree['duree'] = round(duree, 1)
             coeur.journal('scan film : %s -> generique %s, %d scene(s) cachee(s)'
                           % (fichier_kodi.rsplit('/', 1)[-1], entree['fin'], len(entree['scenes'])))
