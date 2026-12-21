@@ -44,26 +44,63 @@ SOMBRE = 48                  # luminosité moyenne (0-255) en dessous de laquell
 SCENE_MAX = 180              # une plage claire plus longue que ça = le film lui-même, pas une scène
 SCENE_MIN = 10               # une scène cachée dure au moins 10 s (le logo de fin, plus court, est ignoré)
 GENERIQUE_MIN = 20           # une plage sombre plus courte n'est pas un générique
-VERSION_FILM = 5             # version de l'analyse des films (5 : un générique se reconnaît à sa
+VERSION_FILM = 6             # version de l'analyse des films (5 : un générique se reconnaît à sa
                              # lumière STABLE - du texte sur fond noir, la quantité de lumière ne
                              # bouge pas. MESURÉ sur la vraie courbe de Star Wars (21/12) : écart
                              # de 2,9 sur le générique, 8 à 9 sur les scènes sombres du film.
                              # La version 4 (secousses d'image) prenait un générique qui défile
                              # plein écran pour de l'action : retirée, plus aucun appelant.)
 PLAT = 5.0                   # écart-type de lumière en dessous duquel une plage sombre est « plate »
+CHAPITRE_PROCHE = 120        # un chapitre muet n'affine la fin trouvée que s'il est à moins de 2 min
+
+
+def chapitre_generique(chapitres, duree, fin_lumiere=None):
+    """Le début du générique d'après les chapitres du fichier (question 33, réponse 1 avec sa
+    méfiance) : un chapitre NOMMÉ « générique / credits / ... » dans le dernier quart d'heure
+    est une parole d'évangile - c'est le monteur qui parle, même quand le texte défile sur la
+    scène finale. Un chapitre SANS NOM, lui, ne prouve rien : il ne sert qu'à affiner, à
+    l'image près, une fin déjà trouvée par la lumière (à moins de CHAPITRE_PROCHE secondes)."""
+    import suite
+    for d, titre in chapitres:
+        if titre and suite.CHAPITRE_GENERIQUE.search(titre) \
+                and duree - d <= 1500 and d > duree * 0.5:
+            return round(d, 1)
+    if fin_lumiere is not None:
+        proches = [d for d, titre in chapitres if abs(d - fin_lumiere) <= CHAPITRE_PROCHE
+                   and d > duree * 0.5]
+        if proches:
+            return round(min(proches, key=lambda d: abs(d - fin_lumiere)), 1)
+    return None
 
 
 def duree_du_fichier(ffmpeg, fichier):
-    """La durée du fichier, lue dans ce que ffmpeg dit du fichier (sans rien décoder)."""
+    """La durée du fichier et ses chapitres [(début en s, titre), ...], lus dans ce que ffmpeg
+    dit du fichier (sans rien décoder). Les chapitres sont des marque-pages posés par celui qui
+    a fabriqué le fichier : un début, et parfois un nom - pas un code normalisé."""
     sortie = subprocess.run([ffmpeg, '-hide_banner', '-nostdin', '-i', fichier],
                             capture_output=True, timeout=60, **_sans_fenetre())
-    return duree_de(sortie.stderr.decode('utf-8', 'replace'))
+    texte = sortie.stderr.decode('utf-8', 'replace')
+    chapitres, debut = [], None
+    for ligne in texte.splitlines():
+        m = re.search(r'Chapter #[\d:.]+: start ([\d.]+)', ligne)
+        if m:
+            if debut is not None:
+                chapitres.append((debut, ''))
+            debut = float(m.group(1))
+            continue
+        m = re.search(r'title\s*:\s*(.+)', ligne)
+        if m is not None and debut is not None:
+            chapitres.append((debut, m.group(1).strip()))
+            debut = None
+    if debut is not None:
+        chapitres.append((debut, ''))
+    return duree_de(texte), chapitres
 
 
 def lumiere(ffmpeg, fichier, arret=None):
     """La luminosité moyenne des 12 dernières minutes, 2 mesures par seconde.
-    Rend (valeurs, début de la fenêtre en s, durée du fichier). Mesure k à début + k * 0,5 s."""
-    duree = duree_du_fichier(ffmpeg, fichier)
+    Rend (valeurs, différences, début de la fenêtre, durée, chapitres). Mesure k à début + k * 0,5 s."""
+    duree, chapitres = duree_du_fichier(ffmpeg, fichier)
     if not duree:
         raise OSError('durée illisible')
     debut = max(0.0, duree - FENETRE_FILM)
@@ -94,7 +131,7 @@ def lumiere(ffmpeg, fichier, arret=None):
     if proc.returncode != 0 and not valeurs:
         texte = erreur.decode('utf-8', 'replace').strip().splitlines()
         raise OSError(texte[-1] if texte else 'ffmpeg a échoué')
-    return valeurs, difs, debut, duree
+    return valeurs, difs, debut, duree, chapitres
 
 
 def analyser_film(valeurs, debut, pas=0.5):

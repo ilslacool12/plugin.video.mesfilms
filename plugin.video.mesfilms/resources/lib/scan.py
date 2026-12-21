@@ -208,7 +208,7 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
         entree['erreur'] = coeur.L(32277)
     else:
         try:
-            valeurs, difs, debut, duree = generique.lumiere(ffmpeg, chemin, arret=arret)
+            valeurs, difs, debut, duree, chapitres = generique.lumiere(ffmpeg, chemin, arret=arret)
             entree.update(generique.analyser_film(valeurs, debut))
             entree['duree'] = round(duree, 1)
             if valeurs:
@@ -216,6 +216,11 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
                 entree['mesure'] = {                       # résumé pour diagnostiquer d'un coup d'œil
                     'sombre': round(100.0 * sum(1 for y in valeurs if y < generique.SOMBRE) / n),
                     'bouge': round(100.0 * sum(1 for d in difs if d > 3.0) / max(1, len(difs)))}
+            chapitre = generique.chapitre_generique(chapitres, duree, entree['fin'])
+            if chapitre is not None:              # le monteur parle : on se cale sur lui
+                entree['fin'] = chapitre
+                entree['scenes'] = [sc for sc in entree['scenes'] if sc[0] >= chapitre]
+                entree['mesure'] = dict(entree.get('mesure') or {}, chapitre=True)
             garder_courbe(fichier_kodi, valeurs, difs, debut)
             coeur.journal('scan film : %s -> generique %s, %d scene(s) cachee(s)'
                           % (fichier_kodi.rsplit('/', 1)[-1], entree['fin'], len(entree['scenes'])))
