@@ -486,7 +486,24 @@ if __name__ == '__main__':
     lecteur = Lecteur()
     scanneur = Scanneur(lecteur, moniteur)
     tour = 0
+    dialogue_actif = [None]
+
+    def mouchard_dialogue():
+        """MOUCHARD 21/12 18h26 (bouton Options invisible) : note chaque changement de
+        « boîte de dialogue active » avec son numéro - c'est la condition qui cache le bouton
+        Options d'Estuary. À retirer une fois le coupable nommé."""
+        actif = xbmc.getCondVisibility('System.HasActiveModalDialog')
+        if actif != dialogue_actif[0]:
+            dialogue_actif[0] = actif
+            coeur.journal('mouchard : dialogue actif=%s, fenetre dialogue=%d, fenetre=%d'
+                          % (actif, xbmcgui.getCurrentWindowDialogId(),
+                             xbmcgui.getCurrentWindowId()))
+
     while not moniteur.abortRequested():
+        try:
+            mouchard_dialogue()
+        except Exception:
+            pass
         lecteur.series.seconde()          # les séries : chaque seconde (décompte de la fenêtre)
         lecteur.films.seconde()           # le film suivant : pareil
         if tour % 5 == 0:                 # le reste : toutes les 5 secondes, comme avant
