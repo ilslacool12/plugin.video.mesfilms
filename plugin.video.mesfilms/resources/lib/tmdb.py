@@ -150,7 +150,10 @@ def completer_univers():
         univers.reperer(cases, films, manquantes=absentes)
         for motif, annee in absentes:
             deja = fiche(motif, annee)
-            if deja is None:
+            # 21/12 21h04 (MESURE chez jeje : 0 fiche sur 21 avec une date) : une fiche deja
+            # au carnet sautait l'appel reseau, donc le rattrapage de la date ne partait
+            # jamais. On rappelle aussi quand la date manque.
+            if deja is None or 'date' not in deja:
                 if fiche(motif, annee, reseau=True) is not None:
                     ramenees += 1
             elif deja.get('affiche') and not deja.get('locale'):

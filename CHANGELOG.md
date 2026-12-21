@@ -23,6 +23,8 @@ version est dans l'historique git (onglet Tags).
 - **1.7.0 — 1.7.2** : jaquettes et résumés des films manquants récupérés sur TMDB
   (carnet local, pages toujours rapides) ; les univers suivent la vidéothèque
   (nouveaux films insérés, retraits respectés).
+- **1.8.8** : les fiches « MANQUANT » déjà connues rattrapent leur date de sortie
+  (sans elle, elles se rangeaient en tête de leur année).
 - **1.8.7** : la page d'un univers range elle-même présents et MANQUANTS par date
   de sortie (le tri « Date » de Kodi trie par date d'ajout, sans sens pour un absent).
 - **1.8.6** : les fiches « MANQUANT » d'un univers se rangent à leur vraie place
