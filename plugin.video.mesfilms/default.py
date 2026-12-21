@@ -681,7 +681,7 @@ def page_univers_accueil():
         item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
                      'fanart': art.get('fanart', '')})
         xbmcplugin.addDirectoryItem(HANDLE, lien(action='univers_films', cle=cle), item, isFolder=True)
-    fin()
+    fin(contenu='sets')                 # des collections : Kodi propose ses vues a affiches
 
 
 def page_sagas():
@@ -702,7 +702,7 @@ def page_sagas():
         item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
                      'fanart': art.get('fanart', '')})
         xbmcplugin.addDirectoryItem(HANDLE, lien(action='saga_films', setid=setid), item, isFolder=True)
-    fin()
+    fin(contenu='sets')
 
 
 AFFICHE_MANQUANT = 'special://home/addons/plugin.video.mesfilms/resources/media/manquant.png'
