@@ -11,24 +11,51 @@ end credits to offer the next movie of the saga. English translation included
 
 ## Ce que fait l'extension
 
-- **Historique** : chaque film vu est noté (quand, combien de fois), avec reprise
-  là où vous vous étiez arrêté.
+### Vos films, suivis
+- **Historique** : chaque visionnage est noté (quand, combien de fois, vu en entier ou
+  arrêté à la minute près), avec reprise là où vous vous étiez arrêté.
+- **Notes, commentaires et catégories à vous** : une note sur 10, un commentaire libre,
+  et vos propres catégories (« soirée frissons », « à montrer aux enfants »…).
 - **Films à voir** : un carnet pour les « celui-là a l'air bien, mais pas ce soir » —
   clic droit sur n'importe quel film, retiré tout seul une fois le film vu.
-- **Sagas et univers** : les sagas de votre vidéothèque, regroupées proprement, et les
-  univers partagés (le MCU, Alien + Predator, Conjuring…) créés automatiquement.
-- **Les films qui manquent** : si votre univers Conjuring n'a pas « La Dame Blanche »,
-  une fiche grisée vous le dit — jaquette et résumé récupérés sur TMDB, avec un
-  bandeau « MANQUANT » traduit dans votre langue.
-- **Fin de film intelligente** : l'extension repère le générique de fin (analyse de la
-  lumière de la vidéo + chapitres du fichier) et vous propose alors le film suivant de
-  la saga — jaquette à l'appui — ou d'ajouter à « Films à voir ». Elle sait aussi
-  s'il y a une scène cachée après le générique et vous laisse jusqu'au bout.
-- **Recherche intelligente** : tapez un thème, un mot-clé, un genre, un réalisateur,
-  un bout de titre ou d'année — la recherche fouille aussi les résumés et vos propres
-  commentaires et catégories, avec suggestions immédiates (liste préparée à l'avance).
-- **Tableau de bord** : notes personnelles sur chaque film, catégories à soi, et un
-  accueil qui se range comme on veut (avec l'habillage compagnon « Estuary Perso »).
+
+### La recherche intelligente
+- Tapez un thème (« feu », « requin », « braquage »), un titre, un **acteur**, un
+  réalisateur, un genre ou un mot de résumé : les suggestions arrivent en tapant,
+  classées par force (dans le titre, votre commentaire, le thème, ou seulement le résumé),
+  avec les séries à part et des propositions « dans le même esprit ».
+- Vos commentaires et catégories comptent comme des indices de premier rang.
+- **Tri d'un thème** : remontez vos préférés en tête d'un thème, retirez les intrus —
+  l'extension s'en souvient.
+
+### Fins de films : sagas, univers, scènes cachées
+- **Sagas et univers** : les sagas de votre vidéothèque regroupées proprement, et les
+  univers partagés (le MCU, Alien + Predator, Conjuring…) créés et tenus à jour tout seuls.
+- **Les films qui manquent** : une fiche grisée au bandeau « MANQUANT » (traduit dans
+  votre langue), jaquette et résumé pris sur TMDB, pour chaque film absent d'un univers.
+- **Générique de fin détecté** (analyse de la lumière de la vidéo + chapitres du
+  fichier) : au générique, une fenêtre propose le film suivant de la saga — jaquette à
+  l'appui — ou l'ajout à « Films à voir ». Jamais de lancement forcé pour un film.
+- **Scènes cachées** : l'extension sait s'il reste une scène après le générique,
+  affiche le compte à rebours et vous laisse passer le générique ou rester jusqu'au bout.
+
+### Les séries, en mode canapé
+- **Épisode suivant enchaîné** (et saison suivante), avec fenêtre de fin d'épisode
+  et compte à rebours réglable.
+- **Scan du son** : l'extension écoute vos épisodes et trouve toute seule l'intro et le
+  générique de chaque série — bouton **« Passer l'intro »** (une fois, toujours, ou par
+  saison), réglage fin par série si besoin.
+- **Minuterie de sommeil** : « Bonne nuit » après 1, 2, 3 épisodes ou 30 min, 1 h, 2 h.
+- **PC + Raspberry Pi** : les résultats du scan se partagent par un dossier commun
+  (NAS) — le Pi du salon profite du travail fait par le PC.
+
+### Un accueil à votre main (avec l'habillage compagnon « Estuary Perso »)
+- **Organiser mon accueil** : choisissez, montez, descendez, remplacez ou videz les
+  lignes de l'accueil (films en cours, ajoutés récemment, non vus, aléatoires, mieux
+  notés, historique, genres, sagas, univers, films à voir…), les cases de catégories
+  et le menu de gauche — sans toucher un fichier.
+- **Molette intelligente** : la molette de la souris suit la direction de la ligne
+  (gauche-droite sur l'accueil), débrayable d'un clic.
 
 ## Installation
 
