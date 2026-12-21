@@ -33,7 +33,7 @@ FICHIER = os.path.join(DOSSIER, 'mesfilms.json')
 # Proprietes demandees a Kodi pour chaque film (noms de la doc JSON-RPC de Kodi).
 PROPRIETES = ['title', 'originaltitle', 'year', 'plot', 'genre', 'tag',
               'director', 'playcount', 'lastplayed', 'userrating', 'art',
-              'file', 'dateadded', 'resume']
+              'file', 'dateadded', 'resume', 'setid', 'set', 'premiered']
 
 FORMAT_DATE = '%Y-%m-%d %H:%M'
 

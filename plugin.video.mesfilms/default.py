@@ -50,6 +50,11 @@ def ligne_film(film, donnees, libelle=None, contexte=None):
     # (MESURE dans Variables.xml : icône dossier si dossier + type vide + pas vu).
     info.setMediaType('movie')
     info.setDbId(int(film['movieid']))
+    if film.get('setid'):
+        # 21/12 (« le bouton saga ouvre un dossier vide ») : sans le numero de saga, le bouton
+        # Saga de la fiche Kodi saute vers une saga anonyme (Films / Sagas 0/0, video de jeje).
+        info.setSetId(int(film['setid']))
+        info.setSet(film.get('set') or '')
     # Un clic ouvre la fiche (fenetre de choix), il ne change pas de page.
     xbmcplugin.addDirectoryItem(HANDLE, lien(action='fiche', id=film['movieid']), item, isFolder=True)
 
@@ -399,6 +404,11 @@ def film_jouable(film, donnees):
     info = item.getVideoInfoTag()
     info.setDbId(int(film['movieid']))
     info.setMediaType('movie')
+    if film.get('setid'):
+        # 21/12 (« le bouton saga ouvre un dossier vide ») : sans le numero de saga, le bouton
+        # Saga de la fiche Kodi saute vers une saga anonyme (Films / Sagas 0/0, video de jeje).
+        info.setSetId(int(film['setid']))
+        info.setSet(film.get('set') or '')
     info.setTitle(film.get('title', ''))
     if film.get('year'):
         info.setYear(int(film['year']))

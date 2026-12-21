@@ -23,6 +23,8 @@ version est dans l'historique git (onglet Tags).
 - **1.7.0 — 1.7.2** : jaquettes et résumés des films manquants récupérés sur TMDB
   (carnet local, pages toujours rapides) ; les univers suivent la vidéothèque
   (nouveaux films insérés, retraits respectés).
+- **1.8.5** : depuis une fiche ouverte dans Mes Films, le bouton « Saga » mène à la
+  vraie saga (il ouvrait une page vide) ; la page Sagas retrouve ses sagas.
 - **1.8.4** : un film ajouté à la vidéothèque entre dans son univers en quelques
   secondes (avant : jusqu'à une heure d'attente).
 - **1.8.0 — 1.8.3** : bandeau « MANQUANT » composé sur la jaquette (traduit, voile
