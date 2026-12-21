@@ -1099,3 +1099,7 @@ msgstr "Voir les films au générique introuvable : %d"
 msgctxt "#32320"
 msgid "credits not found"
 msgstr "générique introuvable"
+
+msgctxt "#32321"
+msgid "Universes"
+msgstr "Univers"

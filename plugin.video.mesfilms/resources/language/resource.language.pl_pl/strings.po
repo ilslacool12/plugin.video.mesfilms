@@ -1099,3 +1099,7 @@ msgstr "Zobacz filmy bez wykrytych napisów: %d"
 msgctxt "#32320"
 msgid "credits not found"
 msgstr "nie wykryto napisów"
+
+msgctxt "#32321"
+msgid "Universes"
+msgstr "Uniwersa"

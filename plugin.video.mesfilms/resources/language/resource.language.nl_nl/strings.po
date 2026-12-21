@@ -1099,3 +1099,7 @@ msgstr "Films zonder gevonden aftiteling bekijken: %d"
 msgctxt "#32320"
 msgid "credits not found"
 msgstr "aftiteling niet gevonden"
+
+msgctxt "#32321"
+msgid "Universes"
+msgstr "Universums"

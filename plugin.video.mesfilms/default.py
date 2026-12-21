@@ -656,12 +656,11 @@ def page_scenes_cachees():
     fin()
 
 
-def page_sagas():
-    """La ligne Sagas (21/12) : les univers créés PUIS les sagas Kodi, en tuiles qui s'ouvrent.
-    Les sagas viennent des fiches de films déjà lues (setid / set), aucun appel de plus."""
+def page_univers_accueil():
+    """La ligne et la case « Univers » (21/12, après coup de jeje : « on ne devrait pas mélanger
+    saga et univers ») : les univers créés, en tuiles à affiche qui s'ouvrent."""
     donnees = coeur.charger()
-    films = coeur.tous_les_films()
-    par_id = {f['movieid']: f for f in films}
+    par_id = {f['movieid']: f for f in coeur.tous_les_films()}
     for cle, u in sorted((donnees.get('univers') or {}).items(), key=lambda x: x[1].get('nom', '')):
         premier = next((par_id[i] for i in u.get('films', []) if i in par_id), None)
         if not premier:
@@ -671,6 +670,14 @@ def page_sagas():
         item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
                      'fanart': art.get('fanart', '')})
         xbmcplugin.addDirectoryItem(HANDLE, lien(action='univers_films', cle=cle), item, isFolder=True)
+    fin()
+
+
+def page_sagas():
+    """La ligne Sagas : les sagas Kodi seules (les univers ont leur propre ligne depuis le 21/12).
+    Les sagas viennent des fiches de films déjà lues (setid / set), aucun appel de plus."""
+    donnees = coeur.charger()
+    films = coeur.tous_les_films()
     sagas = {}
     for f in films:
         if f.get('setid'):
@@ -964,6 +971,7 @@ PAGES = {
     'scenes_cachees': lambda p: page_scenes_cachees(),
     'a_voir': lambda p: page_a_voir(),
     'sagas_accueil': lambda p: page_sagas(),
+    'univers_accueil': lambda p: page_univers_accueil(),
     'univers_films': lambda p: page_univers_films(p.get('cle', '')),
     'saga_films': lambda p: page_saga_films(int(p.get('setid', 0))),
     'suspects': lambda p: page_suspects(),

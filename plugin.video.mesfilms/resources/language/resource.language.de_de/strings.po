@@ -1099,3 +1099,7 @@ msgstr "Filme ohne gefundenen Abspann ansehen: %d"
 msgctxt "#32320"
 msgid "credits not found"
 msgstr "Abspann nicht gefunden"
+
+msgctxt "#32321"
+msgid "Universes"
+msgstr "Universen"

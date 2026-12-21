@@ -46,7 +46,7 @@ LIGNES = [('categories', L(32018)), ('encours', L(32010)),
           ('recents', L(32011)), ('nonvus', L(32012)),
           ('aleatoire', L(32013)), ('historique', L(32015)),
           ('notes', L(32014)), ('genres', L(32016)), ('sagas', L(32017)),
-          ('avoir', L(32310)), ('vide', L(32019))]
+          ('avoir', L(32310)), ('universrow', L(32321)), ('vide', L(32019))]
 NOMS_LIGNES = dict(LIGNES)
 ACCUEIL_ORIGINE = ['categories', 'encours', 'recents', 'nonvus', 'aleatoire',
                    'historique', 'genres', 'sagas', 'vide', 'vide']
