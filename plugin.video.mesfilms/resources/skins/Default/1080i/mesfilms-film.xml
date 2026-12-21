@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mes Films : la fenêtre « Film suivant » pendant le générique d'un film (21/12/2026).
+     En bas à droite, avec la jaquette du film proposé. RIEN ne se lance tout seul.
+     Dessin validé par jeje le 21/12 : jaquette à gauche, trois boutons à droite. -->
+<window>
+	<defaultcontrol always="true">21</defaultcontrol>
+	<animation type="WindowOpen" reversible="false">
+		<effect type="slide" start="0,60" end="0,0" time="350" tween="cubic" easing="out"/>
+		<effect type="fade" start="0" end="100" time="300"/>
+	</animation>
+	<animation type="WindowClose" reversible="false">
+		<effect type="fade" start="100" end="0" time="250"/>
+	</animation>
+	<controls>
+		<control type="group">
+			<left>1080</left><top>640</top>
+			<control type="image">
+				<left>0</left><top>0</top><width>800</width><height>390</height>
+				<texture colordiffuse="E6101418">blanc.png</texture>
+			</control>
+			<control type="image">
+				<left>0</left><top>0</top><width>6</width><height>390</height>
+				<texture colordiffuse="FF12A0C7">blanc.png</texture>
+			</control>
+			<!-- la jaquette du film proposé -->
+			<control type="image">
+				<left>30</left><top>30</top><width>220</width><height>330</height>
+				<aspectratio>keep</aspectratio>
+				<texture>$INFO[Window.Property(mf_affiche)]</texture>
+			</control>
+			<!-- les textes -->
+			<control type="label" id="10">
+				<left>280</left><top>30</top><width>490</width><height>36</height>
+				<font>font25_narrow</font><textcolor>FF12A0C7</textcolor>
+				<label>$INFO[Window.Property(mf_entete)]</label>
+			</control>
+			<control type="label" id="11">
+				<left>280</left><top>66</top><width>490</width><height>50</height>
+				<font>font30_title</font><textcolor>FFFFFFFF</textcolor><scroll>true</scroll>
+				<label>$INFO[Window.Property(mf_titre)]</label>
+			</control>
+			<control type="label" id="12">
+				<left>280</left><top>114</top><width>490</width><height>36</height>
+				<font>font25_narrow</font><textcolor>FFB8C2C8</textcolor>
+				<label>$INFO[Window.Property(mf_serie)]</label>
+			</control>
+			<!-- les trois boutons : rien ne se lance tout seul -->
+			<control type="button" id="21">
+				<left>280</left><top>162</top><width>490</width><height>62</height>
+				<font>font27</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF101418</focusedcolor>
+				<texturenofocus colordiffuse="FF1C242A" border="2">blanc.png</texturenofocus>
+				<texturefocus colordiffuse="FF12A0C7" border="2">blanc.png</texturefocus>
+				<align>center</align><aligny>center</aligny>
+				<label>$INFO[Window.Property(mf_bouton1)]</label>
+				<onup>23</onup><ondown>22</ondown>
+			</control>
+			<control type="button" id="22">
+				<left>280</left><top>232</top><width>490</width><height>62</height>
+				<font>font27</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF101418</focusedcolor>
+				<texturenofocus colordiffuse="FF1C242A" border="2">blanc.png</texturenofocus>
+				<texturefocus colordiffuse="FF12A0C7" border="2">blanc.png</texturefocus>
+				<align>center</align><aligny>center</aligny>
+				<label>$INFO[Window.Property(mf_bouton2)]</label>
+				<onup>21</onup><ondown>23</ondown>
+			</control>
+			<control type="button" id="23">
+				<left>280</left><top>302</top><width>490</width><height>62</height>
+				<font>font27</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF101418</focusedcolor>
+				<texturenofocus colordiffuse="FF1C242A" border="2">blanc.png</texturenofocus>
+				<texturefocus colordiffuse="FF12A0C7" border="2">blanc.png</texturefocus>
+				<align>center</align><aligny>center</aligny>
+				<label>$INFO[Window.Property(mf_bouton3)]</label>
+				<onup>22</onup><ondown>21</ondown>
+			</control>
+		</control>
+	</controls>
+</window>

@@ -1059,3 +1059,35 @@ msgstr "Inicio de la ruta de Kodi (ej. smb://servidor/Videos) — vacío = ningu
 msgctxt "#32302"
 msgid "What it becomes on this machine (e.g. /mnt/server/Videos)"
 msgstr "En qué se convierte en esta máquina (ej. /mnt/servidor/Videos)"
+
+msgctxt "#32310"
+msgid "Movies to watch"
+msgstr "Películas por ver"
+
+msgctxt "#32311"
+msgid "Add to movies to watch"
+msgstr "Añadir a películas por ver"
+
+msgctxt "#32312"
+msgid "Do nothing"
+msgstr "No hacer nada"
+
+msgctxt "#32313"
+msgid "Added to movies to watch: %s"
+msgstr "Añadida a películas por ver: %s"
+
+msgctxt "#32314"
+msgid "Removed from movies to watch"
+msgstr "Quitada de películas por ver"
+
+msgctxt "#32315"
+msgid "Nothing yet - right-click a movie, or use the button during the end credits"
+msgstr "Nada todavía - clic derecho en una película, o el botón durante los créditos"
+
+msgctxt "#32316"
+msgid "Remove from movies to watch"
+msgstr "Quitar de películas por ver"
+
+msgctxt "#32318"
+msgid "End credits - next movie:"
+msgstr "Créditos - la siguiente película:"

@@ -1059,3 +1059,35 @@ msgstr "Начало пути Kodi (напр. smb://сервер/Видео) —
 msgctxt "#32302"
 msgid "What it becomes on this machine (e.g. /mnt/server/Videos)"
 msgstr "Чем это становится на этой машине (напр. /mnt/сервер/Видео)"
+
+msgctxt "#32310"
+msgid "Movies to watch"
+msgstr "Фильмы к просмотру"
+
+msgctxt "#32311"
+msgid "Add to movies to watch"
+msgstr "В «Фильмы к просмотру»"
+
+msgctxt "#32312"
+msgid "Do nothing"
+msgstr "Ничего не делать"
+
+msgctxt "#32313"
+msgid "Added to movies to watch: %s"
+msgstr "Добавлено в «Фильмы к просмотру»: %s"
+
+msgctxt "#32314"
+msgid "Removed from movies to watch"
+msgstr "Удалено из «Фильмов к просмотру»"
+
+msgctxt "#32315"
+msgid "Nothing yet - right-click a movie, or use the button during the end credits"
+msgstr "Пока пусто - правый клик по фильму или кнопка в титрах"
+
+msgctxt "#32316"
+msgid "Remove from movies to watch"
+msgstr "Убрать из «Фильмов к просмотру»"
+
+msgctxt "#32318"
+msgid "End credits - next movie:"
+msgstr "Титры - следующий фильм:"

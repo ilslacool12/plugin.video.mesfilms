@@ -28,8 +28,10 @@ def dossier(libelle, **parametres):
                                 xbmcgui.ListItem(label=libelle), isFolder=True)
 
 
-def ligne_film(film, donnees, libelle=None):
+def ligne_film(film, donnees, libelle=None, contexte=None):
     item = xbmcgui.ListItem(label=libelle or coeur.etiquette(film, donnees))
+    if contexte:
+        item.addContextMenuItems(contexte)
     art = film.get('art') or {}
     item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
                  'fanart': art.get('fanart', '')})
@@ -67,6 +69,7 @@ def fin(contenu='movies'):
 def accueil():
     dossier(coeur.L(32001), action='tous')
     dossier(coeur.L(32002), action='historique')
+    dossier(coeur.L(32310), action='a_voir')
     dossier(coeur.L(32003), action='categories')
     dossier(coeur.L(32004), action='notes')
     dossier(coeur.L(32005), action='recherche')
@@ -649,6 +652,32 @@ def page_scenes_cachees():
     fin()
 
 
+def page_a_voir():
+    """Le carnet des films à voir (21/12/2026) : les films mis de côté pour plus tard,
+    du plus récent au plus ancien. Vu en entier = retiré tout seul. Clic droit = retirer."""
+    donnees = coeur.charger()
+    films = {f['movieid']: f for f in coeur.tous_les_films()}
+    vide = True
+    for entree in donnees.get('a_voir', []):
+        film = films.get(int(entree.get('id', 0)))
+        if not film:
+            continue                 # le film a quitté la vidéothèque : on ne l'affiche pas
+        vide = False
+        ligne_film(film, donnees, contexte=[(coeur.L(32316),
+                   'RunPlugin(%s)' % lien(action='a_voir_retirer', id=film['movieid']))])
+    if vide:
+        xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'),
+                                    xbmcgui.ListItem(label=coeur.L(32315)), isFolder=True)
+    fin()
+
+
+def a_voir_retirer(movieid):
+    xbmcplugin.endOfDirectory(HANDLE, succeeded=False)
+    if coeur.retirer_a_voir(movieid):
+        xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32314))
+        xbmc.executebuiltin('Container.Refresh')
+
+
 def page_univers():
     """Le film suivant pour les films (19/12/2026, question 28 : 1) : marche/arrêt, les Univers
     créés (MCU, Conjuring... un film peut être dans plusieurs), et les propositions du catalogue."""
@@ -847,6 +876,8 @@ PAGES = {
     'series': lambda p: page_series(),
     'univers': lambda p: page_univers(),
     'scenes_cachees': lambda p: page_scenes_cachees(),
+    'a_voir': lambda p: page_a_voir(),
+    'a_voir_retirer': lambda p: a_voir_retirer(int(p.get('id', 0))),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),
 }

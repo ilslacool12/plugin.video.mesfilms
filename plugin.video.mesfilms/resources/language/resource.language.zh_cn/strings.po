@@ -1059,3 +1059,35 @@ msgstr "Kodi 路径开头（如 smb://服务器/视频）— 留空=无"
 msgctxt "#32302"
 msgid "What it becomes on this machine (e.g. /mnt/server/Videos)"
 msgstr "在本机变成什么（如 /mnt/服务器/视频）"
+
+msgctxt "#32310"
+msgid "Movies to watch"
+msgstr "待看电影"
+
+msgctxt "#32311"
+msgid "Add to movies to watch"
+msgstr "加入待看电影"
+
+msgctxt "#32312"
+msgid "Do nothing"
+msgstr "什么都不做"
+
+msgctxt "#32313"
+msgid "Added to movies to watch: %s"
+msgstr "已加入待看电影：%s"
+
+msgctxt "#32314"
+msgid "Removed from movies to watch"
+msgstr "已移出待看电影"
+
+msgctxt "#32315"
+msgid "Nothing yet - right-click a movie, or use the button during the end credits"
+msgstr "暂无 - 右键点击电影，或在片尾字幕时使用按钮"
+
+msgctxt "#32316"
+msgid "Remove from movies to watch"
+msgstr "移出待看电影"
+
+msgctxt "#32318"
+msgid "End credits - next movie:"
+msgstr "片尾字幕 - 下一部电影："

@@ -1059,3 +1059,35 @@ msgstr "Início do caminho do Kodi (ex. smb://servidor/Videos) — vazio = nenhu
 msgctxt "#32302"
 msgid "What it becomes on this machine (e.g. /mnt/server/Videos)"
 msgstr "No que vira nesta máquina (ex. /mnt/servidor/Videos)"
+
+msgctxt "#32310"
+msgid "Movies to watch"
+msgstr "Filmes para ver"
+
+msgctxt "#32311"
+msgid "Add to movies to watch"
+msgstr "Adicionar aos filmes para ver"
+
+msgctxt "#32312"
+msgid "Do nothing"
+msgstr "Não fazer nada"
+
+msgctxt "#32313"
+msgid "Added to movies to watch: %s"
+msgstr "Adicionado aos filmes para ver: %s"
+
+msgctxt "#32314"
+msgid "Removed from movies to watch"
+msgstr "Removido dos filmes para ver"
+
+msgctxt "#32315"
+msgid "Nothing yet - right-click a movie, or use the button during the end credits"
+msgstr "Nada ainda - clique direito num filme, ou o botão durante os créditos"
+
+msgctxt "#32316"
+msgid "Remove from movies to watch"
+msgstr "Remover dos filmes para ver"
+
+msgctxt "#32318"
+msgid "End credits - next movie:"
+msgstr "Créditos - o próximo filme:"

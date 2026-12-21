@@ -11,6 +11,7 @@ import time
 
 import xbmc
 import xbmcaddon
+import xbmcgui
 import xbmcvfs
 
 sys.path.insert(0, os.path.join(
@@ -212,8 +213,8 @@ class Films(object):
         analyse, on l'analyse TOUT DE SUITE en fond (question 29 : 3) - le film dure plus d'une
         heure, l'analyse une minute : le bouton sera pret bien avant le generique."""
         self.encours = (int(movieid), fichier)
-        if not sys.platform.startswith('win'):
-            return
+        self.suite.cherche = None     # le film change : on recherchera son suivant a lui
+        self.suite.propose = None
         import scan
         import suite
         r = suite.reglages()
@@ -238,16 +239,13 @@ class Films(object):
 
     def seconde(self):
         self.pendant()
-        if not self.suite.fenetre:
+        if self.suite.fenetre is None:
             return
         try:
             if self.fenetre and self.fenetre.clic:
                 clic, self.fenetre.clic = self.fenetre.clic, None
                 self.executer({'maintenant': self.suite.regarder_maintenant,
-                               'arreter': self.suite.arreter,
-                               'bonne_nuit': self.suite.arreter}.get(clic, self.suite.arreter)())
-                return
-            self.executer(self.suite.seconde())
+                               'a_voir': self.suite.a_voir}.get(clic, self.suite.rien)())
         except Exception as erreur:
             coeur.journal('films : erreur %s' % erreur)
 
@@ -262,26 +260,30 @@ class Films(object):
             if self.encours and self.lecteur.isPlayingVideo():
                 import scan
                 res = scan.resultat(self.encours[1])
-                if res.get('scenes'):
+                if res.get('scenes') or res.get('fin') is not None:
                     f = {'id': self.encours[0], 'temps': self.lecteur.getTime(),
-                         'generique': res.get('fin'), 'scenes': res['scenes']}
+                         'generique': res.get('fin'), 'scenes': res.get('scenes') or []}
             import suite
-            self.executer(self.suite.pendant(f, suite.reglages()))
+            r = suite.reglages()
+            self.executer(self.suite.pendant(f if (f and f['scenes']) else None, r))
+            self.executer(self.suite.pendant_film(f, r))
         except Exception as erreur:  # le service ne doit jamais tomber
             coeur.journal('films : erreur scene %s' % erreur)
 
     def executer(self, ordres):
-        import films
         for ordre in ordres:
-            if ordre[0] == 'ouvrir':
-                import fenetre_suite
+            if ordre[0] == 'ouvrir_film':
+                import fenetre_film
                 self.fermer()
-                self.fenetre = fenetre_suite.nouvelle()
+                affiche = ((coeur.un_film(ordre[1]) or {}).get('art') or {}).get('poster', '')
+                self.fenetre = fenetre_film.nouvelle()
                 self.fenetre.show()
                 self.fenetre.clic = None
-                self.fenetre.remplir('suivant', ordre[2], 'jamais', False)
-            elif ordre[0] == 'compte' and self.fenetre:
-                self.fenetre.compter(ordre[1], films.DECOMPTE)
+                self.fenetre.remplir(ordre[2], affiche)
+            elif ordre[0] == 'noter_a_voir':
+                film = coeur.un_film(ordre[1]) or {}
+                coeur.ajouter_a_voir(ordre[1], film)
+                xbmcgui.Dialog().notification(coeur.NOM, coeur.L(32313) % film.get('title', ''))
             elif ordre[0] == 'fermer':
                 self.fermer()
             elif ordre[0] == 'lancer_film':
@@ -448,6 +450,8 @@ class Lecteur(xbmc.Player):
                 'movieid': e['movieid'], 'titre': e['titre'], 'annee': e['annee'],
                 'debut': e['debut'], 'fin': time.strftime(coeur.FORMAT_DATE),
                 'minutes': int(e['position'] // 60), 'termine': termine})
+            if termine:
+                coeur.retirer_a_voir(e['movieid'])   # vu en entier : il sort du carnet « à voir »
             coeur.journal('visionnage note : %s (%s)' % (e['titre'], 'en entier' if termine else 'arrete'))
         except Exception as erreur:
             coeur.journal('erreur en fin de lecture : %s' % erreur)

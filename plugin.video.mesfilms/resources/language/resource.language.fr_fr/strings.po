@@ -1059,3 +1059,35 @@ msgstr "Début du chemin Kodi (ex. smb://serveur/Videos) — vide = aucune"
 msgctxt "#32302"
 msgid "What it becomes on this machine (e.g. /mnt/server/Videos)"
 msgstr "Ce que ça devient sur cette machine (ex. /mnt/serveur/Videos)"
+
+msgctxt "#32310"
+msgid "Movies to watch"
+msgstr "Films à voir"
+
+msgctxt "#32311"
+msgid "Add to movies to watch"
+msgstr "Ajouter aux films à voir"
+
+msgctxt "#32312"
+msgid "Do nothing"
+msgstr "Ne rien faire"
+
+msgctxt "#32313"
+msgid "Added to movies to watch: %s"
+msgstr "Ajouté aux films à voir : %s"
+
+msgctxt "#32314"
+msgid "Removed from movies to watch"
+msgstr "Retiré des films à voir"
+
+msgctxt "#32315"
+msgid "Nothing yet - right-click a movie, or use the button during the end credits"
+msgstr "Rien pour l'instant - clic droit sur un film, ou le bouton pendant le générique de fin"
+
+msgctxt "#32316"
+msgid "Remove from movies to watch"
+msgstr "Retirer des films à voir"
+
+msgctxt "#32318"
+msgid "End credits - next movie:"
+msgstr "Générique - le film qui suit :"

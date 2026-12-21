@@ -242,6 +242,7 @@ def charger():
     donnees.setdefault('version', 1)
     donnees.setdefault('commentaires', {})
     donnees.setdefault('historique', [])
+    donnees.setdefault('a_voir', [])
     return donnees
 
 
@@ -277,6 +278,35 @@ def ecrire_commentaire(movieid, texte, film=None):
     else:
         donnees['commentaires'].pop(cle, None)
     sauver(donnees)
+
+
+def dans_a_voir(donnees, movieid):
+    return any(int(e.get('id', 0)) == int(movieid) for e in donnees.get('a_voir', []))
+
+
+def ajouter_a_voir(movieid, film=None):
+    """Met le film dans le carnet « Films à voir » (21/12/2026). Rend False s'il y était déjà."""
+    donnees = charger()
+    if dans_a_voir(donnees, movieid):
+        return False
+    film = film or un_film(movieid) or {}
+    donnees['a_voir'].insert(0, {'id': int(movieid), 'titre': film.get('title', ''),
+                                 'annee': film.get('year', 0), 'ajoute': time.strftime(FORMAT_DATE)})
+    sauver(donnees)
+    journal('a voir : + %s' % film.get('title', movieid))
+    return True
+
+
+def retirer_a_voir(movieid):
+    """Retire le film du carnet (à la main, ou tout seul quand le film a été vu en entier)."""
+    donnees = charger()
+    restants = [e for e in donnees['a_voir'] if int(e.get('id', 0)) != int(movieid)]
+    if len(restants) == len(donnees['a_voir']):
+        return False
+    donnees['a_voir'] = restants
+    sauver(donnees)
+    journal('a voir : - %s' % movieid)
+    return True
 
 
 def prevenir_accueil():
