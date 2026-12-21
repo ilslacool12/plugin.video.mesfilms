@@ -359,9 +359,14 @@ class Scanneur(object):
             coeur.journal('partage : erreur %s' % erreur)
         try:
             import univers
-            crees = univers.creer_automatiques(univers.tous_les_films(), coeur.charger())
+            films_biblio = univers.tous_les_films()
+            crees = univers.creer_automatiques(films_biblio, coeur.charger())
             if crees:                         # 21/12 : « il aurait du me proposer au moins Alien 3 »
                 coeur.journal('univers crees tout seuls : %s' % ' | '.join(crees))
+            changes = univers.mettre_a_jour(films_biblio, coeur.charger())
+            if changes:                       # un film ajoute a la videotheque entre dans son univers
+                coeur.journal('univers mis a jour : %s' % ' | '.join(changes))
+                coeur.prevenir_accueil()
             import tmdb
             tmdb.completer_univers()          # les fiches TMDB des films manquants, en fond
         except Exception as erreur:

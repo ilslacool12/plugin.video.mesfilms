@@ -899,7 +899,11 @@ def retoucher_univers(dialogue, cle, noms, bibliotheque):
             elif geste == 1 and n < len(ids) - 1:
                 ids[n + 1], ids[n] = ids[n], ids[n + 1]
             elif geste == 2:
-                ids.pop(n)
+                retire = ids.pop(n)
+                retires = list(u.get('retires') or [])
+                if retire not in retires:          # retire a la main : ne revient pas tout seul
+                    retires.append(retire)
+                u['retires'] = retires
             else:
                 continue
         u['films'] = ids

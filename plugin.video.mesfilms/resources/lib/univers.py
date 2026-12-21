@@ -201,6 +201,30 @@ def creer_automatiques(films, donnees):
     return crees
 
 
+def mettre_a_jour(films, donnees):
+    """Les univers du catalogue suivent la vidéothèque (21/12, le test de jeje avec Thor :
+    un film AJOUTÉ après la création doit entrer dans son univers tout seul). Un film RETIRÉ
+    à la main de l'univers (noté dans 'retires') ne revient jamais tout seul.
+    Les films ajoutés à la main restent, en fin de liste. Rend les noms des univers changés."""
+    changes = []
+    univers = dict(donnees.get('univers') or {})
+    for cle, u in univers.items():
+        cases = cases_de(cle)
+        if not cases:
+            continue
+        ids = reperer(cases, films)
+        retires = u.get('retires') or []
+        neuve = [i for i in ids if i not in retires]
+        neuve += [i for i in u.get('films', []) if i not in neuve and i not in retires]
+        if neuve != u.get('films', []):
+            univers[cle] = dict(u, films=neuve)
+            changes.append(u.get('nom', cle))
+    if changes:
+        donnees['univers'] = univers
+        coeur.sauver(donnees)
+    return changes
+
+
 def film_suivant(movieid, donnees, rpc=None):
     """Le film d'après. D'abord l'univers du film (son ordre à nous), sinon sa saga Kodi par date
     de sortie. Rend (movieid, titre, contexte) ou None."""
