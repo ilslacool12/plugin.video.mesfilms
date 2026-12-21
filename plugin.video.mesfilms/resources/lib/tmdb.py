@@ -57,7 +57,8 @@ def _telecharger(motif, annee):
         if abs(int((r.get('release_date') or '0000')[:4] or 0) - annee) <= 1:
             return {'titre': r.get('title') or motif,
                     'affiche': (IMAGES + r['poster_path']) if r.get('poster_path') else '',
-                    'resume': r.get('overview') or ''}
+                    'resume': r.get('overview') or '',
+                    'date': r.get('release_date') or ''}
     return None
 
 
@@ -68,7 +69,9 @@ def fiche(motif, annee, reseau=False):
     cle = '%s|%d' % (motif.lower(), annee)
     entree = carnet.get(cle)
     if entree is not None:
-        if entree.get('titre') or not reseau \
+        if entree.get('titre') and 'date' not in entree and reseau and CLE:
+            pass          # 21/12 : vieille fiche sans date de sortie -> on la complete ci-dessous
+        elif entree.get('titre') or not reseau \
                 or time.time() - entree.get('quand', 0) < RETENTER_APRES:
             return entree if entree.get('titre') else None
     if not reseau or not CLE:
@@ -78,8 +81,11 @@ def fiche(motif, annee, reseau=False):
     except Exception as erreur:          # pas de réseau, TMDB en panne... : on réessaiera
         coeur.journal('tmdb : %s (%d) -> %s' % (motif, annee, erreur))
         return None
-    entree = dict(trouvee or {}, quand=int(time.time()))
-    if trouvee and trouvee.get('affiche'):
+    # fusion avec l'ancienne entree : l'affiche deja composee (locale) se garde
+    entree = dict(entree or {}, **dict(trouvee or {}, quand=int(time.time())))
+    if trouvee is None:
+        entree.setdefault('date', '')     # echec : ne pas retenter a chaque ouverture de page
+    if trouvee and trouvee.get('affiche') and not entree.get('locale'):
         locale = composer(cle, trouvee['affiche'])
         if locale:
             entree['locale'] = locale

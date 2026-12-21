@@ -744,6 +744,11 @@ def page_univers_films(cle):
             info.setTitle('%s (%d)' % (nom, annee))
             info.setPlot(((f or {}).get('resume', '') + '\n\n' + coeur.L(32323)).strip())
             info.setMediaType('movie')
+            # 21/12 (« Wakanda Forever est a la fin ») : sans date, le tri par Date de Kodi
+            # renvoyait les fiches MANQUANT en queue. Avec l'annee et la date de sortie,
+            # elles se rangent a leur vraie place parmi les films presents.
+            info.setYear(int(annee))
+            info.setPremiered((f or {}).get('date') or '%d-01-01' % annee)
             xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'), item, isFolder=False)
     xbmcplugin.setContent(HANDLE, 'movies')
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
