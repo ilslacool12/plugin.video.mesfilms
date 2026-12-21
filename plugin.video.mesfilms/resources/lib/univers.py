@@ -109,7 +109,6 @@ CATALOGUE = [
     ('shrek', coeur.L(32261), _SHREK),
     ('moche', coeur.L(32262), _MOCHE),
 ]
-AUTOMATIQUES = ('mcu', 'conjuring')   # réponse 1 du 19/12 : ces deux-là se créent tout seuls
 MINIMUM = 3                           # on ne propose un univers que s'il y a au moins 3 films
 
 
@@ -171,13 +170,19 @@ def propositions(films, donnees):
 
 
 def creer_automatiques(films, donnees):
-    """MCU et Conjuring (réponse 1) : créés d'office à la première ouverture du menu. Rend les noms créés."""
+    """TOUS les univers du catalogue trouvés dans la vidéothèque (3 films ou plus) se créent
+    d'office - 21/12, jeje : « il aurait dû me proposer au moins Alien 3 ». Au départ (19/12)
+    seuls MCU et Conjuring se créaient seuls (la constante AUTOMATIQUES, retirée : plus aucun
+    appelant, rien de perdu - on garde la liste complète du catalogue). Un univers supprimé à la
+    main reste supprimé : il est noté dans « univers_refuses ». Rend les noms créés."""
     crees = []
     univers = dict(donnees.get('univers') or {})
+    refuses = donnees.get('univers_refuses') or []
     for cle, nom, ids in propositions(films, donnees):
-        if cle in AUTOMATIQUES:
-            univers[cle] = {'nom': nom, 'films': ids}
-            crees.append(coeur.L(32245) % (nom, len(ids)))
+        if cle in refuses:
+            continue
+        univers[cle] = {'nom': nom, 'films': ids}
+        crees.append(coeur.L(32245) % (nom, len(ids)))
     if crees:
         donnees['univers'] = univers
         coeur.sauver(donnees)

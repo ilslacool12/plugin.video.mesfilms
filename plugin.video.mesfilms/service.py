@@ -357,6 +357,13 @@ class Scanneur(object):
                 coeur.prevenir_accueil()
         except Exception as erreur:           # le service ne doit jamais tomber
             coeur.journal('partage : erreur %s' % erreur)
+        try:
+            import univers
+            crees = univers.creer_automatiques(univers.tous_les_films(), coeur.charger())
+            if crees:                         # 21/12 : « il aurait du me proposer au moins Alien 3 »
+                coeur.journal('univers crees tout seuls : %s' % ' | '.join(crees))
+        except Exception as erreur:
+            coeur.journal('univers : erreur %s' % erreur)
         if not r.get('scan', True):
             self.prochain = time.time() + 3600
             return

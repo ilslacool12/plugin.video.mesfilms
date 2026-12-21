@@ -762,6 +762,10 @@ def retoucher_univers(dialogue, cle, noms, bibliotheque):
                 tout = dict(donnees.get('univers') or {})
                 tout.pop(cle, None)
                 donnees['univers'] = tout
+                refuses = list(donnees.get('univers_refuses') or [])
+                if cle not in refuses:               # supprime a la main = ne se recree pas tout seul
+                    refuses.append(cle)
+                donnees['univers_refuses'] = refuses
                 coeur.sauver(donnees)
                 return
             continue
