@@ -209,7 +209,7 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
     else:
         try:
             valeurs, difs, debut, duree = generique.lumiere(ffmpeg, chemin, arret=arret)
-            entree.update(generique.analyser_film(valeurs, debut, difs=difs))
+            entree.update(generique.analyser_film(valeurs, debut))
             entree['duree'] = round(duree, 1)
             if valeurs:
                 n = len(valeurs)

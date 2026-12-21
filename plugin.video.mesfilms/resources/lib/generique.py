@@ -44,13 +44,13 @@ SOMBRE = 48                  # luminosité moyenne (0-255) en dessous de laquell
 SCENE_MAX = 180              # une plage claire plus longue que ça = le film lui-même, pas une scène
 SCENE_MIN = 10               # une scène cachée dure au moins 10 s (le logo de fin, plus court, est ignoré)
 GENERIQUE_MIN = 20           # une plage sombre plus courte n'est pas un générique
-VERSION_FILM = 4             # version de l'analyse des films (4 : même règle que la 3, mais chaque
-                             # analyse garde sa courbe de lumière/mouvement - pour régler les seuils
-                             # sur les VRAIS films au lieu de supposer ; Rocky II et Aliens disaient
-                             # « inconnu » sans qu'on sache pourquoi)
-SECOUSSE = 10                # différence entre deux images (YDIF) au-dessus de laquelle ça coupe ou ça bouge fort
-AGITE_PAR_MIN = 6            # plus de secousses que ça par minute = le film, pas un générique (mesuré au labo :
-                             # générique qui défile 0/min, cartons 0/min, action sombre 19/min)
+VERSION_FILM = 5             # version de l'analyse des films (5 : un générique se reconnaît à sa
+                             # lumière STABLE - du texte sur fond noir, la quantité de lumière ne
+                             # bouge pas. MESURÉ sur la vraie courbe de Star Wars (21/12) : écart
+                             # de 2,9 sur le générique, 8 à 9 sur les scènes sombres du film.
+                             # La version 4 (secousses d'image) prenait un générique qui défile
+                             # plein écran pour de l'action : retirée, plus aucun appelant.)
+PLAT = 5.0                   # écart-type de lumière en dessous duquel une plage sombre est « plate »
 
 
 def duree_du_fichier(ffmpeg, fichier):
@@ -97,50 +97,63 @@ def lumiere(ffmpeg, fichier, arret=None):
     return valeurs, difs, debut, duree
 
 
-def analyser_film(valeurs, debut, pas=0.5, difs=None):
+def analyser_film(valeurs, debut, pas=0.5):
     """Découpe la lumière en plages et remonte depuis la fin du film :
     rend {'fin': début du générique ou None, 'scenes': [[a, b], ...]}.
-    Prudence avant tout : si on ne VOIT PAS le film lui-même dans la fenêtre, on avoue qu'on
-    ne sait pas (fin: None) au lieu d'ouvrir la fenêtre en plein film. Le film se reconnaît à
-    une plage claire de plus de SCENE_MAX secondes, ou - idée de jeje, 21/12 : « un générique,
-    c'est du texte qui défile » - à une plage sombre AGITÉE (coupes de plan, mouvements
-    brusques), car un générique défile doucement quand une scène d'action saute sans arrêt."""
+    Un générique = une plage SOMBRE et PLATE (du texte sur fond noir : la quantité de lumière
+    ne bouge pas - l'idée de jeje du 21/12, « un générique c'est du texte », mesurée sans OCR).
+    Le film = une plage claire de plus de SCENE_MAX secondes, ou une plage sombre qui FLUCTUE
+    (chaque plan d'un film change l'éclairage). Une plage sombre est redécoupée DE L'INTÉRIEUR
+    entre sa partie qui fluctue et sa partie plate, pour les films qui passent de l'action au
+    générique sans un seul plan clair. Si on ne voit pas le film dans la fenêtre, on avoue
+    qu'on ne sait pas (fin: None) plutôt que d'ouvrir une fenêtre en plein film."""
     if not valeurs:
         return {'fin': None, 'scenes': []}
     n = len(valeurs)
-    # l'agitation locale : combien de secousses (grosse différence entre deux images) dans les
-    # 30 s autour de chaque mesure - AGITE_PAR_MIN par minute, soit AGITE_PAR_MIN / 2 sur 30 s
-    secousses = [0] * (n + 1)
-    for k in range(n):
-        secousses[k + 1] = secousses[k] + (1 if difs is not None and k < len(difs)
-                                           and difs[k] > SECOUSSE else 0)
-    demi = int(15 / pas)
+    cumul, cumul2 = [0.0], [0.0]
+    for v in valeurs:
+        cumul.append(cumul[-1] + v)
+        cumul2.append(cumul2[-1] + v * v)
 
-    def agitee(k):
-        a, b = max(0, k - demi), min(n, k + demi)
-        return (secousses[b] - secousses[a]) >= AGITE_PAR_MIN / 2.0
+    def ecart(a, b):
+        m = (cumul[b] - cumul[a]) / (b - a)
+        return max(0.0, (cumul2[b] - cumul2[a]) / (b - a) - m * m) ** 0.5
 
+    demi = int(15 / pas)                           # la platitude se juge sur ~30 s autour du point
     plages = []
-    d, etat = 0, (valeurs[0] < SOMBRE, agitee(0))
-    for k in range(1, n):
-        e = (valeurs[k] < SOMBRE, agitee(k))
-        if e != etat:
-            plages.append((d, k) + etat)
-            d, etat = k, e
-    plages.append((d, n) + etat)
+    d, etat = 0, valeurs[0] < SOMBRE
+    for k, y in enumerate(valeurs[1:], 1):
+        s = y < SOMBRE
+        if s != etat:
+            plages.append((d, k, etat))
+            d, etat = k, s
+    plages.append((d, n, etat))
+    morceaux = []                                  # (a, b, sombre, plat)
+    for a, b, sombre in plages:
+        if not sombre:
+            morceaux.append((a, b, False, False))
+            continue
+        d, etat = a, ecart(max(a, a - demi), min(b, a + demi)) <= PLAT
+        for k in range(a + 1, b):
+            e = ecart(max(a, k - demi), min(b, k + demi)) <= PLAT
+            if e != etat:
+                morceaux.append((d, k, True, etat))
+                d, etat = k, e
+        morceaux.append((d, b, True, etat))
     chaine, film_vu = [], False
-    for a, b, sombre, agite in reversed(plages):
-        if (not sombre and (b - a) * pas > SCENE_MAX) or (sombre and agite and (b - a) * pas >= 15):
+    for a, b, sombre, plat in reversed(morceaux):
+        if (not sombre and (b - a) * pas > SCENE_MAX) or \
+                (sombre and not plat and (b - a) * pas >= 15):
             film_vu = True                         # ça, c'est le film lui-même
             break
-        chaine.insert(0, (a, b, sombre, agite))
+        chaine.insert(0, (a, b, sombre, plat))
     if not film_vu:
-        return {'fin': None, 'scenes': []}         # tout sombre et calme, ou trop haché : on ne sait pas
-    generiques = [p for p in chaine if p[2] and not p[3] and (p[1] - p[0]) * pas >= GENERIQUE_MIN]
+        return {'fin': None, 'scenes': []}         # rien qui ressemble au film : on ne sait pas
+    generiques = [p for p in chaine if p[2] and p[3] and (p[1] - p[0]) * pas >= GENERIQUE_MIN]
     if not generiques:
         return {'fin': None, 'scenes': []}
     scenes = [[round(debut + a * pas, 1), round(debut + b * pas, 1)]
-              for a, b, sombre, agite in chaine if not sombre and (b - a) * pas >= SCENE_MIN
+              for a, b, sombre, plat in chaine if not sombre and (b - a) * pas >= SCENE_MIN
               and a > generiques[0][0]]
     return {'fin': round(debut + generiques[0][0] * pas, 1), 'scenes': scenes}
 
