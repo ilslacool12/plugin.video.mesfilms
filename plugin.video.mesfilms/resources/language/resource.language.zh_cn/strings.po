@@ -1091,3 +1091,11 @@ msgstr "移出待看电影"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "片尾字幕 - 下一部电影："
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "查看未找到片尾字幕的电影：%d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "未找到片尾字幕"

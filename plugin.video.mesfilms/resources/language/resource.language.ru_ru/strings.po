@@ -1091,3 +1091,11 @@ msgstr "Убрать из «Фильмов к просмотру»"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "Титры - следующий фильм:"
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "Фильмы, где титры не найдены: %d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "титры не найдены"

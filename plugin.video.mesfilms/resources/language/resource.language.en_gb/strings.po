@@ -1091,3 +1091,11 @@ msgstr ""
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr ""
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr ""
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr ""

@@ -434,6 +434,10 @@ def page_ligne(sorte):
             if v.get('movieid') in par_id and v['movieid'] not in deja:
                 deja.add(v['movieid'])
                 choix.append(par_id[v['movieid']])
+    elif sorte == 'avoir':
+        par_id = {f['movieid']: f for f in films}
+        choix = [par_id[int(e.get('id', 0))] for e in donnees.get('a_voir', [])
+                 if int(e.get('id', 0)) in par_id]
     elif sorte == 'notes':
         choix = [f for f in films if f.get('userrating')]
         choix.sort(key=lambda f: -f['userrating'])
@@ -652,6 +656,76 @@ def page_scenes_cachees():
     fin()
 
 
+def page_sagas():
+    """La ligne Sagas (21/12) : les univers créés PUIS les sagas Kodi, en tuiles qui s'ouvrent.
+    Les sagas viennent des fiches de films déjà lues (setid / set), aucun appel de plus."""
+    donnees = coeur.charger()
+    films = coeur.tous_les_films()
+    par_id = {f['movieid']: f for f in films}
+    for cle, u in sorted((donnees.get('univers') or {}).items(), key=lambda x: x[1].get('nom', '')):
+        premier = next((par_id[i] for i in u.get('films', []) if i in par_id), None)
+        if not premier:
+            continue
+        item = xbmcgui.ListItem(label=u.get('nom', cle))
+        art = premier.get('art') or {}
+        item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
+                     'fanart': art.get('fanart', '')})
+        xbmcplugin.addDirectoryItem(HANDLE, lien(action='univers_films', cle=cle), item, isFolder=True)
+    sagas = {}
+    for f in films:
+        if f.get('setid'):
+            sagas.setdefault((int(f['setid']), f.get('set') or ''), []).append(f)
+    for (setid, nom), dedans in sorted(sagas.items(), key=lambda x: x[0][1]):
+        if len(dedans) < 2:
+            continue                       # une « saga » d'un seul film n'apporte rien
+        dedans.sort(key=lambda f: f.get('premiered') or '')
+        item = xbmcgui.ListItem(label=nom)
+        art = dedans[0].get('art') or {}
+        item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
+                     'fanart': art.get('fanart', '')})
+        xbmcplugin.addDirectoryItem(HANDLE, lien(action='saga_films', setid=setid), item, isFolder=True)
+    fin()
+
+
+def page_univers_films(cle):
+    donnees = coeur.charger()
+    par_id = {f['movieid']: f for f in coeur.tous_les_films()}
+    u = (donnees.get('univers') or {}).get(cle) or {}
+    for i in u.get('films', []):
+        if i in par_id:
+            film_jouable(par_id[i], donnees)
+    xbmcplugin.setContent(HANDLE, 'movies')
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def page_saga_films(setid):
+    donnees = coeur.charger()
+    dedans = [f for f in coeur.tous_les_films() if int(f.get('setid') or 0) == int(setid)]
+    dedans.sort(key=lambda f: f.get('premiered') or '')
+    for film in dedans:
+        film_jouable(film, donnees)
+    xbmcplugin.setContent(HANDLE, 'movies')
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
+
+
+def page_suspects():
+    """Les films analysés dont le générique reste INTROUVABLE (21/12) : son banc d'essai
+    pour affiner la détection - il les lance, les courbes s'enregistrent, on règle."""
+    import scan
+    import generique
+    douteux = {f: v for f, v in scan.resultats().items()
+               if v.get('film') and v.get('version') == generique.VERSION_FILM
+               and v.get('fin') is None}
+    donnees = coeur.charger()
+    for film in coeur.tous_les_films():
+        v = douteux.get(film.get('file', ''))
+        if v is None:
+            continue
+        raison = v.get('erreur') or coeur.L(32320)
+        ligne_film(film, donnees, libelle='%s — %s' % (coeur.etiquette(film, donnees), raison))
+    fin()
+
+
 def page_a_voir():
     """Le carnet des films à voir (21/12/2026) : les films mis de côté pour plus tard,
     du plus récent au plus ancien. Vu en entier = retiré tout seul. Clic droit = retirer."""
@@ -698,12 +772,17 @@ def page_univers():
         existants = sorted((donnees.get('univers') or {}).items(), key=lambda x: x[1].get('nom', ''))
         proposes = univers.propositions(bibliotheque, donnees)
         import scan
-        avec_scenes = sum(1 for v in scan.resultats().values() if v.get('film') and v.get('scenes'))
+        import generique
+        tous_resultats = scan.resultats()
+        avec_scenes = sum(1 for v in tous_resultats.values() if v.get('film') and v.get('scenes'))
+        suspects = sum(1 for v in tous_resultats.values() if v.get('film')
+                       and v.get('version') == generique.VERSION_FILM and v.get('fin') is None)
         options = [coeur.L(32230)
                    % ('OUI' if r.get('films', True) else 'non'),
                    coeur.L(32231)
                    % ('OUI' if r.get('scenes', True) else 'non', avec_scenes),
-                   coeur.L(32232)]
+                   coeur.L(32232),
+                   coeur.L(32319) % suspects]
         options += [coeur.L(32233) % (u.get('nom', cle), len(u.get('films') or [])) for cle, u in existants]
         options += [coeur.L(32234) % (nom, len(ids)) for _, nom, ids in proposes]
         options += [coeur.L(32182)]
@@ -717,10 +796,13 @@ def page_univers():
         elif n == 2:
             xbmc.executebuiltin('ActivateWindow(Videos,%s,return)' % lien(action='scenes_cachees'))
             return
-        elif n <= len(existants) + 2:
-            retoucher_univers(dialogue, existants[n - 3][0], noms, bibliotheque)
+        elif n == 3:
+            xbmc.executebuiltin('ActivateWindow(Videos,%s,return)' % lien(action='suspects'))
+            return
+        elif n <= len(existants) + 3:
+            retoucher_univers(dialogue, existants[n - 4][0], noms, bibliotheque)
         else:
-            cle, nom, ids = proposes[n - 3 - len(existants)]
+            cle, nom, ids = proposes[n - 4 - len(existants)]
             tout = dict(donnees.get('univers') or {})
             tout[cle] = {'nom': nom, 'films': ids}
             donnees['univers'] = tout
@@ -881,6 +963,10 @@ PAGES = {
     'univers': lambda p: page_univers(),
     'scenes_cachees': lambda p: page_scenes_cachees(),
     'a_voir': lambda p: page_a_voir(),
+    'sagas_accueil': lambda p: page_sagas(),
+    'univers_films': lambda p: page_univers_films(p.get('cle', '')),
+    'saga_films': lambda p: page_saga_films(int(p.get('setid', 0))),
+    'suspects': lambda p: page_suspects(),
     'a_voir_retirer': lambda p: a_voir_retirer(int(p.get('id', 0))),
     'encours': lambda p: page_encours(int(p.get('id', 0))),
     'nettoyer': lambda p: page_nettoyer(),

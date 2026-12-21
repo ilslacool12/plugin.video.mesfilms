@@ -1091,3 +1091,11 @@ msgstr "Aus « Filme zum Ansehen » entfernen"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "Abspann - der nächste Film:"
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "Filme ohne gefundenen Abspann ansehen: %d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "Abspann nicht gefunden"

@@ -1091,3 +1091,11 @@ msgstr "Remover dos filmes para ver"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "Créditos - o próximo filme:"
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "Ver filmes sem créditos encontrados: %d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "créditos não encontrados"

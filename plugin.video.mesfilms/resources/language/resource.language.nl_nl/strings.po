@@ -1091,3 +1091,11 @@ msgstr "Verwijderen uit films om te kijken"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "Aftiteling - de volgende film:"
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "Films zonder gevonden aftiteling bekijken: %d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "aftiteling niet gevonden"

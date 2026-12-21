@@ -46,7 +46,7 @@ LIGNES = [('categories', L(32018)), ('encours', L(32010)),
           ('recents', L(32011)), ('nonvus', L(32012)),
           ('aleatoire', L(32013)), ('historique', L(32015)),
           ('notes', L(32014)), ('genres', L(32016)), ('sagas', L(32017)),
-          ('vide', L(32019))]
+          ('avoir', L(32310)), ('vide', L(32019))]
 NOMS_LIGNES = dict(LIGNES)
 ACCUEIL_ORIGINE = ['categories', 'encours', 'recents', 'nonvus', 'aleatoire',
                    'historique', 'genres', 'sagas', 'vide', 'vide']
@@ -79,7 +79,8 @@ MENU = [('movies', L(32020)), ('tvshows', L(32021)), ('music', L(32022)), ('disc
         ('addons', L(32028)), ('pictures', L(32029)), ('video', L(32030)), ('favorites', L(32031)),
         ('weather', L(32032)),
         # 28/11 22h41 : les nôtres, absents d'origine, à ajouter depuis le tableau (+ Ajouter)
-        ('mf_historique', L(32015)), ('mf_mesfilms', 'Mes Films'), ('mf_organiser', L(32033))]
+        ('mf_historique', L(32015)), ('mf_mesfilms', 'Mes Films'), ('mf_organiser', L(32033)),
+        ('mf_avoir', L(32310))]
 MENU_ORIGINE = 13
 NOMS_MENU = dict(MENU)
 
@@ -293,6 +294,7 @@ def ajouter_a_voir(movieid, film=None):
     donnees['a_voir'].insert(0, {'id': int(movieid), 'titre': film.get('title', ''),
                                  'annee': film.get('year', 0), 'ajoute': time.strftime(FORMAT_DATE)})
     sauver(donnees)
+    prevenir_accueil()                      # la ligne « Films à voir » de l'accueil se remet à jour
     journal('a voir : + %s' % film.get('title', movieid))
     return True
 
@@ -305,6 +307,7 @@ def retirer_a_voir(movieid):
         return False
     donnees['a_voir'] = restants
     sauver(donnees)
+    prevenir_accueil()
     journal('a voir : - %s' % movieid)
     return True
 

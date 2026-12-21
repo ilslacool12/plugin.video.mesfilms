@@ -1091,3 +1091,11 @@ msgstr "Usuń z filmów do obejrzenia"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "Napisy końcowe - następny film:"
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "Zobacz filmy bez wykrytych napisów: %d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "nie wykryto napisów"

@@ -1091,3 +1091,11 @@ msgstr "Retirer des films à voir"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "Générique - le film qui suit :"
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "Voir les films au générique introuvable : %d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "générique introuvable"

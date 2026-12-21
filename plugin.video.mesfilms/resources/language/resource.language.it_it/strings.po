@@ -1091,3 +1091,11 @@ msgstr "Rimuovi dai film da vedere"
 msgctxt "#32318"
 msgid "End credits - next movie:"
 msgstr "Titoli di coda - il film che segue:"
+
+msgctxt "#32319"
+msgid "See the movies with no credits found: %d"
+msgstr "Vedi i film senza titoli di coda trovati: %d"
+
+msgctxt "#32320"
+msgid "credits not found"
+msgstr "titoli di coda non trovati"
