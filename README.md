@@ -30,9 +30,9 @@ end credits to offer the next movie of the saga. English translation included
 ## Installation
 
 1. Kodi 21 (Omega) ou plus récent.
-2. Installer le zip de l'extension : page **Versions** (Releases) ci-contre →
-   `plugin.video.mesfilms-X.Y.Z.zip` → dans Kodi : Paramètres > Extensions >
-   Installer depuis un fichier zip.
+2. Installer le zip de l'extension : dossier [versions](versions/) (ou page
+   Releases) → le `plugin.video.mesfilms-X.Y.Z.zip` le plus récent → dans Kodi :
+   Paramètres > Extensions > Installer depuis un fichier zip.
 3. **ffmpeg** est nécessaire pour la détection du générique de fin (c'est l'outil
    libre de référence pour lire les vidéos ; l'extension ne fait que le lancer).
    Sous Windows, une seule commande dans l'invite de commandes : `winget install ffmpeg`
@@ -51,8 +51,8 @@ Ce produit utilise l'API TMDB sans être approuvé ni certifié par TMDB.
 
 ## Historique des versions
 
-Chaque version livrée depuis le premier jour est là : l'onglet **Tags** donne le code
-source exact de chacune, la page **Versions** (Releases) les zips installables.
+Chaque version livrée depuis le premier jour est là : un commit daté par version
+dans l'historique git, et son zip installable dans le dossier [versions](versions/).
 Le détail de ce qui a changé est dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence

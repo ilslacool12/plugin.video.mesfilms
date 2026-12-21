@@ -1,0 +1,28 @@
+# Cree une page de version GitHub (Release) + son etiquette pour chaque zip
+# du dossier versions/ qui n'en a pas encore. A lancer a la main :
+# onglet Actions > "Pages de versions" > Run workflow.
+name: Pages de versions
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Creer les versions manquantes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for z in versions/plugin.video.mesfilms-*.zip; do
+            v=$(basename "$z" .zip); v=${v#plugin.video.mesfilms-}
+            if gh release view "v$v" >/dev/null 2>&1; then continue; fi
+            sha=$(git log --format=%H --grep="^Mes Films $v$" -n1)
+            [ -z "$sha" ] && sha=$(git rev-parse HEAD)
+            gh release create "v$v" "$z" --target "$sha" --title "Mes Films $v" \
+              --notes "Version $v. Zip installable dans Kodi (Extensions > Installer depuis un fichier zip). Détail : CHANGELOG.md."
+            echo "v$v creee"
+          done
