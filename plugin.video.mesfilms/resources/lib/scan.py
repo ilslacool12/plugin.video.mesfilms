@@ -211,6 +211,12 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
             valeurs, difs, debut, duree = generique.lumiere(ffmpeg, chemin, arret=arret)
             entree.update(generique.analyser_film(valeurs, debut, difs=difs))
             entree['duree'] = round(duree, 1)
+            if valeurs:
+                n = len(valeurs)
+                entree['mesure'] = {                       # résumé pour diagnostiquer d'un coup d'œil
+                    'sombre': round(100.0 * sum(1 for y in valeurs if y < generique.SOMBRE) / n),
+                    'bouge': round(100.0 * sum(1 for d in difs if d > 3.0) / max(1, len(difs)))}
+            garder_courbe(fichier_kodi, valeurs, difs, debut)
             coeur.journal('scan film : %s -> generique %s, %d scene(s) cachee(s)'
                           % (fichier_kodi.rsplit('/', 1)[-1], entree['fin'], len(entree['scenes'])))
         except InterruptedError:
@@ -220,6 +226,22 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
     donnees = dict(resultats())
     donnees[fichier_kodi] = entree
     _ecrire(FICHIER, donnees)
+
+
+def garder_courbe(fichier_kodi, valeurs, difs, debut):
+    """Garde la courbe brute (lumière + mouvement, 2 mesures/s) de la fin du film, pour pouvoir
+    régler les seuils sur les VRAIS films (21/12). Quelques dizaines de Ko par film."""
+    try:
+        dossier = os.path.join(os.path.dirname(FICHIER), 'courbes')
+        os.makedirs(dossier, exist_ok=True)
+        nom = ''.join(c if c.isalnum() or c in ' .-' else '_'
+                      for c in fichier_kodi.rsplit('/', 1)[-1])[:80] + '.json'
+        with open(os.path.join(dossier, nom), 'w', encoding='utf-8') as f:
+            json.dump({'fichier': fichier_kodi, 'debut': round(debut, 1), 'pas': 0.5,
+                       'yavg': [round(v, 1) for v in valeurs],
+                       'ydif': [round(d, 1) for d in difs]}, f)
+    except OSError as erreur:                  # la courbe est un plus, jamais un frein
+        coeur.journal('courbe : pas gardee (%s)' % erreur)
 
 
 def films_de(rpc=None):

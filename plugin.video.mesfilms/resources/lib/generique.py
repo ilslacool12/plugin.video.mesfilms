@@ -44,8 +44,10 @@ SOMBRE = 48                  # luminosité moyenne (0-255) en dessous de laquell
 SCENE_MAX = 180              # une plage claire plus longue que ça = le film lui-même, pas une scène
 SCENE_MIN = 10               # une scène cachée dure au moins 10 s (le logo de fin, plus court, est ignoré)
 GENERIQUE_MIN = 20           # une plage sombre plus courte n'est pas un générique
-VERSION_FILM = 3             # version de l'analyse des films (3 : l'agitation de l'image distingue
-                             # une scène d'action sombre d'un générique qui défile)
+VERSION_FILM = 4             # version de l'analyse des films (4 : même règle que la 3, mais chaque
+                             # analyse garde sa courbe de lumière/mouvement - pour régler les seuils
+                             # sur les VRAIS films au lieu de supposer ; Rocky II et Aliens disaient
+                             # « inconnu » sans qu'on sache pourquoi)
 SECOUSSE = 10                # différence entre deux images (YDIF) au-dessus de laquelle ça coupe ou ça bouge fort
 AGITE_PAR_MIN = 6            # plus de secousses que ça par minute = le film, pas un générique (mesuré au labo :
                              # générique qui défile 0/min, cartons 0/min, action sombre 19/min)
