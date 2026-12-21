@@ -349,14 +349,16 @@ def films_en_cours(films=None):
 # ---- Molette de la souris sur l'accueil (question 10, 28/11/2026)
 FICHIER_MOLETTE = 'special://profile/keymaps/mesfilms_molette.xml'
 TOUCHES_MOLETTE = """<?xml version="1.0" encoding="UTF-8"?>
-<!-- Ecrit par Mes Films : sur l'accueil seulement, la molette fait Haut / Bas (19/12/2026, question 27 : 1).
-     Avant, elle faisait Gauche / Droite et le clavier ne passait plus du menu de gauche aux lignes.
-     Pour revenir a la molette d'origine : Mes Films > Organiser mon accueil > Molette. -->
+<!-- Ecrit par Mes Films : sur l'accueil seulement, la molette fait defiler la ligne (Gauche / Droite).
+     21/12/2026 : « le defilement de gauche a droite sur une ligne avec la roulette me manque » -
+     le blocage des fleches du 19/12 etait repare dans l'habillage (navigation), pas par la molette,
+     donc la molette peut rendre son defilement. Le passage d'une ligne a l'autre : fleches ou survol.
+     Pour revenir a la molette d'origine de Kodi : Mes Films > Organiser mon accueil > Molette. -->
 <keymap>
   <home>
     <mouse>
-      <wheelup>Up</wheelup>
-      <wheeldown>Down</wheeldown>
+      <wheelup>Left</wheelup>
+      <wheeldown>Right</wheeldown>
     </mouse>
   </home>
 </keymap>
