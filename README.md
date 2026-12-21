@@ -24,8 +24,11 @@ end credits to offer the next movie of the saga. English translation included
   lumière de la vidéo + chapitres du fichier) et vous propose alors le film suivant de
   la saga — jaquette à l'appui — ou d'ajouter à « Films à voir ». Elle sait aussi
   s'il y a une scène cachée après le générique et vous laisse jusqu'au bout.
-- **Tableau de bord** : notes personnelles, recherche par thème, catégories à ranger
-  soi-même sur l'accueil (avec l'habillage compagnon « Estuary Perso »).
+- **Recherche intelligente** : tapez un thème, un mot-clé, un genre, un réalisateur,
+  un bout de titre ou d'année — la recherche fouille aussi les résumés et vos propres
+  commentaires et catégories, avec suggestions immédiates (liste préparée à l'avance).
+- **Tableau de bord** : notes personnelles sur chaque film, catégories à soi, et un
+  accueil qui se range comme on veut (avec l'habillage compagnon « Estuary Perso »).
 
 ## Installation
 
