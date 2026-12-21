@@ -59,9 +59,15 @@ def resultats():
     return _cache['donnees']
 
 
+def version_attendue(entree):
+    """La version d'analyse qu'une entrée devrait porter : les films et les épisodes évoluent
+    chacun à leur rythme (corriger la détection des films ne refait pas scanner 9 000 épisodes)."""
+    return generique.VERSION_FILM if (entree or {}).get('film') else generique.VERSION
+
+
 def resultat(fichier):
     r = resultats().get(fichier) or {}
-    return r if r.get('version') == generique.VERSION else {}
+    return r if r.get('version') == version_attendue(r) else {}
 
 
 def etat():
@@ -175,7 +181,9 @@ def recevoir(partage):
         pass
     neufs = 0
     for cle, valeur in recus.items():
-        if (donnees.get(cle) or {}).get('version') != generique.VERSION:
+        if not isinstance(valeur, dict) or valeur.get('version') != version_attendue(valeur):
+            continue                          # vieille analyse de l'autre machine : on n'en veut pas
+        if (donnees.get(cle) or {}).get('version') != version_attendue(valeur):
             donnees[cle] = valeur
             neufs += 1
     if not neufs:
@@ -192,7 +200,8 @@ def analyser_un_film(ffmpeg, fichier_kodi, arret=None):
     """Analyse la lumiere d'UN film et note le resultat (generique + scenes cachees).
     Tourne aussi PENDANT la lecture (question 29 : 3) : l'analyse est legere (image minuscule)."""
     chemin = chemin_lisible(fichier_kodi, correspondance=correspondance_reglee())
-    entree = {'intro': None, 'fin': None, 'scenes': [], 'film': True, 'version': generique.VERSION}
+    entree = {'intro': None, 'fin': None, 'scenes': [], 'film': True,
+              'version': generique.VERSION_FILM}
     if not ffmpeg:
         return
     if not chemin:
@@ -307,7 +316,7 @@ class Scan(threading.Thread):
         total = sum(len(f) for _, f in toutes) + len(films)
         restantes = a_faire(toutes)
         fait = total - sum(len(f) for _, f in restantes) - sum(
-            1 for f in films if (resultats().get(f) or {}).get('version') != generique.VERSION)
+            1 for f in films if (resultats().get(f) or {}).get('version') != generique.VERSION_FILM)
         e = {'total': total, 'fait': fait, 'par_episode': etat().get('par_episode', 0)}
         if sans_son:
             e['message'] = coeur.L(32274) + sans_son
@@ -352,7 +361,7 @@ class Scan(threading.Thread):
             coeur.journal('scan : %s -> generique trouve %d/%d (%s)' % (nom, trouves, len(fichiers), texte_etat(e)))
         # puis les FILMS (generique + scenes cachees), un par un, la nuit (question 29 : 3)
         for f in films:
-            if (resultats().get(f) or {}).get('version') == generique.VERSION:
+            if (resultats().get(f) or {}).get('version') == generique.VERSION_FILM:
                 continue
             while self.occupe() and not self.fini():
                 self.attendre(5)
@@ -360,7 +369,7 @@ class Scan(threading.Thread):
                 return
             debut = time.time()
             analyser_un_film(ffmpeg, f, arret=lambda: self.occupe() or self.fini())
-            if (resultats().get(f) or {}).get('version') != generique.VERSION:
+            if (resultats().get(f) or {}).get('version') != generique.VERSION_FILM:
                 return                      # interrompu par une video : on reprendra la
             e['fait'] = e.get('fait', 0) + 1
             duree = time.time() - debut

@@ -41,9 +41,10 @@ VERSION = 1                  # change si la façon de calculer change : tout ser
 # et scène trouvés à la seconde près sur un faux film, logo du studio ignoré.
 FENETRE_FILM = 720           # on regarde les 12 dernières minutes
 SOMBRE = 48                  # luminosité moyenne (0-255) en dessous de laquelle l'image est « sombre »
-FILM_CLAIR = 240             # une plage claire plus longue que ça = le film lui-même, pas une scène
+SCENE_MAX = 180              # une plage claire plus longue que ça = le film lui-même, pas une scène
 SCENE_MIN = 10               # une scène cachée dure au moins 10 s (le logo de fin, plus court, est ignoré)
 GENERIQUE_MIN = 20           # une plage sombre plus courte n'est pas un générique
+VERSION_FILM = 2             # version de l'analyse des films (2 : fini de prendre un final sombre pour un générique)
 
 
 def duree_du_fichier(ffmpeg, fichier):
@@ -89,7 +90,10 @@ def lumiere(ffmpeg, fichier, arret=None):
 
 def analyser_film(valeurs, debut, pas=0.5):
     """Découpe la lumière en plages et remonte depuis la fin du film :
-    rend {'fin': début du générique ou None, 'scenes': [[a, b], ...]}."""
+    rend {'fin': début du générique ou None, 'scenes': [[a, b], ...]}.
+    Prudence avant tout : si on ne VOIT PAS le film lui-même dans la fenêtre (une plage claire
+    de plus de SCENE_MAX secondes), on avoue qu'on ne sait pas (fin: None) au lieu de prendre
+    un final sombre - Aliens, Rocky - pour un générique et d'ouvrir la fenêtre en plein film."""
     if not valeurs:
         return {'fin': None, 'scenes': []}
     plages = []
@@ -100,11 +104,14 @@ def analyser_film(valeurs, debut, pas=0.5):
             plages.append((d, k, etat))
             d, etat = k, s
     plages.append((d, len(valeurs), etat))
-    chaine = []
+    chaine, film_vu = [], False
     for a, b, sombre in reversed(plages):
-        if not sombre and (b - a) * pas > FILM_CLAIR:
-            break                                  # ça, c'est le film lui-même
+        if not sombre and (b - a) * pas > SCENE_MAX:
+            film_vu = True                         # ça, c'est le film lui-même
+            break
         chaine.insert(0, (a, b, sombre))
+    if not film_vu:
+        return {'fin': None, 'scenes': []}         # tout sombre ou trop haché : on ne sait pas
     generiques = [p for p in chaine if p[2] and (p[1] - p[0]) * pas >= GENERIQUE_MIN]
     if not generiques:
         return {'fin': None, 'scenes': []}
