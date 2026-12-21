@@ -72,6 +72,8 @@ CASES_MES_FILMS = [
     ('mf_historique', L(32015), 'plugin://plugin.video.mesfilms/?action=historique', 'mesfilms/historique.png'),
     ('mf_mesfilms', 'Mes Films', 'plugin://plugin.video.mesfilms/', 'mesfilms/mesfilms.png'),
     ('mf_organiser', L(32033), 'plugin://plugin.video.mesfilms/?action=organiser', 'mesfilms/organiser.png'),
+    ('mf_avoir', L(32310), 'plugin://plugin.video.mesfilms/?action=a_voir', 'mesfilms/avoir.png'),
+    ('mf_univers', L(32321), 'plugin://plugin.video.mesfilms/?action=univers_accueil', 'mesfilms/univers.png'),
 ]
 # Menu de gauche d'Estuary : identifiants et noms (ordre d'origine ; patch_menu.py le mesure dans l'habillage)
 MENU = [('movies', L(32020)), ('tvshows', L(32021)), ('music', L(32022)), ('disc', L(32024)),
