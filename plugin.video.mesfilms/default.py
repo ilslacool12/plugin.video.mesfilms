@@ -720,37 +720,56 @@ AFFICHE_MANQUANT = 'special://home/addons/plugin.video.mesfilms/resources/media/
 
 def page_univers_films(cle):
     """Les films d'un univers, et - 21/12, son idée - les cases du catalogue qu'il n'a PAS :
-    une affiche grisée « MANQUANT », pour savoir ce qui manque à la collection."""
+    une affiche grisée « MANQUANT », pour savoir ce qui manque à la collection.
+    21/12 20h37 (« wakanda toujours pas a la bonne place ») : le tri « Date » de Kodi trie
+    par date d'AJOUT, que les fiches MANQUANT n'ont pas - elles tombaient en queue. La page
+    livre donc la liste DEJA entremelee par date de sortie, et ne propose plus que cet
+    ordre-la (et l'annee) : plus de tri par date d'ajout ici, il n'a pas de sens pour des
+    films absents."""
     import univers
     donnees = coeur.charger()
     films = coeur.tous_les_films()
     par_id = {f['movieid']: f for f in films}
     u = (donnees.get('univers') or {}).get(cle) or {}
-    for i in u.get('films', []):
+    sortie = []                              # (date de sortie, rang, 'present'/'manquant', charge)
+    for rang, i in enumerate(u.get('films', [])):
         if i in par_id:
-            film_jouable(par_id[i], donnees)
+            f = par_id[i]
+            quand = f.get('premiered') or '%s-01-01' % (f.get('year') or 0)
+            sortie.append((quand, rang, 'present', f))
     cases = univers.cases_de(cle)
     if cases:
         absentes = []
         univers.reperer(cases, films, manquantes=absentes)
-        import tmdb
-        for titre, annee in absentes:
+        for rang, (titre, annee) in enumerate(absentes):
+            sortie.append(('', 1000 + rang, 'manquant', (titre, annee)))
+    import tmdb
+    for pos, (quand, rang, sorte, charge) in enumerate(sortie):
+        if sorte == 'manquant':
+            titre, annee = charge
             f = tmdb.fiche(titre, annee)        # le carnet local seulement : jamais de réseau ici
-            nom = (f or {}).get('titre') or titre
-            affiche = (f or {}).get('locale') or (f or {}).get('affiche') or AFFICHE_MANQUANT
-            item = xbmcgui.ListItem(label=coeur.L(32322) % ('%s (%d)' % (nom, annee)))
-            item.setArt({'poster': affiche, 'thumb': affiche})
-            info = item.getVideoInfoTag()
-            info.setTitle('%s (%d)' % (nom, annee))
-            info.setPlot(((f or {}).get('resume', '') + '\n\n' + coeur.L(32323)).strip())
-            info.setMediaType('movie')
-            # 21/12 (« Wakanda Forever est a la fin ») : sans date, le tri par Date de Kodi
-            # renvoyait les fiches MANQUANT en queue. Avec l'annee et la date de sortie,
-            # elles se rangent a leur vraie place parmi les films presents.
-            info.setYear(int(annee))
-            info.setPremiered((f or {}).get('date') or '%d-01-01' % annee)
-            xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'), item, isFolder=False)
+            quand = (f or {}).get('date') or '%d-01-01' % annee
+            sortie[pos] = (quand, rang, sorte, (titre, annee, f))
+    sortie.sort(key=lambda e: (e[0], e[1]))
+    for quand, rang, sorte, charge in sortie:
+        if sorte == 'present':
+            film_jouable(charge, donnees)
+            continue
+        titre, annee, f = charge
+        nom = (f or {}).get('titre') or titre
+        affiche = (f or {}).get('locale') or (f or {}).get('affiche') or AFFICHE_MANQUANT
+        item = xbmcgui.ListItem(label=coeur.L(32322) % ('%s (%d)' % (nom, annee)))
+        item.setArt({'poster': affiche, 'thumb': affiche})
+        info = item.getVideoInfoTag()
+        info.setTitle('%s (%d)' % (nom, annee))
+        info.setPlot(((f or {}).get('resume', '') + '\n\n' + coeur.L(32323)).strip())
+        info.setMediaType('movie')
+        info.setYear(int(annee))
+        info.setPremiered(quand)
+        xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'), item, isFolder=False)
     xbmcplugin.setContent(HANDLE, 'movies')
+    xbmcplugin.addSortMethod(HANDLE, xbmcplugin.SORT_METHOD_UNSORTED)
+    xbmcplugin.addSortMethod(HANDLE, xbmcplugin.SORT_METHOD_VIDEO_YEAR)
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
