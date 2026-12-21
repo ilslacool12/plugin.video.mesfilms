@@ -362,6 +362,8 @@ class Scanneur(object):
             crees = univers.creer_automatiques(univers.tous_les_films(), coeur.charger())
             if crees:                         # 21/12 : « il aurait du me proposer au moins Alien 3 »
                 coeur.journal('univers crees tout seuls : %s' % ' | '.join(crees))
+            import tmdb
+            tmdb.completer_univers()          # les fiches TMDB des films manquants, en fond
         except Exception as erreur:
             coeur.journal('univers : erreur %s' % erreur)
         if not r.get('scan', True):

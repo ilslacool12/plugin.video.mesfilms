@@ -723,12 +723,16 @@ def page_univers_films(cle):
     if cases:
         absentes = []
         univers.reperer(cases, films, manquantes=absentes)
+        import tmdb
         for titre, annee in absentes:
-            item = xbmcgui.ListItem(label=coeur.L(32322) % ('%s (%d)' % (titre, annee)))
-            item.setArt({'poster': AFFICHE_MANQUANT, 'thumb': AFFICHE_MANQUANT})
+            f = tmdb.fiche(titre, annee)        # le carnet local seulement : jamais de réseau ici
+            nom = (f or {}).get('titre') or titre
+            affiche = (f or {}).get('affiche') or AFFICHE_MANQUANT
+            item = xbmcgui.ListItem(label=coeur.L(32322) % ('%s (%d)' % (nom, annee)))
+            item.setArt({'poster': affiche, 'thumb': affiche})
             info = item.getVideoInfoTag()
-            info.setTitle('%s (%d)' % (titre, annee))
-            info.setPlot(coeur.L(32323))
+            info.setTitle('%s (%d)' % (nom, annee))
+            info.setPlot(((f or {}).get('resume', '') + '\n\n' + coeur.L(32323)).strip())
             info.setMediaType('movie')
             xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'), item, isFolder=False)
     xbmcplugin.setContent(HANDLE, 'movies')
