@@ -1119,3 +1119,7 @@ msgstr "%s (brakuje %d)"
 msgctxt "#32325"
 msgid "%s (1 missing)"
 msgstr "%s (brakuje 1)"
+
+msgctxt "#32326"
+msgid "en_gb"
+msgstr "pl_pl"

@@ -1119,3 +1119,7 @@ msgstr "%s（缺少 %d 部）"
 msgctxt "#32325"
 msgid "%s (1 missing)"
 msgstr "%s（缺少 1 部）"
+
+msgctxt "#32326"
+msgid "en_gb"
+msgstr "zh_cn"

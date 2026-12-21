@@ -1119,3 +1119,7 @@ msgstr "%s (%d mancanti)"
 msgctxt "#32325"
 msgid "%s (1 missing)"
 msgstr "%s (1 mancante)"
+
+msgctxt "#32326"
+msgid "en_gb"
+msgstr "it_it"

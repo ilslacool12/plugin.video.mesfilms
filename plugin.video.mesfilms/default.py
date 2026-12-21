@@ -727,7 +727,7 @@ def page_univers_films(cle):
         for titre, annee in absentes:
             f = tmdb.fiche(titre, annee)        # le carnet local seulement : jamais de réseau ici
             nom = (f or {}).get('titre') or titre
-            affiche = (f or {}).get('affiche') or AFFICHE_MANQUANT
+            affiche = (f or {}).get('locale') or (f or {}).get('affiche') or AFFICHE_MANQUANT
             item = xbmcgui.ListItem(label=coeur.L(32322) % ('%s (%d)' % (nom, annee)))
             item.setArt({'poster': affiche, 'thumb': affiche})
             info = item.getVideoInfoTag()

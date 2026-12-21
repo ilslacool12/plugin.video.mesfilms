@@ -78,9 +78,52 @@ def fiche(motif, annee, reseau=False):
     except Exception as erreur:          # pas de réseau, TMDB en panne... : on réessaiera
         coeur.journal('tmdb : %s (%d) -> %s' % (motif, annee, erreur))
         return None
-    carnet[cle] = dict(trouvee or {}, quand=int(time.time()))
+    entree = dict(trouvee or {}, quand=int(time.time()))
+    if trouvee and trouvee.get('affiche'):
+        locale = composer(cle, trouvee['affiche'])
+        if locale:
+            entree['locale'] = locale
+    carnet[cle] = entree
     _ecrire()
-    return trouvee
+    return entree if entree.get('titre') else None
+
+
+def composer(cle, url):
+    """Fabrique l'affiche composée d'un film manquant (21/12, sa demande « effet visuel ») :
+    la vraie jaquette + voile blanc léger + bandeau diagonal « MANQUANT » dans la langue de
+    Kodi, posés par ffmpeg. Rend le chemin local, ou None (alors on garde la jaquette nue)."""
+    import scan
+    import suite
+    import generique
+    ffmpeg = scan.trouver_ffmpeg(suite.reglages().get('ffmpeg', ''))
+    if not ffmpeg:
+        return None
+    calque = os.path.join(coeur.ADDON.getAddonInfo('path'), 'resources', 'media',
+                          'bandeaux', coeur.L(32326) + '.png')
+    if not os.path.exists(calque):
+        calque = os.path.join(coeur.ADDON.getAddonInfo('path'), 'resources', 'media',
+                              'bandeaux', 'en_gb.png')
+    dossier = os.path.join(coeur.DOSSIER, 'manquants')
+    os.makedirs(dossier, exist_ok=True)
+    sortie = os.path.join(dossier, ''.join(c if c.isalnum() else '_' for c in cle) + '.jpg')
+    temporaire = sortie + '.brut'
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r, open(temporaire, 'wb') as f:
+            f.write(r.read())
+        import subprocess
+        subprocess.run([ffmpeg, '-y', '-hide_banner', '-loglevel', 'error',
+                        '-i', temporaire, '-i', calque,
+                        '-filter_complex', '[0:v]scale=342:513[p];[p][1:v]overlay=0:0',
+                        sortie], check=True, timeout=60, **generique._sans_fenetre())
+        return sortie
+    except Exception as erreur:
+        coeur.journal('tmdb : affiche composee ratee (%s)' % erreur)
+        return None
+    finally:
+        try:
+            os.remove(temporaire)
+        except OSError:
+            pass
 
 
 def completer_univers():
@@ -101,8 +144,15 @@ def completer_univers():
         univers.reperer(cases, films, manquantes=absentes)
         for motif, annee in absentes:
             deja = fiche(motif, annee)
-            if deja is None and fiche(motif, annee, reseau=True) is not None:
-                ramenees += 1
+            if deja is None:
+                if fiche(motif, annee, reseau=True) is not None:
+                    ramenees += 1
+            elif deja.get('affiche') and not deja.get('locale'):
+                locale = composer('%s|%d' % (motif.lower(), annee), deja['affiche'])
+                if locale:                        # fiche d'avant la 1.8.0 : on lui pose le bandeau
+                    deja['locale'] = locale
+                    _ecrire()
+                    ramenees += 1
     if ramenees:
         coeur.journal('tmdb : %d fiche(s) de films manquants ramenees' % ramenees)
         coeur.prevenir_accueil()
