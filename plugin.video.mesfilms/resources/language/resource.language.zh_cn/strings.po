@@ -1103,3 +1103,19 @@ msgstr "未找到片尾字幕"
 msgctxt "#32321"
 msgid "Universes"
 msgstr "电影宇宙"
+
+msgctxt "#32322"
+msgid "MISSING - %s"
+msgstr "缺少 - %s"
+
+msgctxt "#32323"
+msgid "This movie belongs to the universe but is not in your library."
+msgstr "该电影属于此宇宙，但不在你的媒体库中。"
+
+msgctxt "#32324"
+msgid "%s (%d missing)"
+msgstr "%s（缺少 %d 部）"
+
+msgctxt "#32325"
+msgid "%s (1 missing)"
+msgstr "%s（缺少 1 部）"

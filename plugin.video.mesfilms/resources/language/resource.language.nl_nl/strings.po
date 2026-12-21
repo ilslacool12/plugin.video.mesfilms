@@ -1103,3 +1103,19 @@ msgstr "aftiteling niet gevonden"
 msgctxt "#32321"
 msgid "Universes"
 msgstr "Universums"
+
+msgctxt "#32322"
+msgid "MISSING - %s"
+msgstr "ONTBREEKT - %s"
+
+msgctxt "#32323"
+msgid "This movie belongs to the universe but is not in your library."
+msgstr "Deze film hoort bij het universum maar staat niet in je bibliotheek."
+
+msgctxt "#32324"
+msgid "%s (%d missing)"
+msgstr "%s (%d ontbreken)"
+
+msgctxt "#32325"
+msgid "%s (1 missing)"
+msgstr "%s (1 ontbreekt)"

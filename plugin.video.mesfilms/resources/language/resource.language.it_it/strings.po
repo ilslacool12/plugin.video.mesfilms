@@ -1103,3 +1103,19 @@ msgstr "titoli di coda non trovati"
 msgctxt "#32321"
 msgid "Universes"
 msgstr "Universi"
+
+msgctxt "#32322"
+msgid "MISSING - %s"
+msgstr "MANCA - %s"
+
+msgctxt "#32323"
+msgid "This movie belongs to the universe but is not in your library."
+msgstr "Questo film fa parte dell'universo ma non è nella tua libreria."
+
+msgctxt "#32324"
+msgid "%s (%d missing)"
+msgstr "%s (%d mancanti)"
+
+msgctxt "#32325"
+msgid "%s (1 missing)"
+msgstr "%s (1 mancante)"

@@ -660,12 +660,23 @@ def page_univers_accueil():
     """La ligne et la case « Univers » (21/12, après coup de jeje : « on ne devrait pas mélanger
     saga et univers ») : les univers créés, en tuiles à affiche qui s'ouvrent."""
     donnees = coeur.charger()
-    par_id = {f['movieid']: f for f in coeur.tous_les_films()}
+    films_tous = coeur.tous_les_films()
+    par_id = {f['movieid']: f for f in films_tous}
     for cle, u in sorted((donnees.get('univers') or {}).items(), key=lambda x: x[1].get('nom', '')):
         premier = next((par_id[i] for i in u.get('films', []) if i in par_id), None)
         if not premier:
             continue
-        item = xbmcgui.ListItem(label=u.get('nom', cle))
+        import univers
+        cases = univers.cases_de(cle)
+        libelle = u.get('nom', cle)
+        if cases:
+            absentes = []
+            univers.reperer(cases, films_tous, manquantes=absentes)
+            if len(absentes) == 1:
+                libelle = coeur.L(32325) % libelle
+            elif absentes:
+                libelle = coeur.L(32324) % (libelle, len(absentes))
+        item = xbmcgui.ListItem(label=libelle)
         art = premier.get('art') or {}
         item.setArt({'poster': art.get('poster', ''), 'thumb': art.get('poster', ''),
                      'fanart': art.get('fanart', '')})
@@ -694,13 +705,32 @@ def page_sagas():
     fin()
 
 
+AFFICHE_MANQUANT = 'special://home/addons/plugin.video.mesfilms/resources/media/manquant.png'
+
+
 def page_univers_films(cle):
+    """Les films d'un univers, et - 21/12, son idée - les cases du catalogue qu'il n'a PAS :
+    une affiche grisée « MANQUANT », pour savoir ce qui manque à la collection."""
+    import univers
     donnees = coeur.charger()
-    par_id = {f['movieid']: f for f in coeur.tous_les_films()}
+    films = coeur.tous_les_films()
+    par_id = {f['movieid']: f for f in films}
     u = (donnees.get('univers') or {}).get(cle) or {}
     for i in u.get('films', []):
         if i in par_id:
             film_jouable(par_id[i], donnees)
+    cases = univers.cases_de(cle)
+    if cases:
+        absentes = []
+        univers.reperer(cases, films, manquantes=absentes)
+        for titre, annee in absentes:
+            item = xbmcgui.ListItem(label=coeur.L(32322) % ('%s (%d)' % (titre, annee)))
+            item.setArt({'poster': AFFICHE_MANQUANT, 'thumb': AFFICHE_MANQUANT})
+            info = item.getVideoInfoTag()
+            info.setTitle('%s (%d)' % (titre, annee))
+            info.setPlot(coeur.L(32323))
+            info.setMediaType('movie')
+            xbmcplugin.addDirectoryItem(HANDLE, lien(action='rien'), item, isFolder=False)
     xbmcplugin.setContent(HANDLE, 'movies')
     xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 

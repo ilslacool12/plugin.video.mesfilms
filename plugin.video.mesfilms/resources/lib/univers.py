@@ -126,9 +126,10 @@ def annee_de(film):
     return int(film.get('year') or 0)
 
 
-def reperer(cases, films):
+def reperer(cases, films, manquantes=None):
     """films = [{'movieid', 'title', 'premiered'/'year'}]. Rend les movieid dans l'ordre des cases.
-    Une case prend au plus un film, un film ne sert qu'une fois (le doublon d'Annabelle ne compte qu'une fois)."""
+    Une case prend au plus un film, un film ne sert qu'une fois (le doublon d'Annabelle ne compte qu'une fois).
+    manquantes (liste, 21/12) : si donnée, reçoit (premier motif, année) de chaque case restée vide."""
     restants = [(f['movieid'], ' %s ' % norm(f.get('title') or f.get('label', '')), annee_de(f)) for f in films]
     trouves = []
     pris = set()
@@ -147,7 +148,18 @@ def reperer(cases, films):
                 trouves.append(trouve)
                 pris.add(trouve)
                 break
+        else:
+            if manquantes is not None:
+                manquantes.append((motifs[0].title(), annee))
     return trouves
+
+
+def cases_de(cle):
+    """Les cases du catalogue pour un univers créé (par sa clé), ou None s'il n'en vient pas."""
+    for c, nom, cases in CATALOGUE:
+        if c == cle:
+            return cases
+    return None
 
 
 def tous_les_films(rpc=None):

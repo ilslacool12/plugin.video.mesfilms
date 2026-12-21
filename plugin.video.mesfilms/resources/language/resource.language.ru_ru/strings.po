@@ -1103,3 +1103,19 @@ msgstr "титры не найдены"
 msgctxt "#32321"
 msgid "Universes"
 msgstr "Вселенные"
+
+msgctxt "#32322"
+msgid "MISSING - %s"
+msgstr "НЕТ В КОЛЛЕКЦИИ - %s"
+
+msgctxt "#32323"
+msgid "This movie belongs to the universe but is not in your library."
+msgstr "Этот фильм входит во вселенную, но его нет в библиотеке."
+
+msgctxt "#32324"
+msgid "%s (%d missing)"
+msgstr "%s (нет %d)"
+
+msgctxt "#32325"
+msgid "%s (1 missing)"
+msgstr "%s (нет 1)"
