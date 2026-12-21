@@ -23,6 +23,8 @@ version est dans l'historique git (onglet Tags).
 - **1.7.0 — 1.7.2** : jaquettes et résumés des films manquants récupérés sur TMDB
   (carnet local, pages toujours rapides) ; les univers suivent la vidéothèque
   (nouveaux films insérés, retraits respectés).
+- **1.8.4** : un film ajouté à la vidéothèque entre dans son univers en quelques
+  secondes (avant : jusqu'à une heure d'attente).
 - **1.8.0 — 1.8.3** : bandeau « MANQUANT » composé sur la jaquette (traduit, voile
   blanc) ; navigation des tuiles corrigée (retour à la bonne page) ; enquête et
   correction du bouton « Options » invisible (défaut d'animation d'Estuary,

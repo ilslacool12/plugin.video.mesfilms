@@ -318,15 +318,26 @@ class Films(object):
 
 
 class Moniteur(xbmc.Monitor):
+    scanneur = None   # branche au demarrage du service
+
+    def reveiller_scanneur(self):
+        """21/12 (« il s'affiche dans nouveau mais pas dans l'univers ») : la videotheque vient
+        de changer, on avance le prochain tour a TOUT DE SUITE au lieu de l'heure ronde -
+        les univers suivent dans les 5 secondes, plus dans les 40 minutes."""
+        if self.scanneur is not None:
+            self.scanneur.prochain = 0
+
     def onScanFinished(self, library):
         if library == 'video':
             coeur.prevenir_accueil()
             coeur.liste_recherche_perimee()
+            self.reveiller_scanneur()
 
     def onCleanFinished(self, library):
         if library == 'video':
             coeur.prevenir_accueil()
             coeur.liste_recherche_perimee()
+            self.reveiller_scanneur()
 
     def onNotification(self, sender, method, data):
         # Kodi annonce un changement de la bibliotheque (film marque vu depuis Kodi, fiche modifiee,
@@ -485,6 +496,7 @@ if __name__ == '__main__':
     moniteur = Moniteur()
     lecteur = Lecteur()
     scanneur = Scanneur(lecteur, moniteur)
+    moniteur.scanneur = scanneur          # un scan de la videotheque reveille le tour (univers)
     tour = 0
     while not moniteur.abortRequested():
         lecteur.series.seconde()          # les séries : chaque seconde (décompte de la fenêtre)
